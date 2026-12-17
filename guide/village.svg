@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 214" fill="none">
+<defs>
+<g id="villa"><path fill="#f9faf1" d="M6 20V66H97V20Z"/><path fill="#2d7571" d="m0 28 24-19 5-9 2 6h50l2-6 4 11 19 15-2 4H2Z"/>
+<path stroke="#96cac0" stroke-width="2" d="M9 24h90M17 18h72M25 12h58"/><path fill="#548e88" d="M16 36h11v13H16zm4 0h3v13h-3zm17 0h10v13H37zm24-1h21v31H61z"/><path stroke="#c0dcd0" d="M69 36v30M8 55h49"/></g>
+<g id="poplar"><path d="M0 0Q-20 37-15 62Q-8 80 6 73Q25 64 0 0Z" fill="#71aaa0"/><path d="M1 32V96M-8 45L1 55L8 41" stroke="#32726d" stroke-width="2"/></g>
+<g id="water"><path d="M-18 0h54m7 0h9m-49 6h58" stroke="#459d93" stroke-linecap="round" stroke-width="2"/></g>
+<g id="bird"><path stroke="#387872" stroke-width="2.5" stroke-linecap="round" d="M0 0Q8-1 12 6Q14 0 23-2"/></g>
+</defs>
+<circle cx="380" cy="80" r="52" fill="#ffce73"/>
+<path d="M8 154Q145 103 214 124Q240 120 270 116T418 105Q459 67 515 87Q589 106 664 76Q702 53 827 74V158Z" fill="#bfdfd5"/>
+<path d="M57 166Q170 145 194 137Q278 98 361 133Q447 107 528 117Q588 100 650 101Q709 91 829 114V167Z" fill="#96c5b8"/>
+<g stroke="#4b9289" stroke-width="2"><circle cx="619" cy="99" r="64"/><g transform="rotate(0 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(30 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(60 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(90 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(120 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(150 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(180 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(210 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(240 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(270 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(300 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><g transform="rotate(330 619 99)"><path d="M619 99V35" stroke-width="1"/><circle cx="619" cy="31" r="4.8" fill="#80b8af"/></g><circle cx="619" cy="99" r="6" fill="#ffce73"/><path d="m598 160 21-61 21 61" stroke-width="5"/></g>
+<use href="#bird" x="261" y="44"/><use href="#bird" x="298" y="54"/><use href="#bird" x="245" y="70"/>
+<path d="M109 165q23-6 32-16q23-25 52-10q20-31 53 1q46-10 69 20l16 13H109zm320-7q24-38 59-16q5-17 29-14l34 18q25-27 46-10q37-29 69-2q29-36 49-27q39-35 105-27v93H429Z" fill="#5d9f89"/>
+<use href="#poplar" transform="translate(172 99) scale(.68)"/><use href="#poplar" transform="translate(193 77) scale(.91)"/>
+<use href="#poplar" transform="translate(672 85) scale(.87)"/><use href="#poplar" transform="translate(694 65)"/>
+<use href="#villa" transform="translate(206 114) scale(.74)"/>
+<use href="#villa" transform="translate(492 106) scale(.82)"/>
+<use href="#villa" transform="translate(557 125) scale(.55)"/>
+<use href="#villa" transform="translate(715 96) scale(.95)"/>
+<path d="M30 171Q210 152 410 165Q705 171 820 147V216H26Z" fill="#a7d7ca"/>
+<path fill="#216b68" d="M55 172q63-21 123-9h102q23-11 47 5H185q-55 0-130 4zm369-7q23-8 88-7h60q66 4 96-19q28-10 52 5q12-18 37-8q25-20 63-13v49H493Z"/>
+<path d="M260 166Q320 157 360 127L408 127Q457 159 509 166H431C418 115 352 116 339 166Z" fill="#f8fbec" stroke="#347b76" stroke-width="3"/>
+<path d="M260 154Q307 150 357 116H410Q453 144 509 154M279 150v12m21-19v13m23-23v14m16-24v14m18-27v16m18-16v16m19-16v16m17-16v16m19-6v16m19-4v13m18-4v13m21-5v12" stroke="#296760" stroke-linecap="round" stroke-width="3"/>
+<use href="#water" x="240" y="185"/><use href="#water" x="418" y="189"/><use href="#water" x="650" y="181"/>
+<path d="m534 183q25 6 71 0l-12 8h-47Z" fill="#175756"/><path d="M550 184q4-23 26-12l10 12Z" fill="#e09e45"/>
+<path d="m588 174 25 22" stroke="#175756" stroke-width="2"/>
+<path d="M704 214q15-33 46-27q34-54 70-38v65Z" fill="#236d62"/>
+</svg>

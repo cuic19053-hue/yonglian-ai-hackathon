@@ -1,0 +1,152 @@
+{
+  "checks": [
+    {
+      "name": "overview",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "workshop",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "play",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "cabin",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "pet",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "water",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "farm",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "route",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "rerouted",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "operations",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "changed",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "recovered",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "import",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "history",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "mobile",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "mobile-route",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 177
+    },
+    {
+      "name": "mobile-tour",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "mobile-ops",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 209
+    },
+    {
+      "name": "flat",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "mobile-flat",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 0
+    },
+    {
+      "name": "mobile-flat-ops",
+      "obscured": 0,
+      "overlap": 0,
+      "clipped": false,
+      "scroll": 209
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,36 @@
+# Local dependencies and build caches
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.vite/
+.wrangler/
+.DS_Store
+*.log
+coverage/
+test-results/
+playwright-report/
+
+# Local configuration, user files and storage
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.local/
+.wechat-cli/
+.workspace-data/
+private/
+uploads/
+*.db
+*.db-*
+*.sqlite*
+*.silk
+*.dat
+
+# Older demo packages duplicate the projects in this repository
+/outputs/
+*.zip

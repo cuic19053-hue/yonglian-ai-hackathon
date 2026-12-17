@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 830 240" fill="none">
+<title>江南水岸，永联戏楼</title>
+<defs>
+  <linearGradient id="haze"><stop stop-color="white" stop-opacity="0"/><stop offset=".27" stop-color="white"/></linearGradient>
+  <mask id="fade"><rect width="830" height="240" fill="url(#haze)"/></mask>
+  <linearGradient id="tile" x2=".25" y2="1"><stop stop-color="#1e525a"/><stop offset="1" stop-color="#417e7d"/></linearGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f6b465"/><stop offset="1" stop-color="#f9d997"/></linearGradient>
+  <linearGradient id="lake" x2=".1" y2="1"><stop stop-color="#b5dace"/><stop offset="1" stop-color="#8fc7be"/></linearGradient>
+  <g id="pine">
+    <path d="M0 0Q-2 -28 3 -64M0 -20l-17 -19M0 -27l18 -23M1 -46l-13 -12" stroke="#2e6059" stroke-width="2"/>
+    <g fill="currentColor">
+      <ellipse cx="3" cy="-65" rx="12" ry="7"/><ellipse cx="-8" cy="-54" rx="15" ry="6"/>
+      <ellipse cx="12" cy="-48" rx="16" ry="8"/><ellipse cx="-13" cy="-35" rx="21" ry="8"/>
+      <ellipse cx="16" cy="-26" rx="19" ry="7"/><ellipse cy="-40" rx="17" ry="9"/>
+    </g>
+  </g>
+  <g id="house">
+    <path d="M0 0v-30l20 -16 30 14V0" fill="#fff8e5"/><path d="M39 0v-32h25V0" fill="#bbcdc0"/>
+    <path d="M-7 -28q18 -5 24 -19h37q3 12 17 19H35L16 -42Q9 -33 -7 -28" fill="#437379"/>
+    <path d="M0 -29l17 -17 20 15M2 -27h35" stroke="#59858a" stroke-width="2"/>
+    <path d="M8 0v-18h10V0m7 -16h8v9h-8m20 -11h5v10h-5m9 -10h5v10h-5" fill="#588282"/>
+  </g>
+  <g id="lantern">
+    <path d="M0 0v34" stroke="#8e4530" stroke-width="1.4"/><rect x="-5" y="7" width="10" height="19" fill="#872f26"/>
+    <ellipse cy="16" rx="10" ry="9" fill="#d64b31"/><ellipse cy="16" rx="6" ry="9" fill="#f6753d"/>
+    <path d="M0 8v16M-2 28l-1 10M2 28l1 10" stroke="#ffbe64" stroke-width="1.6"/>
+  </g>
+  <g id="door">
+    <path d="M0 0h34v50H0z" fill="#183f44"/>
+    <path d="M4 3h26v29H4zM8 3v29m6 -29v29m6 -29v29m6 -29v29M4 13h26M4 22h26" stroke="#d6995e" stroke-width="1.5"/>
+    <path d="M3 36h28v11H3z" fill="#873f2e"/>
+  </g>
+  <g id="towers">
+    <path d="M0 0v-61h70V0Z" fill="#894831"/><path d="M0 -48h70v8H0" fill="#d79147"/>
+    <use xlink:href="#door" x="10" y="-37" transform="scale(1.3 .74)"/>
+    <path d="M-18 -85q15 18 38 -9h32q18 25 39 10l-10 22H-7" fill="#437673"/>
+    <path d="M-18 -86Q-8 -59 35 -70Q74 -59 91 -86Q83 -53 38 -57Q-4 -55 -18 -86" fill="#163f48"/>
+    <path d="M-17 -83Q-2 -62 34 -67Q76 -61 90 -83" stroke="#f3cc7b" stroke-width="2"/>
+  </g>
+  <g id="bird" stroke="#366665" stroke-width="2" stroke-linecap="round"><path d="M0 0q7 -3 12 4q1 -7 11 -9"/></g>
+  <pattern id="rail" width="16" height="20" patternUnits="userSpaceOnUse"><rect x="1" width="4" height="20" fill="#f3ce88"/><path d="M3 2l14 14M3 16L17 2" stroke="#ae5c32" stroke-width="2"/></pattern>
+</defs>
+<g mask="url(#fade)">
+  <circle cx="408" cy="84" r="49" fill="url(#sun)"/>
+  <g fill="#fffdf0" opacity=".76"><path d="M245 95q23 -6 31 -4q20 -18 40 -8q11 -4 29 4q19 0 39 8Z"/><path d="M383 68q17 -3 30 -4q10 -8 28 -4q18 -15 35 1l33 7Z"/></g>
+  <path d="M0 175L98 119 144 131Q201 116 235 105T289 110L323 117Q389 130 452 107Q513 85 547 105Q627 124 698 80Q731 69 756 80L830 58V193H0Z" fill="#c6dfd5"/>
+  <path d="M0 173Q138 153 178 137T242 130L290 144Q334 151 406 118Q458 98 493 128L535 148H830V192H0Z" fill="#a9cfc4"/>
+  <path d="M0 176q104 -28 188 -25t129 4q110 -40 176 -17T830 106V207H0Z" fill="#86b7ad"/>
+  <use xlink:href="#bird" x="286" y="62"/><use xlink:href="#bird" transform="translate(312 44) scale(.64)"/><use xlink:href="#bird" transform="translate(268 46) scale(.54)"/>
+  <path d="M0 183h830v57H0z" fill="url(#lake)"/>
+  <g opacity=".88"><use xlink:href="#house" transform="translate(177 181) scale(.75)"/><use xlink:href="#house" x="220" y="183"/><use xlink:href="#house" transform="translate(294 181) scale(.7)"/><use xlink:href="#house" x="359" y="182"/><use xlink:href="#pine" x="350" y="183" color="#588b76"/><use xlink:href="#pine" x="414" y="179" color="#447f78"/></g>
+  <path d="M82 184h403v5H82" fill="#63998b"/>
+  <g fill="#e6efe0"><path d="M191 195h269v5h-84l-13 6H237l17 -5h-63zM323 215h247l-31 5H293zM112 225h168l-12 3H98zM179 233h195l-67 4H133z"/></g>
+  <path d="M76 202q106 -92 211 -1h-49q-57 -57 -110 1Z" fill="#f4ecd0" stroke="#5b9691" stroke-width="3"/>
+  <path d="M122 202q62 -74 123 0m-159 -10v-11m24 -4v-11m27 -2v-11m29 6v-11m29 10v-11m29 19v-11m29 22v-11m23 28v-11M86 183q98 -70 190 1" stroke="#648f89" stroke-width="3"/>
+  <g transform="translate(330 213)"><path d="M-20 -5q31 9 66 -1l-11 9h-45z" fill="#345e62"/><path d="M0 -2q3 -22 24 -8l3 8Z" fill="#c58144"/><path d="M29 -9L55 4" stroke="#356266" stroke-width="2"/></g>
+  <use xlink:href="#pine" transform="translate(780 201) scale(1.8)" color="#387a68"/><use xlink:href="#pine" transform="translate(833 218) scale(2)" color="#246160"/>
+  <use xlink:href="#pine" transform="translate(449 200) scale(1.35)" color="#3e8172"/>
+  <path d="M440 199h351v26H440z" fill="#346c6a"/><path d="M405 212h425v7H405z" fill="#f6deb0"/>
+  <use xlink:href="#towers" x="444" y="201"/><use xlink:href="#towers" x="701" y="201"/>
+  <g transform="translate(607 0)">
+    <path d="M-104 201V127h36V74H69v53h36v74Z" fill="#73382b"/>
+    <path d="M-76 76h152v32H-76Z" fill="#19474c"/><path d="M-82 82h164M-68 100H68" stroke="#ce844c" stroke-width="4"/>
+    <path d="M-67 69v51m21 -48v38m92 -36v37m21 -42v44" stroke="#bd4d30" stroke-width="7"/>
+    <path d="M-121 31Q-87 64 -54 32L-43 21H43Q76 65 121 31Q115 69 88 77H-88Q-116 64 -121 31" fill="url(#tile)"/>
+    <path d="M-123 27Q-109 81 -45 25H45Q110 81 123 27M-55 15q1 8 12 8h86q12 0 12 -8" stroke="#1c4d50" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M-50 26h100M-54 27q-44 42 -66 11M54 27q44 42 66 11" stroke="#ecc981" stroke-width="2"/>
+    <g stroke="#74a39a" stroke-width="2"><path d="M-45 30l-32 38m42 -38l-25 38m35 -38l-16 38m26 -38l-9 38M-4 30l-1 38m50 -38l32 38m-42 -38l25 38m-35 -38l16 38M15 30l9 38M5 30l1 38"/></g>
+    <path d="M-124 33Q-110 73 -70 65H70Q110 73 124 33Q121 66 83 78H-83Q-119 68 -124 33" fill="#163f47"/>
+    <path d="M-117 49Q-103 72 -70 70H70Q103 72 117 49" stroke="#f8d387" stroke-width="2.5"/>
+    <use xlink:href="#lantern" x="-90" y="71"/><use xlink:href="#lantern" x="90" y="71"/>
+    <rect x="-36" y="72" width="72" height="29" rx="2" fill="#163e43" stroke="#e5ac58" stroke-width="3"/>
+    <text x="0" y="92" fill="#f5d18c" font-family="Songti SC,STSong,serif" font-size="16" text-anchor="middle" letter-spacing="1">永联戏楼</text>
+    <path d="M-118 134h236v16h-236z" fill="#194248"/>
+    <path d="M-157 84Q-114 121 -78 103H78Q119 121 157 84L129 133H-129Z" fill="url(#tile)"/>
+    <path d="M-158 81Q-141 123 -81 101H81Q141 123 158 81" stroke="#19494f" stroke-width="5"/>
+    <path d="M-95 107l-19 20m36 -20l-17 20m34 -20l-14 20m32 -20l-11 20m28 -20l-7 20m25 -20l-2 20m106 -20l19 20m-36 -20l17 20m-34 -20l14 20m-32 -20l11 20m-28 -20l7 20M9 107l2 20" stroke="#71a796" stroke-width="2"/>
+    <path d="M-158 84Q-143 126 -99 125H99Q143 126 158 84Q146 138 105 139H-105Q-146 138 -158 84" fill="#163f47"/>
+    <path d="M-148 108Q-129 133 -99 131H99Q129 133 148 108M-123 144h246" stroke="#edc776" stroke-width="3"/>
+    <use xlink:href="#door" x="-94" y="150"/><use xlink:href="#door" x="-48" y="150"/><use xlink:href="#door" x="14" y="150"/><use xlink:href="#door" x="60" y="150"/>
+    <path d="M-108 146v55m55 -55v55m106 -55v55m55 -55v55" stroke="#be482c" stroke-width="10"/>
+    <path d="M-110 146v55m55 -55v55m106 -55v55m55 -55v55" stroke="#ed8952" stroke-width="2"/>
+    <use xlink:href="#lantern" x="-130" y="131"/><use xlink:href="#lantern" x="130" y="131"/><use xlink:href="#lantern" x="-53" y="144"/><use xlink:href="#lantern" x="53" y="144"/>
+    <path d="M-172 184h129v17h-129zm215 0h129v17H43z" fill="url(#rail)"/>
+    <path d="M-172 184h129m86 0h129M-178 202h356" stroke="#f3cf8f" stroke-width="4"/>
+    <path d="M-42 201h84l20 23H-62z" fill="#eed9ac"/><path d="M-46 207h92m-98 6H52m-109 6H57" stroke="#998e71" stroke-width="3"/>
+  </g>
+  <path d="M407 221h124l-19 5H392zM521 229h212l-70 6H502zM364 235h118l-14 2H351z" fill="#639c92"/>
+  <g fill="#1f635a"><path d="M714 240q1 -26 27 -20q8 -25 29 -16q20 -38 40 -14l20 -11v61Z"/><path d="M395 213q6 -24 23 -13q7 -28 29 -10l13 23Z"/></g>
+  <use xlink:href="#pine" transform="translate(812 280) scale(2)" color="#245754"/>
+</g>
+</svg>

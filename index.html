@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>永联实业 · 赛题演示目录</title>
+<link rel="icon" href="./guide/bridge.svg">
+<link rel="stylesheet" href="./guide/guide.css">
+<script defer src="./guide/entries.js"></script>
+<script defer src="./guide/main.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrapper mast"><div class="brand"><img src="./guide/bridge.svg" width="36" height="36" alt="">永联实业<span></span>AI 入企黑客松</div><div class="mode">本地演示 · 模拟数据</div></div>
+  <div class="wrapper hero">
+    <h1>业务场景演示目录</h1>
+    <p id="intro">按事业部浏览，展开项目查看演示步骤。</p>
+  </div>
+</header>
+<main class="wrapper">
+  <aside><h2>事业部</h2><nav id="depts" aria-label="选择事业部"></nav></aside>
+  <section aria-label="项目目录">
+    <div class="tools">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+      <input type="search" id="query" autocomplete="off" placeholder="搜索场景、关键词或原表行号" aria-label="搜索场景、关键词或原表行号"></label>
+      <button id="pinned" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5Q5 3 7 3H17Q19 3 19 5V21L12 16Z"/></svg>已收藏<span id="np"></span></button>
+    </div>
+    <div class="line"><h2 id="view">全部项目</h2><span id="count" role="status"></span></div>
+    <div id="results"></div>
+    <noscript>请启用浏览器 JavaScript 查看场景目录。</noscript>
+  </section>
+</main>
+<footer class="wrapper">使用合成或脱敏样例。标有「启动说明」的项目需要单独运行本机服务。</footer>
+<template id="record">
+  <article>
+    <div class="top">
+      <button class="toggle" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        <span class="summary"><span class="org"></span><b></b><span class="chips"></span></span>
+      </button>
+      <button class="pin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5Q5 3 7 3H17Q19 3 19 5V21L12 16Z"/></svg></button>
+      <a class="open" target="_blank" rel="noopener">打开演示<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 18 6M7 6H18V17"/></svg></a>
+    </div>
+    <div class="detail" hidden></div>
+  </article>
+</template>
+</body></html>

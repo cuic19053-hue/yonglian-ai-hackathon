@@ -1,0 +1,7 @@
+yonglian-park/dist/index.html linguist-generated=true -diff
+yonglian-kitchen-sandbox/*.html linguist-generated=true -diff
+yonglian-repair-audit/index.html linguist-generated=true -diff
+yonglian-tennis-studio/index.html linguist-generated=true -diff
+**/vendor/** linguist-vendored=true
+**/vision-ocr/** linguist-vendored=true
+**/vision-pose/** linguist-vendored=true
