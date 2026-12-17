@@ -1,6 +1,7 @@
+import './yl-third.js'
 import {viewport} from './view.js'
 import {initial,places,lookup,traffic,plans} from './park.js'
-import {recommend,reason,measure,replan,nextStop} from './planner.js'
+import {walk,recommend,reason,measure,replan,nextStop} from './planner.js'
 import {openDialog,sourceLabel} from './dialogs.js'
 import {isOld} from './events.js'
 import {flatView} from './flat.js'
@@ -246,6 +247,7 @@ function routePanel(){
       <b>${ids.length?ids.length+' 站 · 预计 '+r.total+' 分钟':'暂时没有合适的行程'}</b>
       ${ids.length?`<small>体验 ${r.visit} 分钟 ＋ 估计步行 ${r.walking} 分钟</small>`:''}
       <div>${warning()||notice||why}</div>
+      ${ids.length?'<button type="button" data-act="returnCheck">核算排队及返程</button>':''}
     </div>
     <div class="itinerary">${[...ids,...missing].map(id=>{
       const i=ids.indexOf(id)
@@ -418,6 +420,13 @@ document.addEventListener('click',async e=>{
   }
   if(pop&&act!=='list'&&act!=='layers')closePop()
   switch(act){
+    case 'returnCheck':{
+      const r=planned()
+      if(r.ids.length)window.ylOpenTrial({
+        budget:budget||90,visit:r.visit,walk:r.walking,queue:0,back:walk(lookup[r.ids.at(-1)].entry,'gate')
+      },(budget?'按当前时长。':'不限时暂按 90 分钟。')+'排队初填 0 分钟，请按现场改填。')
+      break
+    }
     case 'ops':case 'map':case 'route':goMode(act);break
     case 'back':back();break
     case 'list':case 'layers':case 'info':pop===act?closePop():openPop(act);break

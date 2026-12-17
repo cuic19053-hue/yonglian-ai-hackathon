@@ -134,7 +134,7 @@
     if(tab==='list')body=table(['物资 / 编号','存放位置','可用','在借','维修中','操作'],s.items.filter(i=>matches(i.id,i.name,i.loc)).map(i=>{
       const fix=C.sum(C.repairing(s,i.id),'qty'),out=C.sum(C.loans(s,i.id),'remaining');
       return [pair(i.name,i.id),h(i.loc),`<b>${i.available}</b> ${h(i.unit)}`,out,fix?pill(fix,'gold'):0,
-        actions(oper('stock',i.id,'出入库'),oper('repair',i.id,'报修'),detail('items',i.id,'明细'))];
+        actions(oper('stock',i.id,'出入库'),oper('repair',i.id,'报修'),detail('items',i.id,'明细'),btn('周转试算','turnover',{id:i.id},'text'))];
     }),noResults);
     if(tab==='repairs')body=table(['物资 / 报修单','故障 / 来源','已归库 / 报修','进度','累计费用','操作'],s.repairs.filter(r=>
       matches(r.id,r.itemId,r.loanId,r.showId,r.note,name('items',r.itemId),...r.checks.map(c=>c.id))).map(r=>{
@@ -747,6 +747,12 @@
     if(!el)return;
     const {action,page:dest,op,type,id,key,value,set,...extra}=el.dataset;
     switch(action){
+      case 'turnover':{
+        const a=C.ledger(s,id);
+        window.ylOpenTrial({stock:a.available+a.out+a.repair,out:a.out,repair:a.repair,events:'540-660/5,630-720/6',gap:0},
+          '带入当前物资数量。在借按全天占用。使用时段、活动用量和整备时间为样例，请按场次改填。');
+        break;
+      }
       case 'go': go(dest,extra);break;
       case 'tab': f[key]=value;delete f.q;render();break;
       case 'menu': menu(!document.body.classList.contains('nav-open'));break;

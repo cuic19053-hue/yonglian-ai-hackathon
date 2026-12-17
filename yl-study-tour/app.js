@@ -282,7 +282,7 @@ function library(){
       const body=isSite?'<div class="resource-art '+s.id+'">'+TourMap.thumbnail(s.id)+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(s.room)+'　'+(s.enabled?s.rain?'可避雨':'户外':'已停用')+'</p><p>'+s.open+'–'+s.close+'　容量 '+s.capacity+' 人</p><p>'+s.duration+' 分钟　'+s.cost+' 元/人　'+grades[s.minGrade]+'起</p>':
         isCase?'<h2>'+esc(s.title)+'</h2><p>'+grades[s.grade]+'　'+weathers[s.weather]+'　'+s.topics.map(t=>themes[t]).join('、')+'</p><p>'+s.order.map(name).join(' → ')+'</p><p>'+esc(s.note)+'</p>':
         '<h2>'+esc(s.title)+'</h2><p>'+themes[s.topic]+'　'+esc(s.source)+'</p><p>'+esc(s.method)+'</p><p>材料　'+esc(s.materials)+'</p>'
-      return '<section class="item panel">'+body+'<div class="item-foot">'+btn('edit-'+s.id,'编辑','edit','small')+(!isSite?btn('use-'+s.id,'用于策划','check','small'):'')+'</div></section>'
+      return '<section class="item panel">'+body+'<div class="item-foot">'+btn('edit-'+s.id,'编辑','edit','small')+(isSite?btn('capacity-'+s.id,'核算轮次','','small'):btn('use-'+s.id,'用于策划','check','small'))+'</div></section>'
     }).join('')+'</div>'
 }
 function editor(cat,id){
@@ -384,6 +384,14 @@ document.addEventListener('click',e=>{
   if(!act)return
   if(actions[act]){actions[act]();return}
   const [op,id]=act.split('-')
+  if(op==='capacity'){
+    const s=data().sites.find(x=>x.id===id)
+    if(s)window.ylOpenTrial({
+      people:data().input.count,cap:s.capacity,duration:s.duration,
+      staff:2,ratio:12,kits:30,gap:5,limit:85
+    },s.name+' · 仅带入策划人数、场地容量和每轮时长。其余为示例，请核定。')
+    return
+  }
   if(op==='edit')editor(category,id)
   if(op==='site')editor('sites',id)
   if(op==='use'){

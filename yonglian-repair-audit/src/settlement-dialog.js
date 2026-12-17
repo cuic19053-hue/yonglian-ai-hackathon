@@ -1,5 +1,5 @@
 import demoBills from "../samples/模拟结算拆行.csv?raw";
-import { demoRepairs } from "./repair-audit.js";
+import { centsOf, demoRepairs } from "./repair-audit.js";
 import { money, rateEvidence } from "./repair-ledger.js";
 import { detailsCsv } from "./repair-pack.js";
 import { decimalText } from "./repair-kit.js";
@@ -83,6 +83,12 @@ export function bindSettlement({current,commit,download,node}) {
     $("title").textContent = r.title;
     $("value").textContent = value(r);
     $("why").textContent = r.action;
+    const ready = !r.held && r.rate && r.rows.length && r.rows.every(l=>l.price===r.rows[0].price);
+    $("warranty").disabled = !ready;
+    $("warranty-note").textContent = ready ? "" : "请先核齐凭据，确认合同唯一且各行同价。";
+    $("warranty").onclick = ready ? ()=>window.ylOpenTrial({
+      qty:r.total,warranty:0,allowed:r.cap,actual:Number(r.rows[0].price),contract:Number(centsOf(r.rate.price))
+    },"已带入结算数量、依据上限及单价。质保暂填 0 件，请凭单核定自费上限。") : null;
     $("math").textContent = breakdown(r,row.unit);
     $("jump").textContent = "↑ "+(r.held ? r.action : r.title);
     $("empty").hidden = !!r.rows.length;

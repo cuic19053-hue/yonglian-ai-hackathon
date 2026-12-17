@@ -836,7 +836,7 @@
       <strong>${impact.lost.map(r=>code(person(r.pid))).join('、')} → ${impact.from.site} ${impact.from.start}</strong>
       <span>${impact.s.site} ${impact.s.start} 失去上述人选，${impact.unfilled?'仍缺 '+impact.unfilled+' 人':'由其他人补齐'}</span></div>`:'';
     const item=(v,label)=>`<span><b>${v}</b>${label}</span>`;
-    const body=`<div class="plan-scope">${ui.date} · 全部点位 · 缺 ${result.needed} 人次 ${btn('planCsv',I('export',15)+'导出对照','link')}</div>
+    const body=`<div class="plan-scope">${ui.date} · 全部点位 · 缺 ${result.needed} 人次 ${btn('peakTrial','核对高峰缺岗','link')}${btn('planCsv',I('export',15)+'导出对照','link')}</div>
       <div class="comparisons">${Object.keys(planNames).filter(k=>result[k]).map(k=>{
         const a=result[k];
         return btn('plan',`<strong>${planNames[k]}</strong>${item(a.gap,'未补')}${item(a.conflicts,'新冲突')}${item(a.cross,'新跨点')}${item(a.moved,'锁定班变动')}`,
@@ -1354,6 +1354,20 @@
       case 'clear':ui.gap=false;ui.site='';render();break;
       case 'all':showAll();break;
       case 'review':review();break;
+      case 'peakTrial':{
+        if(!currentArchive())return toast('当前窗口数据已过期，请刷新后重试')
+        const pool=P.openings(db,ui.date)
+        let slots=[],peak=''
+        for(const {s} of pool){
+          const active=pool.filter(({s:a})=>a.start<=s.start&&(a.overnight||a.end>s.start))
+          const rows=active.flatMap(({s:a,pool:people})=>Array(remaining(a)).fill(people.map(x=>code(x.p)).join(' ')||'-'))
+          if(rows.length>slots.length){slots=rows;peak=s.start}
+        }
+        if(!slots.length)return toast('当天没有缺岗。')
+        if(slots.length>20||slots.join(',').length>600)return toast('高峰超出试算范围，请按全日试排复核。')
+        window.ylOpenTrial({slots:slots.join(','),out:'-'},ui.date+' '+peak+' 起班当日缺岗峰值。按缺口展开无警报候选，未计前日跨夜班。全日安排请看原试排。')
+        break
+      }
       case 'plan':planDay(value);break;
       case 'relief':relief.open(id||selected()?.id,pid);break;
       case 'reliefHistory':relief.history(id);break;

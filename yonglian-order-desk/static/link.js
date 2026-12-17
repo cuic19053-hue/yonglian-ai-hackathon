@@ -746,7 +746,7 @@ const bridge = (() => {
             ops += btn("slip", "客户核对单", "file");
         }
       }
-      ops += `<div class="auxOps"><a href="?id=${order.id}&line=${encodeURIComponent(r.line)}">仓库明细</a>${!pendingInstruction(r.line) && !t.amend && t.sent < r.qty ? '<button data-do="amend">申请减量</button>' : ""}${!pendingInstruction(r.line) && t.source && missing && !t.amend ? '<button data-do="step:request">调整调货</button>' : ""}</div>`;
+      ops += `<div class="auxOps"><a href="?id=${order.id}&line=${encodeURIComponent(r.line)}">仓库明细</a>${r.unit==="袋" && !t.amend && !r.cancelled && [r.qty,t.picked,t.sent,t.signed].every(Number.isSafeInteger) ? '<button type="button" data-do="link:stageTrial">复核未签数量</button>' : ""}${!pendingInstruction(r.line) && !t.amend && t.sent < r.qty ? '<button data-do="amend">申请减量</button>' : ""}${!pendingInstruction(r.line) && t.source && missing && !t.amend ? '<button data-do="step:request">调整调货</button>' : ""}</div>`;
     }
     body.innerHTML =
       prep +
@@ -1132,6 +1132,13 @@ const bridge = (() => {
   async function action(op, b) {
     if (op === "refresh") {
       await watch(true);
+      return;
+    }
+    if (op === "stageTrial") {
+      const r=current(), t=task();
+      if (!t || t.amend || r.cancelled || r.unit!=="袋") return;
+      window.ylOpenTrial({rev:order.version,stockRev:order.version,qty:r.qty,picked:t.picked,sent:t.sent,signed:t.signed},
+        "带入当前订单行快照。仓库版本暂按订单版本，请按独立仓库单据核实。");
       return;
     }
     if (op === "reply") return showReply();

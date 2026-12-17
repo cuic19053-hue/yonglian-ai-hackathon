@@ -1,6 +1,15 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const {hm, labels} = Planner;
+$('team-trial').onclick = () => {
+  if(!current)return;
+  const {jobs,t,s,a,h}=current.x;
+  // Make the simplifying assumption explicit. No returned goods increase usable stock.
+  const ready=t+jobs.reduce((n,j)=>n+j.u,0);
+  const demand=jobs.map(j=>[j.pick,j.v,j.due-ready].join('/')).join(',');
+  window.ylOpenTrial({stock:s,arrivals:Math.max(0,h-ready)+'/'+a,jobs:demand,staff:2},
+    '假设先由一人依次退库，'+hm(ready)+' 为补拣第 0 分钟。按原行顺序，负截止代表已过期。暂不加权，按迟单数比较。');
+};
 const params = ['start','stock','add','eta'];
 let current, selected='rec', input, source, lastSample='school';
 // Equal numbers do not establish that a pasted batch is the demonstration.
@@ -13,6 +22,7 @@ function node(tag, text='', cls='') {
 }
 function clearResult(message) {
   current=null;
+  $('team-trial').disabled=true;
   $('resume').disabled=true;
   $('result').hidden=true;
   $('error').hidden=false;
@@ -108,6 +118,7 @@ function run() {
     $('error').hidden=true;
     $('handoff').disabled=false;
     $('resume').disabled=false;
+    $('team-trial').disabled=false;
   } catch(e) { clearResult('已拦截 · '+e.message); }
 }
 function showDecision() {

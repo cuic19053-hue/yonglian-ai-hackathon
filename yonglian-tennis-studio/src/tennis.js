@@ -1,3 +1,4 @@
+import './yl-third.js'
 import './handoff.js'
 import { zipSync, strToU8 } from "../node_modules/fflate/esm/browser.js";
 import { historyList } from "./workspace-history.js";

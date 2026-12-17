@@ -91,6 +91,7 @@ function openSupply(p,d=null){
         <div class="poolLegend">渠道需求 <span>实色分得 · 斜纹缺口</span><b>分得 / 斤</b></div>
         ${M.channels.map(card).join('')}
         <div id="poolCompare" aria-live="polite"></div>
+        <button type="button" class="link" id="poolShrink">核算损耗后承诺</button>
       </section>
     </div>
     <div id="poolPlanNote" aria-live="polite"></div>
@@ -159,6 +160,8 @@ function openSupply(p,d=null){
   function refresh(){
     impact.hidden=true;scope.textContent='';
     let a;
+    const shrink=$('#poolShrink');
+    shrink.disabled=true;
     try{a=Supply.calculate(read());}
     catch(err){
       $('#poolHeadline').textContent='暂不能分货';$('#poolMath').textContent='请核实数量';$('#poolResult').textContent='';
@@ -167,6 +170,10 @@ function openSupply(p,d=null){
       for(const el of dialog.querySelectorAll('.poolLine')){el.querySelector('output').textContent='—';el.querySelector('.poolBar').style.width='0';}
       return;
     }
+    shrink.disabled=false;
+    shrink.onclick=()=>window.ylOpenTrial({
+      stock:a.onHand-a.committed,rate:0,reserve:a.reserve,store:a.allocated[2],group:a.allocated[1],online:a.allocated[0]
+    },'到货按实盘扣已占。带入本次分得数量，线上指小红书。请补预计损耗率。');
     $('#poolHeadline').innerHTML='<span>可分 '+a.available+' 斤</span> <span>需求 '+a.total+' 斤</span>';
     $('#poolMath').textContent=a.onHand+' − '+a.committed+' − '+a.reserve+' = '+a.available+' 斤';
     $('#poolResult').className=a.gap?'short':'';

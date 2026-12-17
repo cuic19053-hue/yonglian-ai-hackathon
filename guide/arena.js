@@ -1,13 +1,14 @@
 'use strict';
 const $=id=>document.getElementById(id)
-const roster=globalThis.ylArena
+const offline=typeof globalThis.ylOffline==='function'
+const roster=offline?globalThis.ylField:globalThis.ylArena
 const hasSecond=roster.every(p=>p.round2)
-let second=false,all=roster
-const server=location.protocol==='http:'
+let second=false,third=false,all=roster
+const server=!offline&&location.protocol==='http:'
 const query=document.querySelector('[type=search]')
 let filter='all',show=all,selected,online=new Map()
 const isService=n=>['01','18','19'].includes(n)
-const root=p=>'./'+p.folder+'/'+(p.no==='17'?'交期预演/':'')
+const root=p=>'./'+p.folder+'/'+(p.entry??(p.no==='17'?'交期预演/':''))
 function go(no){
   const item=show.find(p=>p.no===no)
   if(!item)return
@@ -18,10 +19,10 @@ function go(no){
     $('hero').classList.add('reveal')
   }
   selected=item
-  history.replaceState(null,'','#'+(second?'r2-':'')+item.no)
+  history.replaceState(null,'','#'+(third?'r3-':second?'r2-':'')+item.no)
   $('mobile').value=item.no
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.value===item.no))
-  $('cap').textContent=item.no+'　/　'+item.title+(Number(item.no)>13?'　·　扩展':'')
+  $('cap').textContent=item.no+'　/　'+item.title+(Number(item.no)>=16?'　·　扩展':'')
   $('headline').textContent=item.name
   $('question').textContent=item.question
   $('way').textContent=item.way||'从'+item.job+'岗位进入「'+item.title+'」，使用内置演示样例。'
@@ -30,15 +31,23 @@ function go(no){
   $('paper').textContent='核验重点　'+item.artifact
   const state=online.get(item.no)
   const launch=$('launch')
-  const localService=!server&&isService(item.no)
+  const localService=!offline&&!server&&isService(item.no)
   const disabled=state?.entry===false
-  launch.textContent=disabled?'入口准备中':localService?'打开启动说明　↗':'打开项目　↗'
+  launch.textContent=disabled?'入口准备中':localService?'打开启动说明　↗':third?'打开试算　↗':'打开项目　↗'
   launch.setAttribute('aria-disabled',disabled)
-  if(disabled)launch.removeAttribute('href')
+  if(offline){
+    $('way').textContent='点「打开试算」，在本页修改样例并查看前后差异。'
+    launch.textContent='打开试算'
+    launch.href='#r3-'+item.no
+    launch.removeAttribute('target')
+    launch.setAttribute('aria-haspopup','dialog')
+    launch.onclick=e=>{e.preventDefault();globalThis.ylOffline(item.no)}
+  }else if(disabled)launch.removeAttribute('href')
+  else if(third&&!localService)launch.href=(server?'/demo/'+item.no:root(item)+'index.html')+'#yl-trial'
   else if(item.no==='10')launch.href=(server?'/demo/10/':root(item))+'index.html?exercise='+(second?'review':'sku')
   else launch.href=server?'/demo/'+item.no:root(item)+(localService?'启动说明.md':'index.html')
   const sample=second&&item.no==='09'
-  const sources=sample?['08_签收待追办.json']:!second&&item.no==='13'?['01-原交接表.csv','04-更正-v4.json']:[]
+  const sources=sample?['08_签收待追办.json']:!third&&!second&&item.no==='13'?['01-原交接表.csv','04-更正-v4.json']:[]
   $('samples').hidden=!sources.length
   $('samples').querySelectorAll('a').forEach((a,i)=>{
     a.hidden=!sources[i]
@@ -46,17 +55,17 @@ function go(no){
     a.textContent=sample?'下载 08 号交班副本 ↓':['① 原交接表 CSV ↓','② 累计更正 JSON ↓'][i]
     a.href=(server?'/samples/'+item.no+'/':root(item)+(sample?'演练样例/':'合成样例/更正清单/'))+sources[i]
   })
-  $('notes').hidden=second?!(state?.second??item.ready):!(state?.ready??item.ready)
+  $('notes').hidden=third||!(second?(state?.second??item.ready):(state?.ready??item.ready))
   $('notes').textContent=second?'第二轮实证 ↗':'首轮实证 ↗'
   if(!$('notes').hidden)$('notes').href=second
     ?(server?'/proof2/'+item.no:'./'+item.folder+'/第二轮五维实证.md')
     :(server?'/proof/'+item.no:root(item)+'五维实证.md')
-  $('notice').textContent=localService?'双击根目录「启动黑客松现场.cmd」可打开完整演示。':'仅用演示数据。结果由经办人复核，未连接生产系统。'
+  $('notice').textContent=localService?'从根目录运行启动黑客松现场.command（Mac）或 .cmd（Windows）打开完整演示。':'仅用演示数据。结果由经办人复核，未连接生产系统。'
   $('next').hidden=show.length<2
 }
 function render(no){
   const term=query.value.trim().toLowerCase()
-  show=all.filter(p=>(filter==='all'||(filter==='ext')===(Number(p.no)>13))&&Object.values(p).join(' ').toLowerCase().includes(term))
+  show=all.filter(p=>(filter==='all'||(filter==='ext')===(Number(p.no)>=16))&&Object.values(p).join(' ').toLowerCase().includes(term))
   $('menu').replaceChildren()
   $('mobile').replaceChildren()
   $('show').hidden=!show.length
@@ -106,20 +115,26 @@ function choose(kind){
 }
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>choose(b.dataset.kind))
 $('clear').onclick=()=>{query.value='';choose('all')}
-function setRound(useSecond,no){
-  second=useSecond&&hasSecond
-  all=roster.map(({round2,...item})=>second?{...item,...round2}:item)
-  document.querySelectorAll('[data-round]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.round===(second?'2':'1')))
+function setRound(round,no){
+  second=round==='2'&&hasSecond
+  third=round==='3'
+  all=third?globalThis.ylField:roster.map(({round2,...item})=>second?{...item,...round2}:item)
+  document.querySelectorAll('[data-round]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.round===round))
+  const stamp=document.querySelector('.stamp')
+  stamp.textContent='业务场景演示　/　'+all.length+' 项'
+  stamp.dataset.total=all.length+' 项演示'
   query.value=''
+  filter='all'
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===filter))
   render(no)
   document.querySelector('nav [aria-current=true]')?.scrollIntoView({block:'nearest'})
 }
 $('rounds').hidden=!hasSecond
-document.querySelectorAll('[data-round]').forEach(btn=>btn.onclick=()=>setRound(btn.dataset.round==='2',selected?.no))
+document.querySelectorAll('[data-round]').forEach(btn=>btn.onclick=()=>setRound(btn.dataset.round,selected?.no))
 function followLink(){
   const hash=location.hash.slice(1)
-  if(filter!=='all')choose('all')
-  setRound(!hash||hash.startsWith('r2-'),hash.replace(/^r2-/,''))
+  const round=offline||!hash||hash.startsWith('r3-')?'3':hash.startsWith('r2-')?'2':'1'
+  setRound(round,hash.replace(/^r[23]-/,''))
 }
 window.addEventListener('hashchange',followLink)
 followLink()

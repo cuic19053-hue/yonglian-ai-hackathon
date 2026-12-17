@@ -45,10 +45,11 @@ export async function secondTrial(n,tab,page,has){
       return '借出方拒绝会限制重叠时段跨点借调，切回本人拒接后重算。'
     case '05':
       await tap('试算分货')
-      await has(/8 \/ 8 \/ 20 斤/)
+      const amounts=async()=> (await ui('.poolLine output').allTextContents()).map(Number)
+      assert.deepEqual(await amounts(),[12,12,12])
       await ui('#poolMethod').selectOption({label:'优先保门店海报'})
-      await has(/12 \/ 12 \/ 12 斤/)
-      return '同一批 36 斤切换优先渠道，比较 8、8、20 与各 12 斤。'
+      assert.deepEqual(await amounts(),[8,8,20])
+      return '同一批 36 斤优先保门店海报，从各 12 斤改为线上 8 斤、社群 8 斤、门店 20 斤。'
     case '06':
       for(const a of ['confirmReq','go:2','quote','accept','go:3','confirmDocs','muster'])await click('[data-action="'+a+'"]')
       await tap('试填重复样例')
@@ -118,8 +119,18 @@ export async function secondTrial(n,tab,page,has){
       await ui('#channel-pad').uncheck()
       await has(/铺满无法兼顾/)
       await ui('#channel-target').selectOption({index:1})
-      await has(/平移铺满.*17\.5/)
-      return '方卡铺满有 4 类冲突，补边后为 0 类，场边屏可通过平移处理。'
+      // Glyph bounds depend on local fonts. Check displacement against this render's clipped signature.
+      await text('#channel-mode',/平移铺满/)
+      await text('#channel-before',/冲突 2 类/)
+      await text('#channel-after',/冲突 0 类/)
+      const signs=ui('#channel-list [data-group="署名"] span')
+      const cut=Number((await signs.nth(1).innerText()).match(/裁下\s*(\d+)/)?.[1])
+      const up=Number((await ui('#channel-result').innerText()).match(/上移\s*([\d.]+) px/)?.[1])
+      assert(cut>0&&up>0&&Math.abs(cut-up)<=1,'上移距离应与署名被裁高度相符')
+      assert.equal(await signs.nth(1).getAttribute('data-hit'),'true')
+      assert.equal(await signs.nth(2).getAttribute('data-hit'),'false')
+      assert.match(await signs.nth(2).innerText(),/贴边|余/)
+      return '方卡铺满有 4 类冲突，补边后为 0 类，场边屏上移 '+up+' px 后 2 类冲突均消除。'
     default: throw Error('未登记的项目 '+n)
   }
 }

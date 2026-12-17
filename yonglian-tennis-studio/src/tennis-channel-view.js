@@ -204,6 +204,7 @@ export function setupChannel({$,download,snapshot}) {
     const {record,evidence,key}=current;
     settings={target:target.value,bar:+bar.value,pad:pad.checked};
     proof=solve(record.poster,evidence.items,settings);
+    node("margin").disabled=!evidence.items.length;
     const {W,H,before,after,safe}=proof;
     const {action,note,visible}=describe(proof,record.poster);
     node("percent").value=settings.bar+"%";
@@ -244,6 +245,14 @@ export function setupChannel({$,download,snapshot}) {
     if (key) saved.set(key,{settings,parent:fingerprint(record,after.hits)});
   }
   for (const control of [target,bar,pad]) control.oninput=()=>{message("");refresh()};
+  node("margin").onclick=()=>{
+    const {W,safe,after}=proof, items=current.evidence.items;
+    const edge=(key,offset,min)=> (min?Math.floor:Math.ceil)(
+      (min?Math.min:Math.max)(...items.map(b=>b[key]*after.scale+offset)));
+    window.ylOpenTrial({w:W,h:Math.floor(safe),x:edge("left",after.x,true),y:edge("top",after.y,true),
+      right:edge("right",after.x,false),bottom:edge("bottom",after.y,false),margin:16},
+      "已扣底栏，按调整后的图文外框向外取整。留白暂按 16 像素。");
+  };
   node("reset").onclick=()=>{previous=null;focus="";setControls(defaults());message("");refresh()};
   $("open-channel").onclick=async()=>{
     if (dialog.open) return;

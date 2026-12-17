@@ -774,7 +774,7 @@ function parts(id){
       <td data-k="权重">${num(x.weight)}</td><td data-k="占比">${F.ratio(x.weight,f.weightTotal)}</td><td data-k="整数商（分）">${num(x.floor)}</td><td data-k="余数">${x.remainder}</td><td data-k="次序">${x.rank}</td><td data-k="补余分">${x.extra?'+1 分':'—'}</td><td data-k="分摊金额">${cash(x.value)}</td></tr>`).join('')+
       `<tr class="total"><td>合计</td><td data-k="总权重">${num(f.weightTotal)}</td><td data-k="占比">100%</td><td data-k="整数商（分）">${num(F.sum(f.parts,'floor'))}</td><td></td><td></td><td data-k="补余分">${f.extraCount} 分</td><td data-k="分摊合计">${cash(f.allocated)}</td></tr>`,'partTable'):btn('weights','检查门店权重','soft')}
     ${note('已分摊 '+cash(f.allocated)+' 元，未分摊 '+cash(f.unallocated)+' 元。'+(f.reason?'管报加回 '+cash(f.add)+' 元。剔除依据　'+esc(f.reason):'未设置剔除。'),f.reason?'warn':'')}</div>`,
-    btn('exclude',f.reason?'恢复计入':'从管报剔除','','',id)+btn('fee','编辑政策','primary','',id),'wide')
+    (f.parts?btn('compareParts','比较逐店取整','link','',id):'')+btn('exclude',f.reason?'恢复计入':'从管报剔除','','',id)+btn('fee','编辑政策','primary','',id),'wide')
 }
 function weights(){
   if(!c.stores.length) return toast('请先导入有效日表')
@@ -1186,6 +1186,13 @@ const handlers={
   },
   restore:id=>{delete getRow(id).row.ignored;finish('恢复 #'+id+' 并重新勾稽')},
   fee:feeModal,saveFee,weights,saveWeights,parts,exclude,
+  compareParts(id){
+    const f=c.fees.find(x=>x.id===id)
+    if(!f?.parts)return
+    const rows=[...f.parts].sort((a,b)=>a.shop===b.shop?0:a.shop<b.shop?-1:1)
+    window.ylOpenTrial({fee:f.amount,weights:rows.map(x=>x.weight).join(',')},
+      '按门店名称字序编号，带入当前费用与各店权重。只比较账面分摊，不含管报剔除。')
+  },
   toggleFee:id=>{
     const f=getFee(id),reason=f.reason?'':input('reason')
     if(!f.reason&&!reason) return fail('请填写剔除理由')

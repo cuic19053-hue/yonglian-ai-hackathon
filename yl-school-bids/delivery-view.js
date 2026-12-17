@@ -106,7 +106,11 @@ root.createDeliveryView=function({B,h,btn,fmt,signed,modal,checkCurrent,finish,g
         const x=D.calculate(data,sku,v)
         last=x
         $('dropResult').innerHTML=compare(x)
-        $('dropMore').innerHTML=targets(x)+lotTable(x)
+        $('dropMore').innerHTML=targets(x)+lotTable(x)+'<button type="button" class="text" id="drop-pool">比较跨批合购</button>'
+        $('drop-pool').onclick=()=>window.ylOpenTrial({
+          loads:x.batches.map(b=>Math.round(b.weight*1000)).join(','),count:x.batches.length,
+          window:1,net:x.net,cost:x.boxPrice,sales:x.revenue
+        },'按当前交货批次与报价，初始逐批购买。')
         if($('dropTry'))$('dropTry').onclick=()=>{
           $('drop-net').value=kg(x.minNet)
           draw()

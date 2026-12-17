@@ -3,6 +3,7 @@ setlocal
 chcp 65001 >nul
 cd /d "%~dp0" || exit /b 1
 set "PORT=4186"
+set "YL_PACKAGED_PAGES=1"
 set "WORKSPACE_DATA_DIR="
 for %%V in (MODEL_API_KEY MODEL_BASE_URL MODEL_NAME LINE_MODEL FLOOR_MODEL) do set "%%V="
 cd /d "%~dp0app" || goto fail

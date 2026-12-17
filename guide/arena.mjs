@@ -1,5 +1,6 @@
 // A local, allow-listed launcher for this round. No proxy to an existing workspace.
 import './arena-data.js'
+import './arena-field.js'
 import {createServer} from 'node:http'
 import {readFile, realpath, mkdtemp, stat} from 'node:fs/promises'
 import {spawn} from 'node:child_process'
@@ -8,11 +9,11 @@ import {fileURLToPath} from 'node:url'
 import {join,resolve,sep,extname} from 'node:path'
 const base=fileURLToPath(new URL('../',import.meta.url))
 const host='127.0.0.1'
-const roster=new Map(globalThis.ylArena.map(p=>[p.no,p.folder]))
+const roster=new Map(globalThis.ylField.map(p=>[p.no,p.folder]))
 const config={'01':['demo.py','/dispatch.html?tab=link'],'18':['server.mjs','/'],'19':['server.mjs','/']}
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms))
 const mime={'.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.csv':'text/csv','.md':'text/plain','.woff2':'font/woff2'}
-const rootOf=no=>join(base,roster.get(no),no==='17'?'交期预演':'')
+const rootOf=no=>join(base,roster.get(no),globalThis.ylField.find(p=>p.no===no).entry)
 const listen=(s,p=0)=>new Promise((ok,no)=>{
   s.once('error',no)
   s.listen(p,host,()=>ok('http://'+host+':'+s.address().port))
@@ -65,7 +66,7 @@ export async function start(port=0){
       const path=decodeURIComponent(req.url.split('?')[0])
       if(path==='/favicon.ico')return send(204,'')
       if(path==='/')return await asset(base,'黑客松现场.html',send)
-      if(/^\/guide\/arena(?:-data\.js|\.js|\.css)$/.test(path))return await asset(base,path.slice(1),send)
+      if(/^\/guide\/arena(?:-data\.js|-field\.js|\.js|\.css)$/.test(path))return await asset(base,path.slice(1),send)
       if(path==='/status'){
         const list=await Promise.all([...roster.keys()].map(async no=>({
           no,ready:await stat(join(rootOf(no),'五维实证.md')).then(s=>s.size>100).catch(()=>false),
@@ -95,7 +96,9 @@ export async function start(port=0){
         }catch(e){services.delete(no);return send(503,e.message)}
       }
       if(config[no])return send(404,'项目使用独立端口')
-      if(!parts.length)return send(302,'','text/plain',{Location:'/demo/'+no+'/index.html'})
+      if(!parts.length)return send(302,'','text/plain',{Location:'/demo/'+no+'/index.html'+(no==='14'?'?standalone=1':'')})
+      if(no==='14'&&parts.join('/')!=='index.html')return send(404,'仅提供单页导览')
+      if(['11','16'].includes(no)&&parts.join('/')==='vendor/three.min.js')return await asset(rootOf(no),'vendor/three.min.js',send)
       if(parts.some(x=>!x||x.startsWith('.')||/[\\:\0]/.test(x))||parts.length>2||
          (parts.length===2&&!['assets','examples','合成样例','演练样例'].includes(parts[0]))||
          !/\.(html|css|js|svg|png|jpg|webp|woff2|json|csv)$/i.test(parts.at(-1)))return send(404,'未列入演示')
@@ -112,6 +115,9 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   console.log('永联黑客松 · 现场演示  '+url+'/\n仅限本机合成数据，独立临时目录 '+temp+'\n演示期间请保留窗口，Ctrl+C 关闭。')
   process.once('SIGINT',close)
   process.once('SIGTERM',close)
+  if(process.argv.includes('--open')&&process.platform==='darwin'){
+    spawn('open',[url+'/'],{stdio:'ignore'}).on('error',()=>console.log('请在浏览器打开上方地址。'))
+  }
   if(process.argv.includes('--open')&&process.platform==='win32'){
     spawn('rundll32.exe',['url.dll,FileProtocolHandler',url+'/'],{stdio:'ignore',windowsHide:true}).on('error',()=>console.log('请在浏览器打开上方地址。'))
   }

@@ -27,7 +27,7 @@ await ctx.route(/^https?:/,r=>{
   return r.continue()
 })
 try{
-  for(const path of ['/demo/11','/demo/12','/demo/14','/demo/15','/proof/16','/.local/五维Ultra/任务.json','/demo/02/..%2fREADME.md','/demo/05/test/core.test.mjs','/guide/arena.mjs']){
+  for(const path of ['/demo/00','/demo/20','/demo/14/src/app.js','/demo/16/vendor/other.js','/proof/16','/.local/五维Ultra/任务.json','/demo/02/..%2fREADME.md','/demo/05/test/core.test.mjs','/guide/arena.mjs']){
     assert.equal((await fetch(app.url+path)).status,404,path)
   }
   await page.goto(app.url+'/#03')

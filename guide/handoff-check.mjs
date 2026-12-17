@@ -21,9 +21,9 @@ async function service(project,i) {
   await new Promise(r=>probe.listen(0,'127.0.0.1',r))
   const port=probe.address().port
   await new Promise(r=>probe.close(r))
-  const env={...process.env,PORT:String(port),WORKSPACE_DATA_DIR:join(temp,String(i)),YR_DEMO_DIR:join(temp,'demo'),WECHAT_CLI_PYTHON:'',MODEL_API_KEY:'',PYTHONUTF8:'1'}
+  const env={...process.env,PORT:String(port),WORKSPACE_DATA_DIR:join(temp,String(i)),YR_DEMO_DIR:join(temp,'demo'),YL_PACKAGED_PAGES:'1',WECHAT_CLI_PYTHON:'',MODEL_API_KEY:'',PYTHONUTF8:'1'}
   const cwd=join(dir,project.folder,project.launch.cwd||'')
-  const child=spawn(i===1?'python':process.execPath,[i===1?'demo.py':'server.mjs'],{env,cwd,windowsHide:true,stdio:'ignore'})
+  const child=spawn(i===1?(process.platform==='win32'?'python':'python3'):process.execPath,[i===1?'demo.py':'server.mjs'],{env,cwd,windowsHide:true,stdio:'ignore'})
   const url=new URL(project.launch.url)
   url.port=String(port)
   return {url,child}
@@ -106,6 +106,7 @@ async function changes(page,i,box) {
 }
 for (const [index,p] of pages.entries()) {
   const i=index+1
+  if(i===14){console.log('14 号采用独立运营看板，请单独运行其浏览器测试。');continue}
   if(process.argv.length>2&&!process.argv.slice(2).map(Number).includes(i))continue
   const ctx=await browser.newContext({locale:'zh-CN',viewport:{width:1360,height:850},reducedMotion:'reduce'})
   const page=await ctx.newPage()

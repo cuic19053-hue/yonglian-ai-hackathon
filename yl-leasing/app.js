@@ -180,7 +180,7 @@
     const list=db.contracts.filter(c=>has(c.unit,c.tenant,c.key,...Object.values(c.files))&&(!filter||filter==='open'&&L.actions[c.stage]||filter==='missing'&&signedMissing(c)||filter==='history'&&(c.stage==='已退回'||c.end<L.DAY)));
     return table(['铺号','商户 / 合同版本','租期','月租 / 元','状态','材料检查','操作'],list.map(c=>
       `<tr><td>${btn(c.unit,'locate',c.unit,'link')}</td><td><b>${e(c.tenant)}</b><small>${c.key}</small></td><td>${c.start} 至 ${c.end}<small>${desc(c)}</small></td><td>${num(c.rent)}</td><td>${badge(c.stage)}</td>
-      <td class="${signedMissing(c)?'danger':''}">${signedMissing(c)?'缺 '+L.missing(c).length+' 件':c.stage==='已退回'?'—':Object.keys(c.files).length+' / 4 件'}</td><td>${btn(L.actions[c.stage]?'去处理':'查看档案','detail',c.key,'link')}</td></tr>`));
+      <td class="${signedMissing(c)?'danger':''}">${signedMissing(c)?'缺 '+L.missing(c).length+' 件':c.stage==='已退回'?'—':Object.keys(c.files).length+' / 4 件'}</td><td>${btn(L.actions[c.stage]?'去处理':'查看档案','detail',c.key,'link')}${btn('首月试算','firstMonth',c.key,'link')}</td></tr>`));
   }
   function collections(){
     return title('2026 年 12 月',search('搜索铺号、商户或流水号')+btn('导出收缴表','csv','bills','','download'))+summary()+
@@ -515,6 +515,12 @@
   });
   function onAction(act,id='',el){
     switch(act){
+      case 'firstMonth':{
+        const c=db.contracts.find(item=>item.key===id);
+        if(c)window.ylOpenTrial({start:c.start,monthly:c.rent,free:0,paid:0,deposit:0},
+          '仅带入本合同起租日及月租。免租、到账及押金均暂填 0，请按凭据改填。');
+        return;
+      }
       case 'nav':return navigate(id);
       case 'allUnits':mode='list';return navigate(0);
       case 'arrears':return navigate(2,'late');

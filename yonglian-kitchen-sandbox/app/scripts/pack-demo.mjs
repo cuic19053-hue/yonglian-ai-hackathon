@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const label = "永联17-央厨异常处置沙盘/";
 const pages = ["index","rice","line","floor","workday","show","lab"];
 const assets = [
-  ...["index.html","app.js","samples.js","scheduler.js","style.css","resume.js","resume-view.js","resume.css"]
+  ...["index.html","yl-third.js","app.js","samples.js","scheduler.js","style.css","resume.js","resume-view.js","resume.css"]
     .map(name=>"交期预演/"+name),
   "启动项目.cmd", "THIRD_PARTY_NOTICES.txt", "演示样例/01-减量复算-合成.zip",
   "app/server.mjs", "app/backend/local.mjs", "app/backend/service.mjs",
