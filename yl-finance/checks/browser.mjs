@@ -9,7 +9,7 @@ const book=async()=>{const d=await data();return d.books[d.current]}
 const check=async()=>{const d=await data();return YLFinance.calculate(d.books[d.current],d.current)}
 const act=async(a,id,scope='')=>{
   const selector=scope+'[data-a="'+a+'"]'+(id===undefined?'':'[data-id="'+id+'"]')
-  await run(`(()=>{let el=(document.querySelector("dialog[open]")||document).querySelector('${selector}'); if(!el)throw Error("Missing "+'${selector}');el.click()})()`)
+  await run(`(()=>{let el=(document.querySelector("dialog[open]")||document).querySelector('${selector}'); if(!el)throw Error("Missing "+'${selector}');el.click();return navigator.locks?.request('yl-finance:v1',()=>{})})()`)
 }
 const fill=(key,x)=>run(`document.querySelector('dialog [name="${key}"]').value=${JSON.stringify(x)}`)
 const txt=()=>run('document.body.innerText')
@@ -36,14 +36,30 @@ try{
   await act('impact');assert.match(await modal(),/5,703.90/);await shot('impact');await act('close')
   for(const id of [36,105]){
     await act('row',id)
-    if(id===36)await shot('fix')
+    if(id===36){
+      assert.match(await modal(),/本行未计入/)
+      await act('rowShop',36)
+      assert.match(await modal(),/永联中心店 · 利润追溯/)
+      assert.match(await modal(),/29 \/ 30/)
+      await act('row',36)
+      await shot('fix')
+    }
     await act('suggest',id)
+    if(id===36){
+      await act('rowShop',36)
+      assert.match(await modal(),/尚未保存的输入/)
+    }
     await act('saveRow',id)
     assert.equal(await run('document.querySelector("dialog").open'),false)
   }
   await act('row',174);await act('keep',174);await act('keepConfirm',174)
   let c=await check()
   assert(c.canConfirm);assert.equal(c.ok.length,240);assert.equal(c.ignored,1)
+  await act('filter','ok');await act('next');await act('next')
+  await act('row',36)
+  assert.match(await modal(),/净销售额 8,375.00 元，成本 5,775.40 元，毛利 2,599.60 元/)
+  await act('rowShop',36);assert.match(await modal(),/30 \/ 30/)
+  await act('row',36);await act('close')
   const orig=c.total
   console.log('1. Correcting sales, stock and duplicate passed',orig)
   await act('filter','ignored');await act('row',175);await act('restore',175)
@@ -108,10 +124,11 @@ try{
   await act('reset');await act('resetDone')
   for(const w of [320,375,390,600,768,1024,1280,1920]){
     await size(w,850)
-    for(const page of ['rows','fees','bridge','home']){
+    for(const page of ['rows','coverage','fees','bridge','home']){
       await act('nav',page)
-      const sw=await run('document.documentElement.scrollWidth')
-      assert.equal(sw,w,'horizontal overflow at '+w+' '+page)
+      const [width,sw,client]=await run('[innerWidth,document.documentElement.scrollWidth,document.documentElement.clientWidth]')
+      assert.equal(width,w)
+      assert.equal(sw,client,'horizontal overflow at '+w+' '+page)
       if(w===390)await shot('phone-'+page)
     }
   }

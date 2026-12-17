@@ -2,12 +2,13 @@
 const { chromium } = require("playwright-core");
 const { spawn } = require("node:child_process");
 const assert = require("node:assert/strict");
+const { createInterface } = require("node:readline");
 const fs = require("node:fs"),
-  path = require("node:path"),
-  os = require("node:os");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "yr-link-test-"));
-const base = "http://127.0.0.1:18784",
-  entry = base + "/dispatch.html?tab=link";
+  path = require("node:path");
+const local = path.resolve(__dirname, "../.local");
+fs.mkdirSync(local, { recursive: true });
+const tmp = fs.mkdtempSync(path.join(local, "yr-link-test-"));
+let base, entry;
 let p, browser, srv;
 const errors = [];
 const shot = async (name) => {
@@ -69,14 +70,18 @@ const viewport = async (width, height) => {
   );
 };
 async function run() {
-  srv = spawn("python3", ["demo.py"], {
-    env: { ...process.env, YR_DEMO_DIR: tmp, PORT: "18784" },
+  srv = spawn(process.platform === "win32" ? "python" : "python3", ["-X", "utf8", "demo.py"], {
+    env: { ...process.env, WECHAT_CLI_PYTHON: "", YR_DEMO_DIR: tmp, PORT: "0" },
     stdio: ["ignore", "pipe", "inherit"],
   });
-  await new Promise((ok, bad) => {
-    srv.stdout.once("data", ok);
+  base = await new Promise((ok, bad) => {
+    createInterface({input:srv.stdout}).once("line", ok);
+    srv.once("error", bad);
     srv.once("exit", () => bad(Error("demo failed")));
   });
+  assert.match(base, /^http:\/\/127\.0\.0\.1:\d+$/);
+  assert.equal((await get("info")).sandbox, true);
+  entry = base + "/dispatch.html?tab=link";
   browser = await chromium.launch({
     channel: "chrome",
     args: ["--enable-unsafe-swiftshader"],
@@ -219,6 +224,9 @@ async function run() {
   await p.fill("[name=note]", "实退凭证 03");
   await ok();
   await textIs("#phase", /已取消/);
+  await textIs("#incoming .chosen", /已取消 · 预留已释放/);
+  assert.doesNotMatch(await p.innerText("#incoming .chosen"), /取消待核/);
+  assert.doesNotMatch(await p.innerText("#loads"), /发车后/);
   assert.equal((await get("order?id=" + m.id)).plan.lines[1].base, 0);
   await p.goto(base + "/dispatch.html?id=" + m.id + "&line=" + m.rows[1].line);
   await p.waitForSelector(".goLink");
@@ -273,6 +281,12 @@ run()
   })
   .finally(async () => {
     await browser?.close();
-    srv?.kill("SIGKILL");
-    fs.rmSync(tmp, { recursive: true, force: true });
+    if (srv?.pid && srv.exitCode === null && srv.signalCode === null) {
+      const exited = new Promise(resolve => srv.once("exit", resolve));
+      srv.kill();
+      await exited;
+    }
+    assert.equal(path.dirname(tmp), local);
+    await fs.promises.rm(tmp, { recursive: true, force: true, maxRetries: 3 });
+    assert.equal(fs.existsSync(tmp), false);
   });

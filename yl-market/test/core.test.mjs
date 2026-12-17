@@ -117,3 +117,18 @@ test('未审不能导出，不可直接通过，退回需意见，确认归档�
   assert.equal(d.status,'editing');
 });
 
+
+test('扩展来源模板区分缺测与真实零值，不将缺测变成低分或误作好评',()=>{
+  const csv=M.sourceTemplate();
+  const data=M.parse(csv),r=M.rank(data,date);
+  assert.equal(r.length,9);assert.equal(r[0].score,97);
+  assert.equal(r.find(p=>p.name==='冬笋').trend,null);
+  assert.equal(r.find(p=>p.name==='塘藕').echo.rate,null);
+  assert.deepEqual(r.slice(-2).map(p=>p.score),[null,null]);
+  assert.equal(r[0].collected,'2026-12-15 08:00');
+  assert.equal(M.analyze({...data[0],heat:Array(7).fill(0)},date).delta,0);
+  assert.throws(()=>M.parse(csv.replace('08:00,12','08:00,4')),/样本量/);
+  assert.throws(()=>M.parse(csv.replace('08:00','25:00')),/采集时间/);
+  assert.throws(()=>M.parse(csv.replace('2026-12-15 08:00','2026-02-29 08:00')),/无效日期/);
+  assert.ok(!JSON.stringify(r).includes('NaN'));
+});

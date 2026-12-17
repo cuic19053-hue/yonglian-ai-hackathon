@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#133b32">
+<title>永联黑客松 · 现场演示</title>
+<link rel="stylesheet" href="./guide/arena.css">
+<script defer src="./guide/arena-data.js"></script>
+<script defer src="./guide/arena.js"></script>
+</head>
+<body>
+<header><span class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 4v8q0 11 13 11T29 12V4M16 29V6m-6 0 6 6 7-7"/></svg> 永联黑客松</span><span class="stamp">业务场景演示　/　14 项</span></header>
+<main>
+<div class="shelf">
+  <div id="rounds" role="group" aria-label="演示轮次" hidden><button data-round="1">首轮场景</button><button data-round="2">第二轮挑战</button></div>
+  <div class="filters"><label><span class="find" aria-hidden="true"></span><input type="search" aria-label="搜索场景" placeholder="搜场景、岗位或编号"></label>
+  <div role="group" aria-label="范围"><button data-kind="all" aria-pressed="true">全部</button><button data-kind="main" aria-pressed="false">原题</button><button data-kind="ext" aria-pressed="false">扩展</button></div></div>
+  <select id="mobile" aria-label="选择演示"></select>
+  <nav id="menu" aria-label="演示项目"></nav>
+</div>
+<section class="stage" aria-label="演示详情">
+<div id="empty" hidden>未找到相符的场景。<button id="clear">清空筛选</button></div>
+<div id="show">
+<div id="hero">
+  <svg aria-hidden="true" class="roads" viewBox="0 0 440 300" fill="none" stroke="currentColor" stroke-width="1.2">
+  <path d="M5 290C5 60 200 310 208 155S365 35 400 10M18 310C18 80 214 320 224 163S377 51 427 20M34 330C34 110 230 340 244 170S388 66 445 35M55 350C55 125 246 356 264 177S410 82 465 55"/>
+  <path d="M256 302Q263 188 420 174M272 302Q286 205 432 189M288 302Q304 220 444 202M304 302Q321 235 458 218M320 302Q342 249 475 233"/>
+  <circle cx="178" cy="216" r="6" fill="currentColor"/><circle cx="264" cy="177" r="6" fill="currentColor"/><circle cx="372" cy="182" r="6" fill="currentColor"/>
+  </svg>
+  <div id="cap"></div><h1 id="headline"></h1>
+  <p id="question"></p>
+  <a id="launch" target="_blank" rel="noopener">打开项目　↗</a>
+</div>
+<div id="walk"><div class="intro"><h2>现场挑战</h2><div class="timer" title="可选的 90 秒排练计时"><button id="clock" aria-label="开始或暂停排练计时">▷　01:30</button><button id="reset" aria-label="计时归零">↺</button></div></div>
+<ol>
+  <li><b>找到入口</b><p id="way"></p></li>
+  <li><b>改个条件</b><p id="move"></p></li>
+  <li><b>核对结果</b><p id="prove"></p></li>
+</ol>
+<div id="samples" hidden><a download>① 原交接表 CSV ↓</a>　<a download>② 累计更正 JSON ↓</a></div>
+<div class="evidence"><span id="paper"></span><a id="notes" hidden target="_blank" rel="noopener">五维实证 ↗</a></div>
+<div class="foot"><p id="notice"></p><button id="next">下一项 →</button></div>
+</div></div>
+</section>
+</main>
+</body></html>

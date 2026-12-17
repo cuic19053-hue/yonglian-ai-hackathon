@@ -1,0 +1,72 @@
+{
+  "data": {
+    "format": "yl-correction-1",
+    "id": "J00181",
+    "token": "17cb463f66bbc14b32b53f5929109bd9",
+    "time": "2026-12-17 20:02:04",
+    "receiver": "财务早班",
+    "count": 2,
+    "startNet": 18000,
+    "startSold": 6,
+    "reference": "{\n  \"data\": {\n    \"format\": \"yl-reference-1\",\n    \"id\": \"J00181\",\n    \"token\": \"17cb463f66bbc14b32b53f5929109bd9\",\n    \"time\": \"2026-12-17 20:02:04\",\n    \"marks\": [\n      5,\n      3\n    ],\n    \"replacement\": true,\n    \"hash\": \"707013db715f8f01d548308c5d0f8956e028a33a50ce3956b275b5392f7b0bf6\"\n  },\n  \"checksum\": \"cab22041052da69e55a0a33eb77b1e045992b208f40e4b094f70dde02c139645\"\n}",
+    "changes": [
+      {
+        "line": 2,
+        "from": {
+          "version": 1,
+          "qty": 4,
+          "net": 12000
+        },
+        "target": [
+          "2026-12-14",
+          "美团",
+          "WORK-A",
+          "成人",
+          "4",
+          "120.00",
+          "1",
+          "30.01",
+          "3",
+          "89.99",
+          "已复核",
+          "林晓",
+          "周宁",
+          "2",
+          "IN00177",
+          "04_美团_跨日接班.csv",
+          "2",
+          "J00182",
+          "2026-12-17 20:02:03",
+          "周宁",
+          "财务早班",
+          "dc9241aafd863dd371dc8fa899abb6cf",
+          "J00181",
+          "17cb463f66bbc14b32b53f5929109bd9",
+          "复用前到原台账「复核交接」核验整表，按平台和订单号覆盖，禁止累加"
+        ],
+        "proofs": [
+          [
+            2,
+            "f3ca3f41b0dca71bc100e98564bb557e28662a8fe4cb6781df9510bd196b41eb"
+          ],
+          [
+            1,
+            "d15ca4ff0e5be42cbc87a1ce37616b1729a5ae1945f5b030413ba79082878b78"
+          ]
+        ],
+        "steps": [
+          {
+            "version": 2,
+            "time": "2026-12-17 20:02:02",
+            "user": "林晓",
+            "qty": 1,
+            "amount": 3001,
+            "key": "RF-04-1",
+            "evidence": ""
+          }
+        ]
+      }
+    ]
+  },
+  "checksum": "475ef7e6b12ff398628ede8d65ea3607d04a25569d2addf859ed5b795b86a432"
+}

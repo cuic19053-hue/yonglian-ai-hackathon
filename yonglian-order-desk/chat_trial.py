@@ -1,6 +1,7 @@
 """Sandbox bridge to the sample CLI. A preview is ephemeral until explicitly imported."""
 
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -24,6 +25,7 @@ def preview(b):
     local = b.get("local") is True
     args = [
         sys.executable,
+        "-X", "utf8",
         str(Path(__file__).with_name("chat_cli.py")),
         "--case",
         case,
@@ -33,7 +35,9 @@ def preview(b):
     if local and not recognition_lock.acquire(blocking=False):
         raise ValueError("本机正在识别其他样例，请稍后重试")
     try:
-        result = subprocess.run(args, capture_output=True, check=True, timeout=300)
+        # The parent interpreter's -X utf8 is not inherited by a Windows child.
+        result = subprocess.run(args, capture_output=True, check=True, timeout=300,
+                                env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         report = json.loads(result.stdout)
     except (OSError, ValueError, subprocess.SubprocessError):
         raise ValueError("未能完成模拟会话分析，请重试或使用样例标注") from None

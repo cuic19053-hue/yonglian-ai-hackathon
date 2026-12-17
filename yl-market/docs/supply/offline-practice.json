@@ -1,0 +1,28 @@
+[
+  {
+    "width": 1440,
+    "offline": true,
+    "txt": "本渠道限供8斤",
+    "recall": "V0001",
+    "handoffAvailable": 35,
+    "reset": [
+      12,
+      12,
+      12
+    ],
+    "storageCalls": 0
+  },
+  {
+    "width": 390,
+    "offline": true,
+    "txt": "本渠道限供8斤",
+    "recall": "V0001",
+    "handoffAvailable": 35,
+    "reset": [
+      12,
+      12,
+      12
+    ],
+    "storageCalls": 0
+  }
+]

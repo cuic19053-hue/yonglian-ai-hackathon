@@ -424,3 +424,93 @@ details p,.detail-line{margin-top:8px}
   .floor-table th:last-child{min-width:58px}
 }
 
+/* 从报价追溯受影响的标书 */
+.review-banner{background:#fff8e9;border:1px solid #f4e4c4;color:#825015;border-radius:12px;margin:-8px 0 18px;padding:13px 20px;overflow-wrap:anywhere}
+.review-banner>div{display:flex;align-items:flex-start;gap:10px}
+.review-banner .ico{margin-top:2px}
+.review-banner span{font-size:13px;margin-left:14px}
+.review-banner small{color:#815f3b;margin-top:3px}
+.amber-action{border-color:#e9cd9e;color:#895718;gap:3px}
+.review-card,.diff{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.review-card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.compare{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--soft);font-size:13px;gap:7px;padding:12px;border-radius:8px}
+.compare b,.change-row>div{text-align:right}
+.compare span{color:var(--sub)}
+.change-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:8px;border-bottom:1px solid var(--line)}
+.change-row:last-child{border:0;padding-bottom:2px}
+.linked .actions,.modal-foot{flex-wrap:wrap}
+#versionPreview:empty{display:none}
+@media(max-width:700px){
+  .review-banner{margin:-3px 0 14px;padding:12px;gap:8px}
+  .review-banner span{display:block;margin:3px 0}
+  .review-banner>div>.ico{display:none}
+  .amber-action{font-size:13px;padding:7px}
+  .review-card{padding:12px}
+  .review-card h3{font-size:15px}
+  .review-card button{padding:8px 10px}
+  .compare{font-size:12px;padding:9px;gap:6px;grid-template-columns:0.9fr 1fr 1fr}
+  .change-row small{font-size:12px}
+  .linked .actions{gap:5px}
+}
+
+/* 成本预览与已确认的记录共用同一版式 */
+.impact-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;border-top:1px solid var(--line);padding-top:14px}
+.impact-panel strong{font-size:18px}
+.impact-panel .school-impact{max-height:285px;padding:10px 12px}
+.school-impact summary span{float:right;font-weight:450;color:var(--sub)}
+.school-impact .change-row>div:first-child{text-align:left}
+.school-impact .change-row>div{flex:1}
+.school-impact .change-row small{font-size:12px}
+#costPreview:empty{display:none}
+@media(max-width:700px){
+  .school-impact summary span{display:block;float:none;margin:4px 0 0 14px}
+  .school-impact .change-row{flex-wrap:wrap}
+  .page-heading .actions [data-act="cost-report"]{padding:6px}
+}
+@media(max-width:440px){
+  .page-heading .actions [data-act="cost-report"] .ico{display:none}
+  .page-heading .actions button{padding:8px 7px}
+  .school-impact .change-row{display:grid}
+  .school-impact .change-row>div{text-align:left}
+}
+
+.plan-bar{background:#e6f5ef;border-radius:12px;padding:15px 22px;margin-bottom:18px;border:1px solid #d7ebe2;overflow-wrap:anywhere}
+.plan-bar small{margin-bottom:3px;color:#426d5d}
+.plan-bar span{margin-left:12px;color:#396858;font-size:13px}
+.plan-bar button{background:white}
+.plan-date{display:grid;grid-template-columns:160px 1fr;gap:18px;align-items:center}
+.blockers{display:grid;gap:6px;font-size:13px;color:var(--sub)}
+.slot{background:var(--soft);padding:10px 14px;border-radius:9px}
+@media(max-width:700px){
+  .plan-bar{padding:13px;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .plan-bar span{display:block;margin:4px 0 0}
+  .plan-bar button{font-size:13px;padding:7px 12px}
+  .plan-date{grid-template-columns:1fr;gap:8px}
+  .slot{padding:8px;font-size:13px;gap:8px}
+}
+#fileList .change-row>div:first-child,#fileImpact .change-row>div:first-child{text-align:left}
+#fileList .change-row>div:first-child{flex:1}
+.draft-alert{padding:11px 16px;background:#fff6e8;border-radius:9px;color:#81460e;margin-bottom:14px;overflow-wrap:anywhere}
+.old-draft{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:10px;margin-top:8px}
+.month-breakdown{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;color:var(--deep);font-size:13px;padding:12px;background:var(--mint);border-radius:8px;margin-top:8px}
+.compare-filter{gap:10px}
+.compare-filter select{max-width:134px}
+.compare-items{overflow:auto;max-height:min(34vh,340px)}
+.compare-items details{margin-bottom:6px}
+.compare-items summary b{float:right}
+.compare-items .compare{margin-top:10px;grid-template-columns:0.7fr 1.3fr 1fr}
+@media(max-width:480px){
+  .compare-items details{padding:11px 9px}
+  .compare-items summary b{display:block;float:none;margin-left:14px}
+  .compare-filter select{max-width:122px}
+}
+#schoolResults:not([hidden]){display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#productResults{max-height:44dvh;overflow:auto}
+.product-group{padding:12px;border-radius:10px;background:var(--soft);margin-bottom:10px}
+.product-group h3{font-size:15px}
+.product-group p{font-size:13px;margin-top:4px}
+.product-school{padding:12px;background:white;border:1px solid var(--line);margin-top:8px;border-radius:9px}
+.product-school .split{gap:7px;flex-wrap:wrap}
+.product-school small{margin-top:3px}
+.merge-note{padding:10px 12px;margin-bottom:12px;background:var(--mint);border-radius:9px;font-size:13px;color:var(--deep)}
+

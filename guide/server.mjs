@@ -7,15 +7,15 @@ import './entries.js'
 
 const base=fileURLToPath(new URL('../',import.meta.url))
 const projects=globalThis.ylProjects
-const dirs=projects.filter(p=>!p.launch).map(p=>p.key)
+const dirs=projects.filter(p=>!p.launch).map(p=>p.folder)
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.ico':'image/x-icon','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf','.wasm':'application/wasm','.gz':'application/gzip','.traineddata':'application/octet-stream','.csv':'text/csv; charset=utf-8','.txt':'text/plain; charset=utf-8','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.pdf':'application/pdf','.wav':'audio/wav','.map':'application/json','.webmanifest':'application/manifest+json'}
 async function entries(){
-  const result=await Promise.all(projects.map(async ({key:dir,entry,launch})=>{
+  const result=await Promise.all(projects.map(async ({key,folder:dir,entry,launch})=>{
     try{
       if(launch){
-        const startup=dir==='yonglian-order-desk'?'demo.py':'server.mjs'
+        const startup=key==='yonglian-order-desk'?'demo.py':'server.mjs'
         await stat(resolve(base,dir,launch.cwd||'.',startup))
-        return dir
+        return key
       }
       const page=resolve(base,dir,(entry||'index.html').split('?')[0])
       const index=await readFile(page,'utf8')
@@ -26,7 +26,7 @@ async function entries(){
         const file=resolve(page,'..',decodeURIComponent(href.split(/[?#]/)[0]))
         if(!file.startsWith(resolve(base,dir)+sep)||!(await stat(file)).size)return null
       }
-      return dir
+      return key
     }
     catch{return null}
   }))
@@ -46,9 +46,9 @@ export function server(){
       if(pathname.endsWith('/'))pathname+='index.html'
       const parts=pathname.slice(1).split('/')
       if(parts.some(p=>!p||p.startsWith('.')||p==='node_modules'||p.includes('\\')||p.includes('\0')))return reply(404,'找不到此文件')
-      if(parts[0]==='yonglian-park' && pathname!=='/yonglian-park/dist/index.html')return reply(404,'找不到此文件')
+      if(parts[0]===projects.find(p=>p.key==='yonglian-park').folder && parts.slice(1).join('/')!=='dist/index.html')return reply(404,'找不到此文件')
       if((pathname!=='/index.html' && !dirs.includes(parts[0]) && parts[0]!=='guide') ||
-        ['server.mjs','verify.mjs','browser-check.mjs'].includes(parts[1])&&parts[0]==='guide')return reply(404,'找不到此文件')
+        parts[0]==='guide' && parts[1].endsWith('.mjs'))return reply(404,'找不到此文件')
       const type=mime[extname(pathname).toLowerCase()]
       if(!type)return reply(404,'不支持的资源类型')
       const target=await realpath(resolve(base,...parts))

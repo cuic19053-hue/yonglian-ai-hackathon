@@ -44,6 +44,31 @@ def new_case(db, b, *, customer="永联实验学校食堂", free=70, hours=5):
     return server.load(db, s["id"])
 
 
+def receipt_example(db, b):
+    """Create two open trips only on explicit request, once per example token."""
+    shift = b.get("shift") is True
+    token = ("shift-" if shift else "receipt-") + flow.label(b.get("token"), 64)
+    old = db.execute("SELECT oid FROM examples WHERE token=?", (token,)).fetchone()
+    if old:
+        return server.load(db, old[0])
+    s = new_case(db, {"token": token}, customer="河畔食堂 · 跨车模拟", free=100)
+
+    def act(op, qty, note, **kw):
+        event = flow.step(db, s, dict(line="10", op=op, qty=qty, note=note, **kw))
+        server.save(db, s, *event)
+
+    act("pick", 100, "模拟拣货")
+    act("send", 60, "甲车")
+    act("send", 40, "乙车")
+    first, second = s["plan"]["lines"][0]["trips"]
+    act("sign", 20, "模拟收货", trip=first["id"], proof="OLD-A")
+    act("sign", 10, "模拟收货", trip=second["id"], proof="OLD-B")
+    if shift:
+        import shift_review
+        shift_review.sample(db, s, server.now())
+    return s
+
+
 def new_pair(db, b):
     token = flow.label(b.get("token"), 64)
     return [

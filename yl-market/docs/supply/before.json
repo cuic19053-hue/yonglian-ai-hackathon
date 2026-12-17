@@ -1,0 +1,38 @@
+{
+  "fixture": {
+    "sku": "红颜草莓",
+    "date": "2026-12-15",
+    "onHand": 50,
+    "committed": 10,
+    "reserve": 4,
+    "request": [
+      20,
+      20,
+      20
+    ]
+  },
+  "baseline": true,
+  "views": [
+    {
+      "width": 1440,
+      "delivered": [
+        {
+          "channel": "社群团购",
+          "version": "V0001",
+          "closing": "本渠道限供20斤"
+        },
+        {
+          "channel": "小红书",
+          "version": "V0002",
+          "closing": "本渠道限供20斤"
+        },
+        {
+          "channel": "门店海报",
+          "version": "V0003",
+          "closing": "本渠道限供20斤"
+        }
+      ]
+    }
+  ],
+  "chrome": "159.0.8154.59"
+}

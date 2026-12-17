@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>永联私享 · 现场变更复看</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1600px;padding:24px max(16px,3vw) 44px;color:#153c34;background:#f4f6f1;font:15px/1.65 "PingFang SC","Microsoft YaHei",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p,figure{margin:0}h1{font:700 clamp(24px,3.5vw,32px)/1.45 "Songti SC",serif}
+a{color:#046a59;text-underline-offset:4px}p{color:#425e58;margin-block:8px}
+nav,.choices,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav{margin:20px 0 8px;gap:12px 30px;justify-content:space-between}
+button,select{font:inherit;font-size:14px;color:inherit;padding:7px 13px;border-radius:8px;border:1px solid #bbd1c7;background:#fff;cursor:pointer;min-height:40px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c56527;outline-offset:2px}
+button[aria-pressed=true]{background:#12564a;color:#fff;border-color:#12564a}
+button[disabled]{cursor:default;opacity:.65}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:20px;align-items:start;max-width:100%;margin:16px auto}
+.grid.phone{max-width:800px;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
+img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid #d3dfd7;border-radius:10px;background:#fff}
+figcaption{font-size:14px;color:#255347;margin-bottom:8px;font-weight:600}
+.only{grid-column:1/-1}
+.controls{margin-top:12px;gap:6px}.controls button{min-width:65px}
+[hidden]{display:none!important}
+footer{border-top:1px solid #c6d6cb;margin-top:22px;padding-top:12px;color:#465e54;font-size:13px}
+@media(max-width:560px){body{font-size:14px;padding-top:16px}.choices{gap:5px}button,select{font-size:13px;padding:6px 8px}nav{gap:8px;margin-top:14px}.grid{gap:16px}.controls button{min-width:53px}}
+</style>
+<header>
+  <h1>只改第二天，谁要换团单</h1>
+  <a href="../../index.html">打开离线演示</a>
+</header>
+<p>合成亲子团在 Chrome 中的实际操作记录。起初 8 成人、4 儿童，换车队后减少 1 位成人，第二天改雨。每次确认后重新核对材料。</p>
+<nav aria-label="复看范围">
+  <div class="choices" id="modes">
+    <button data-mode="pair" aria-pressed="true">同窗对照</button>
+    <button data-mode="frames" aria-pressed="false">改雨连续帧</button>
+    <button data-mode="detail" aria-pressed="false">换发与纸张</button>
+  </div>
+  <div class="choices" id="devices">
+    <button data-width="1366" aria-pressed="true">桌面 1366 × 900</button>
+    <button data-width="390" aria-pressed="false">手机 390 × 844</button>
+  </div>
+</nav>
+<div class="choices">
+  <label id="pair">阶段　<select id="step">
+    <option value="intake">初始询单</option><option value="meet">首日集合</option><option value="vendor">更换车队</option>
+    <option value="route" selected>第二天 · 改雨前</option><option value="preview">查看改雨影响</option>
+    <option value="changed">应用改雨</option><option value="issued">新版确认</option>
+  </select></label>
+  <label id="detail" hidden>查看　<select id="artifact">
+    <option value="trial">试换前对照</option><option value="offer">车队与报价</option><option value="exit">退出与分房</option><option value="impact">领队换发范围</option>
+    <option value="documents">出团材料</option><option value="roster">手机分房表</option><option value="handoff">换发交接单</option>
+    <option value="overnight">跨夜 · 次日切回行程</option><option value="pending">独立试验 · 无预算且待回价</option>
+    <option value="01-A4">通知单 A4</option><option value="04-A4">行程单 A4</option>
+  </select></label>
+  <div class="controls" id="frames" hidden>
+    <select id="dateTest" aria-label="改雨样例">
+      <option value="">第 2 天 · 两站与接驳</option>
+      <option value="-first">第 1 天 · 只换一站</option>
+    </select>
+    <button id="play">回放一次</button>
+    <button data-time="0">0 ms</button><button data-time="80">80 ms</button><button data-time="200">200 ms</button><button data-time="560">560 ms</button>
+  </div>
+</div>
+<p id="desc"></p>
+<div id="pictures" class="grid" aria-live="polite"></div>
+<footer>
+窗口尺寸为 CSS 像素。桌面和手机各用独立模拟存档，因此批次号不同。截图可点开查看原图。纸张来自桌面下载的同一批次，未使用实体打印机。
+<br><a href="./after/01-A4.pdf">出团通知单 PDF</a>　<a href="./after/04-A4.pdf">行程单 PDF</a>　<a href="../../开发进度.md">开发进度与边界</a>
+</footer>
+<script>
+const $=s=>document.querySelector(s)
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let mode='pair',width=innerWidth<700?390:1366,time=0,timers=[]
+const notes={
+  intake:'原始需求、日期和总预算保持一致。点击“确认并编排行程”进入按日查看。',
+  meet:'先核首日集合点、08:45 集合、12 人和 Q01-M01 版号。',
+  vendor:'改选江南旅运，交通成本增加 960 元。整团报价从 9,387.39 元升至 10,462.59 元，通知单需复核用车。',
+  route:'减员后 11 人，6 间双床房，第二天从酒店出发。晴天第一站是南街画舫码头。',
+  preview:'只改第二天，检查两处换站、午餐前的车程和散团时间。两份团员材料都要重发。',
+  changed:'确认后查看标记、阅读位置和旧版停用提示。第二天散团提前到 14:35，整团试算减少 517.10 元。',
+  issued:'新版 Q04-M04 适用，旧版需人工收回。现场仍需核实酒店内的具体集合点。'
+}
+function picture(path,caption,only=false){
+  const f=document.createElement('figure'),a=document.createElement('a')
+  const img=document.createElement('img'),c=document.createElement('figcaption')
+  if(only)f.className='only'
+  const [w,h]=path.endsWith('A4')?[708,1000]:path.includes('/390-')?[390,844]:[1366,900]
+  img.width=w;img.height=h
+  c.textContent=img.alt=caption
+  a.href=img.src=path+'.png'
+  a.target='_blank';a.rel='noopener'
+  a.append(img);f.append(c,a);return f
+}
+function update(){
+  for(const name of ['pair','detail','frames'])$('#'+name).hidden=name!==mode
+  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
+  for(const b of document.querySelectorAll('[data-width]'))b.setAttribute('aria-pressed',+b.dataset.width===width)
+  for(const b of document.querySelectorAll('[data-time]'))b.setAttribute('aria-pressed',+b.dataset.time===time)
+  const key=$('#step').value,extra=$('#artifact').value
+  const fixed=mode==='detail'&&(extra==='roster'||extra.endsWith('A4'))
+  $('#devices').hidden=fixed
+  $('#pictures').className='grid'+((!fixed&&width===390)||(fixed&&extra==='roster')?' phone':'')
+  if(mode==='pair'){
+    $('#desc').textContent=notes[key]
+    $('#pictures').replaceChildren(picture('before/'+width+'-'+key,'改前'),picture('after/'+width+'-'+key,'改后'))
+  }else if(mode==='frames'){
+    $('#play').disabled=reduce.matches
+    const day=$('#dateTest').value
+    $('#desc').textContent=(day?'另开 12 人无预算示例，恢复参考车价后只改首日，观察午餐和非遗工坊是否移动。':'同一窗口对实际动画按时间取样。观察日期、集合栏、首站和接驳。')+(reduce.matches?'已减少动态效果，可手动逐帧查看。':'')
+    $('#pictures').replaceChildren(picture('motion/'+width+day+'-'+time,'应用改雨 · '+time+' ms',true))
+  }else if(extra==='overnight'){
+    $('#desc').textContent='模拟手机或电脑隔夜切回，同一份 Q04-M04 无需刷新。「今天」移到第 2 天，集合地点由游客中心换到酒店。'
+    $('#pictures').replaceChildren(picture('after/'+width+'-evening','第 1 天傍晚 · 18:00 查看'),picture('after/'+width+'-morning','次日早上 · 06:30 切回'))
+  }else{
+    $('#desc').textContent=extra==='pending'?'另开隔离示例，清空预算并标记当前车队待回价。原金额只供参考，补齐回价或改选后才可确认。':'同一组操作的改后细节。打印件核对团号、版号、页码和第二天的出发地点。'
+    const path=extra.endsWith('A4')?extra:(extra==='roster'?390:width)+'-'+extra
+    $('#pictures').replaceChildren(picture('after/'+path,$('#artifact').selectedOptions[0].textContent,true))
+  }
+}
+function stop(){for(const t of timers)clearTimeout(t);timers=[]}
+document.addEventListener('click',event=>{
+  const b=event.target.closest('button')
+  if(!b)return
+  stop()
+  if(b.dataset.mode)mode=b.dataset.mode
+  if(b.dataset.width)width=+b.dataset.width
+  if(b.dataset.time)time=+b.dataset.time
+  if(b.id==='play'&&!reduce.matches){
+    time=0
+    timers=[80,200,560].map(n=>setTimeout(()=>{time=n;update()},n))
+  }
+  update()
+})
+document.addEventListener('change',()=>{stop();time=0;update()})
+reduce.addEventListener('change',()=>{stop();update()})
+update()
+</script>
+</html>

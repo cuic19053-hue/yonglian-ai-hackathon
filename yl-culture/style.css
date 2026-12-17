@@ -166,6 +166,21 @@ dialog::backdrop,.shade{background:#0a262e72;backdrop-filter:blur(3px)}
 .field span{font-weight:550}
 .field :is(input,select,textarea){width:100%;color:var(--ink);min-height:42px;font-size:15px}
 .error{color:#b43326;font-size:14px}
+.sample-line{padding:0 23px 18px;overflow-wrap:anywhere}
+.sample-line small{display:inline-block;margin-left:6px}
+.current-work{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;background:#eaf6f2;color:var(--deep);border-radius:10px;margin-bottom:14px;overflow-wrap:anywhere}
+.current-work small{color:#456b66}
+.trail+dl{margin-top:12px}
+.changed{color:#a25c12}
+button:disabled{opacity:.48;cursor:not-allowed}
+.book{padding:12px 0;border-top:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+#archivePreview:not(:empty){margin-top:16px}
+#archiveFile{font-size:14px;overflow:hidden}
+.trail{border:1px solid var(--edge);border-radius:10px;margin-top:12px;padding:10px 13px;font-size:14px}
+.trail summary{cursor:pointer;color:var(--primary);font-weight:550}
+.trail[open] summary{margin-bottom:10px}
+.hint dl{margin-bottom:8px}
+.hint dl>div+div{border-color:#cce8db}
 dl{font-size:14px;overflow-wrap:anywhere}
 dl>div{display:flex;align-items:baseline;padding:8px 0;gap:16px}
 dl>div+div{border-top:1px solid #edf2f1}

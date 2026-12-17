@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import re
+import zipfile
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from difflib import SequenceMatcher
@@ -186,8 +187,35 @@ def platform_rows(b):
     return rows
 
 
+def name_matches(name, p):
+    return (key(name) == key(p["name"]) or p["name"] in MATCH.get(name, [])
+            or any(key(a) == key(name) for a in p["aliases"]))
+
+
+def variant_check(r, goods):
+    """Missing package data is not evidence that a previous choice still applies."""
+    candidates = [p for p in goods.values() if name_matches(r["name"], p)]
+    specs = {key(p["spec"]) for p in candidates}
+    spec = key(r.get("spec", ""))
+    direct = goods.get(r.get("code"))
+    if direct and (direct not in candidates or spec and key(direct["spec"]) != spec):
+        return "编码与品名或规格冲突"
+    if spec and candidates and spec not in specs:
+        return "原规格与档案不符"
+    if len(specs) > 1 and not spec:
+        return "同名多规格，逐单核实"
+    return ""
+
+
+def unmapped(s, goods):
+    if s.get("plan") or s.get("external"):
+        return []
+    return [r for r in s["rows"] if not r.get("sku") and variant_check(r, goods)]
+
+
 def recommend(r, goods, remembered):
     name = key(r["name"])
+    warning = variant_check(r, goods)
     ranked = []
     fuzzy = []
     for p in goods.values():
@@ -198,7 +226,8 @@ def recommend(r, goods, remembered):
         )
         spec_ok = key(r["spec"]) == key(p["spec"])
         unit_ok = key(r["unit"]) == key(p["unit"])
-        if p["sku"] == remembered:
+        if p["sku"] == remembered and not warning and (
+                not r["spec"] or spec_ok):
             score, why = 150, "该客户已确认"
         elif direct or equal or alias:
             score, why = (
@@ -242,6 +271,8 @@ def recommend(r, goods, remembered):
         result.update(
             sku=sku if ok and not tied else "", reason="多个候选" if tied else why
         )
+    if warning:
+        result.update(sku="", reason=warning, spec_warning=warning)
     return result
 
 
@@ -272,6 +303,14 @@ def mapped_rows(db, customer, demo, rows, b):
         g = goods.get(choice.get("sku"))
         if not g:
             raise ValueError("第 " + r["line"] + " 行尚未选择内部商品")
+        warning = variant_check(r, goods)
+        if r["spec"] and key(r["spec"]) != key(g["spec"]):
+            if any(name_matches(r["name"], p) and key(r["spec"]) == key(p["spec"])
+                   for p in goods.values()):
+                raise ValueError(f"第 {r['line']} 行与原规格不符，请选择同规格商品或纠错原表")
+            warning = "原规格与所选商品不符"
+        if warning and choice.get("spec_review") is not True:
+            raise ValueError(f"第 {r['line']} 行{warning}，请先确认包装规格")
         qty = (
             amount(choice.get("converted"))
             if key(r["unit"]) != key(g["unit"])
@@ -281,7 +320,7 @@ def mapped_rows(db, customer, demo, rows, b):
         if k in decisions and decisions[k] != g["sku"]:
             raise ValueError("相同商品对应不同内部编码，请补全规格或编码")
         decisions[k] = g["sku"]
-        if b.get("remember"):
+        if b.get("remember") and not warning:
             db.execute(
                 "INSERT OR REPLACE INTO sku_links VALUES(?,?,?,?)",
                 (customer, k, g["sku"], int(demo)),
@@ -302,17 +341,35 @@ def mapped_rows(db, customer, demo, rows, b):
         changes.append(
             f"{r['name']} {fmt(r['qty'])}{r['unit']} → {g['sku']} {g['name']} {fmt(qty)}{g['unit']}"
         )
+        if warning:
+            resolved[-1]["spec_review"] = warning
+            changes.append(f"第 {r['line']} 行 · {warning} · 人工确认 {g['sku']} {g['spec']}，仅本单")
     return resolved, changes
 
 
 def remap_chat(db, s, b):
     if s.get("external") or s.get("plan") or not s["confirmed"]:
         raise ValueError("请从已确认、未分配的消息单进入")
+    if held(s):
+        raise ValueError("请先核对客户留言")
     original = s.setdefault("message_rows", s["rows"])
     raw = platform_rows({"rows": original})
     mapped, changes = mapped_rows(db, s["customer"], s["demo"], raw, b)
-    for r, source in zip(mapped, original):
+    for r, source, choice in zip(mapped, original, b["rows"]):
         r.update(mid=source["mid"], source_ids=source["source_ids"])
+        message = first_message(s, r)
+        if s["demo"] and message:
+            it = message["intent"]
+            if it["unit"] != r["unit"]:
+                if not choice.get("first_converted"):
+                    raise ValueError(f"第 {r['line']} 行首批也须单独核实换算量")
+                cap = amount(choice["first_converted"])
+                if cap > r["qty"] or (it["unit"] == source["unit"]
+                        and it["qty"] < source["qty"] and cap == r["qty"]):
+                    raise ValueError("首批换算量与订量或分批要求不符，请核对")
+                r["first_review"] = dict(mid=message["id"], qty=cap, unit=r["unit"])
+                changes.append(f"消息 {message['id']} 首批 {fmt(it['qty'])}{it['unit']} · "
+                               f"人工核实 {fmt(cap)}{r['unit']}，仅本单")
     s["rows"] = mapped
     return "核对消息与内部档案", changes
 
@@ -387,14 +444,53 @@ def line_sku(row):
 
 
 def order_lines(s):
+    allocated = {t["line"]: t for t in s.get("plan", {}).get("lines", [])}
     for i, r in enumerate(s["rows"], 1):
-        yield dict(r, line=r.get("line", str(i)), sku=line_sku(r))
+        line = r.get("line", str(i))
+        t = allocated.get(line, {})
+        yield dict(r, line=line, sku=t.get("stock_sku") or line_sku(r),
+                   stock_spec=t.get("stock_spec", ""))
+
+
+def held(s, line=None):
+    return any(
+        m.get("intent", {}).get("review")
+        and str(m["id"]) not in s.get("link_reviews", {})
+        and (line is None or m["intent"].get("target") in (None, line))
+        for m in s.get("messages", [])
+    )
+
+
+def first_message(s, r):
+    return next((m for m in reversed(s.get("messages", []))
+                 if m.get("intent", {}).get("kind") == "partial"
+                 and m["intent"].get("line") == r["line"]), None)
+
+
+def first_trip(s, r):
+    """None means no instruction. Zero means the prior instruction needs rechecking."""
+    m = first_message(s, r)
+    if not m:
+        return None
+    it, review = m["intent"], r.get("first_review", {})
+    if it["unit"] == r["unit"] and it["name"] in (r["name"], r.get("origin", {}).get("name")):
+        return min(it["qty"], r["qty"])
+    if review.get("mid") == m["id"] and review["unit"] == r["unit"]:
+        return min(review["qty"], r["qty"])
+    return 0
 
 
 def prepare(db, s, b):
     if not s["confirmed"] or s.get("plan"):
         raise ValueError("仅已确认且未分配的订单可以安排调货")
+    if held(s):
+        raise ValueError("请先核对客户留言，再分配库存")
+    if s["demo"] and any(first_trip(s, r) == 0 for r in order_lines(s)):
+        raise ValueError("首批要求与当前品名或单位不符，请重新核对内部商品和首批数量")
     goods = inventory(db)
+    uncertain = unmapped(s, goods)
+    if uncertain:
+        raise ValueError(f"{uncertain[0]['name']}有多种规格，请先核对内部商品再分配")
     due = stamp(b["due"])
     owner = label(b["owner"], 32)
     if not s["demo"] and revision(db) != b.get("revision"):
@@ -430,6 +526,9 @@ def prepare(db, s, b):
                 tracked=tracked,
             )
         )
+        if s["demo"] and sku in goods and goods[sku]["unit"] == r["unit"]:
+            # Keep the warehouse's SKU basis separate from the customer's words.
+            lines[-1].update(stock_sku=sku, stock_spec=goods[sku]["spec"])
         changes.append(
             f"{r['name']} 分配 {fmt(base)}{r['unit']}，缺 {fmt(shortage)}{r['unit']}"
         )
@@ -443,18 +542,43 @@ def prepare(db, s, b):
     return "分配库存并生成调货任务", changes
 
 
+def shipped_base(db, s, t):
+    """Lower bound on original stock used, without guessing which packages left."""
+    if "min_base_sent" in t:
+        return dec(t["min_base_sent"])
+    if not t["sent"] or not t["arrived"]:
+        return dec(t["sent"])
+    # Older stores only recorded cumulative totals. Replay the original chronology.
+    floor = Decimal(0)
+    for (raw,) in db.execute(
+        "SELECT state FROM history WHERE oid=? AND version<=? ORDER BY version DESC",
+        (s["id"], s["version"]),
+    ):
+        tasks = json.loads(raw).get("plan", {}).get("lines", [])
+        row = next((a for a in tasks if a["line"] == t["line"]), None)
+        if not row or not row["sent"]:
+            break
+        floor = max(floor, dec(row["sent"]) - dec(row["arrived"]))
+    return max(floor, dec(t["sent"]) - dec(t["arrived"]))
+
+
 def amend(db, s, r, t, b, title):
     """Freeze a single line until the physical quantity and supplier change agree."""
     op = b["op"]
     pending = t.get("amend")
     unit = r["unit"]
+    if op == "amend" or (op == "approve" and pending):
+        quantity = dec(amount(b["qty"])) if op == "amend" else dec(pending["qty"])
+        minimum = max(dec(t["sent"]), shipped_base(db, s, t) + dec(t["arrived"]))
+        if quantity < minimum:
+            raise ValueError(f"不能少于已发及到仓实物下限 {fmt(minimum)}{unit}。后到货不可抵扣此前发车，请另核退货")
     if op == "amend":
         if pending or t["signed"] == r["qty"]:
             raise ValueError("该行已经签完或有待复核的改量")
         if r.get("origin", {}).get("unit", unit) != unit:
             raise ValueError("该行经过人工换算，请另行核对原单位与退补单")
-        old, target = dec(r["qty"]), dec(amount(b["qty"]))
-        if target >= old or target < max(dec(t["sent"]), dec(t["arrived"])):
+        old, target = dec(r["qty"]), quantity
+        if target >= old:
             raise ValueError(
                 "仅支持减量，不能少于已发或已到仓的数量。已发部分请另走退货流程"
             )
@@ -497,6 +621,7 @@ def amend(db, s, r, t, b, title):
     r["qty"] = pending["qty"]
     if pending.get("cancel"):
         r["cancelled"] = True
+    if pending.get("mid"):
         r["source_ids"] = list(dict.fromkeys([*r["source_ids"], pending["mid"]]))
     for field, k in [("picked", "back"), ("base", "refund"), ("short", "reduction")]:
         t[field] = float(dec(t[field]) - dec(pending[k]))
@@ -521,12 +646,53 @@ def amend(db, s, r, t, b, title):
     ]
 
 
+def trips(t):
+    """Don't invent a vehicle or split historical quantities that predate trip tracking."""
+    if "trips" in t:
+        return t["trips"]
+    if not t["sent"]:
+        return []
+    return [dict(id="legacy", driver="旧记录未分车", qty=t["sent"], signed=t["signed"], proofs=[])]
+
+
+def register_trip(s, t, b, qty, note):
+    runs = trips(t)
+    if any(sum(dec(trip[k]) for trip in runs) != dec(t[total])
+           for k, total in (("qty", "sent"), ("signed", "signed"))):
+        raise ValueError("车次与总量不符，请先核对流水")
+    if b["op"] == "send":
+        code = f"F-{s['id']}-{s['version'] + 1}"
+        runs.append(dict(id=code, driver=note, qty=float(qty), signed=0, proofs=[]))
+    else:
+        waiting = [trip for trip in runs if trip["signed"] < trip["qty"]]
+        if len(waiting) == 1 and not b.get("trip"):
+            target = waiting[0]
+        else:
+            target = next((trip for trip in waiting if trip["id"] == b.get("trip")), None)
+        if not target:
+            raise ValueError("请先选择对应的在途车次，不可跨车合并签收")
+        if qty > dec(target["qty"]) - dec(target["signed"]):
+            raise ValueError("签收数量超过该车未签量，请核对车次和回单")
+        code = target["id"]
+        proof = label(b.get("proof"), 60, True)
+        if proof and any(key(p["number"]) == key(proof) for trip in runs for p in trip["proofs"]):
+            raise ValueError("本行已登记该回单号，请勿重复签收")
+        target["signed"] = float(dec(target["signed"]) + qty)
+        target["proofs"].append(dict(number=proof, qty=float(qty), note=note, version=s["version"] + 1))
+        if proof:
+            note = proof + " · " + note
+    t["trips"] = runs
+    return code + " · " + note
+
+
 def step(db, s, b, *, batch=None):
     plan = s.get("plan")
     if not plan:
         raise ValueError("请先分配库存")
     op = b["op"]
     if op == "release":
+        if held(s):
+            raise ValueError("请先核对客户留言")
         if any(
             t["arrived"]
             or t["picked"]
@@ -557,7 +723,9 @@ def step(db, s, b, *, batch=None):
     title = f"第 {t['line']} 行 · {r['name']}"
     if str(r.get("line", idx + 1)) != t["line"]:
         raise ValueError("订单行与任务不一致，请复核")
-    if op in ("amend", "approve", "reject") or t.get("amend"):
+    if held(s, t["line"]) and op not in ("sign", "reject"):
+        raise ValueError("本行有客户留言待核，暂停备货与发车，请到消息联动核实")
+    if op in ("amend", "approve", "reject") or (t.get("amend") and op != "sign"):
         return amend(db, s, r, t, b, title)
     if t.get("batch"):
         if op == "receive" and batch != t["batch"]:
@@ -605,9 +773,20 @@ def step(db, s, b, *, batch=None):
         "sign": ("signed", "客户签收", dec(t["sent"]) - dec(t["signed"])),
     }[op]
     qty = dec(amount(b["qty"]))
+    if op == "send" and not t["sent"] and s["demo"]:
+        limit = first_trip(s, r)
+        if limit == 0:
+            raise ValueError("首批单位或商品已改变，请重新核实并补录首批要求")
+        if limit and qty > dec(limit):
+            raise ValueError(f"首批不可超过客户要求的 {fmt(limit)}{r['unit']}，请核对原话")
     if qty > maximum:
         raise ValueError("数量超出当前可操作范围，请核对前序进度")
     note = label(b.get("note"), 100, op == "pick")
+    if op in ("send", "sign") and s["demo"]:
+        note = register_trip(s, t, b, qty, note)
+    if op == "send":
+        t["min_base_sent"] = float(max(shipped_base(db, s, t),
+                                       dec(t["sent"]) + qty - dec(t["arrived"])))
     if op == "receive" and b.get("receipt"):
         receipt = label(b["receipt"])
         if key(receipt) in [key(value) for value in t.get("receipts", [])]:
@@ -631,6 +810,7 @@ def queue(db, now):
         }
         item.update(
             status="待分配",
+            onRoad=[],
             alert="",
             todo=len(s["rows"]),
             total=len(s["rows"]),
@@ -641,6 +821,12 @@ def queue(db, now):
         )
         if plan:
             lines = plan["lines"]
+            item["onRoad"] = [
+                dict(line=r["line"], name=r["name"], unit=r["unit"], trip=trip["id"],
+                     driver=trip["driver"], remaining=fmt(dec(trip["qty"]) - dec(trip["signed"])))
+                for r, t in zip(order_lines(s), lines)
+                for trip in trips(t) if trip["signed"] < trip["qty"]
+            ]
             due = plan["due"]
             item.update(
                 owner=plan["owner"],
@@ -713,14 +899,37 @@ def csv_bytes(rows):
 def packing(r):
     # A loose item has no package size. Label the unit basis consistently
     # in both exports so mixed bag/weight orders stay comparable.
-    return r.get("spec") or f"按{r['unit']}计（未列规格）"
+    return r.get("spec") or r.get("stock_spec") or f"按{r['unit']}计（未列规格）"
+
+
+def packing_basis(r):
+    if r.get("spec"):
+        return "已核商品映射" if r.get("origin") else "订单明细"
+    return "分配时内部档案" if r.get("stock_spec") else "未列规格"
 
 
 def export(s, kind="order"):
     if not s["confirmed"]:
         raise ValueError("请先确认订单")
     name = f"YR-{s['id']:05}"
-    if any(t.get("amend") for t in s.get("plan", {}).get("lines", [])):
+    if kind == "trips":
+        if not s.get("plan"):
+            raise ValueError("请先分配库存")
+        rows = [["订单号", "版本", "行号", "商品编码", "品名", "单位", "车次", "配送员及车次",
+                 "本车发出", "本车已签", "本车未签", "回单明细"]]
+        for r, t in zip(order_lines(s), s["plan"]["lines"]):
+            for trip in trips(t):
+                proofs = " / ".join(
+                    f"V{p['version']} {p['number']} {fmt(p['qty'])}{r['unit']} {p['note']}"
+                    for p in trip["proofs"])
+                rows.append([name, s["version"], r["line"], r["sku"], r["name"], r["unit"],
+                             trip["id"], trip["driver"], fmt(trip["qty"]), fmt(trip["signed"]),
+                             fmt(dec(trip["qty"]) - dec(trip["signed"])), proofs])
+        return csv_bytes(rows)
+    if s["demo"] and any(first_trip(s, r) == 0 and not r.get("cancelled")
+                         for r in order_lines(s)):
+        raise ValueError("首批单位或商品已改变，请重新核实")
+    if held(s) or any(t.get("amend") for t in s.get("plan", {}).get("lines", [])):
         raise ValueError("存在暂停行，复核或撤回改量后可导出。处理记录可查逐笔流水")
     if kind == "order":
         rows = [
@@ -744,6 +953,8 @@ def export(s, kind="order"):
                 "来源单位",
                 "导入原值",
                 "减量前数量",
+                "规格复核",
+                "规格依据",
             ]
         ]
         for r in order_lines(s):
@@ -772,6 +983,8 @@ def export(s, kind="order"):
                     if "raw" in source
                     else "",
                     r.get("original_qty", ""),
+                    r.get("spec_review", ""),
+                    packing_basis(r),
                 ]
             )
     else:
@@ -789,6 +1002,11 @@ def export(s, kind="order"):
                 "规格",
                 "单位",
                 "已拣数量",
+                "版本",
+                "已发数量",
+                "当前待发",
+                "首批上限",
+                "规格依据",
             ]
             if prep
             else [
@@ -811,6 +1029,13 @@ def export(s, kind="order"):
                 "已签",
                 "待送",
                 "承诺送达",
+                "版本",
+                "未签",
+                "待到仓",
+                "待拣",
+                "待发",
+                "在途",
+                "规格依据",
             ]
         ]
         for r, t in zip(order_lines(s), plan["lines"]):
@@ -825,6 +1050,11 @@ def export(s, kind="order"):
                         f"P-{s['id']}-{r['line']}",
                         *common,
                         fmt(t["picked"]),
+                        s["version"],
+                        fmt(t["sent"]),
+                        fmt(dec(t["picked"]) - dec(t["sent"])),
+                        fmt(first_trip(s, r)) if not t["sent"] and first_trip(s, r) else "",
+                        packing_basis(r),
                     ]
                 )
             else:
@@ -843,9 +1073,73 @@ def export(s, kind="order"):
                         *[fmt(t[k]) for k in ("arrived", "picked", "sent", "signed")],
                         fmt(dec(r["qty"]) - dec(t["sent"])),
                         plan["due"],
+                        s["version"],
+                        fmt(dec(r["qty"]) - dec(t["signed"])),
+                        fmt(dec(t["short"]) - dec(t["arrived"])),
+                        fmt(dec(t["base"]) + dec(t["arrived"]) - dec(t["picked"])),
+                        fmt(dec(t["picked"]) - dec(t["sent"])),
+                        fmt(dec(t["sent"]) - dec(t["signed"])),
+                        packing_basis(r),
                     ]
                 )
     return csv_bytes(rows)
+
+
+def record_comparison(db, s, line, before_pick):
+    """Pair the last usable pre-edit snapshot with the approval about to be saved."""
+    s.pop("comparison", None)
+    s["comparison_notice"] = "没有可独立复算的原备货快照，请查逐笔流水"
+    if any(t["sent"] for t in s["plan"]["lines"]):
+        s["comparison_notice"] = "已有发车，累计拣货含出库量，请核对配送表和逐笔流水"
+        return
+    if held(s) or any(t.get("amend") for t in s["plan"]["lines"]):
+        return
+    if all(r.get("cancelled") for r in s["rows"]):
+        s["comparison_notice"] = "整单已取消，空订单无法做两版对照，请查流水"
+        return
+    for (raw,) in db.execute(
+        "SELECT state FROM history WHERE oid=? AND version<=? ORDER BY version DESC",
+        (s["id"], s["version"]),
+    ):
+        old = json.loads(raw)
+        tasks = old.get("plan", {}).get("lines")
+        if not tasks:
+            return
+        if held(old) or any(t.get("amend") for t in tasks):
+            continue
+        if len(tasks) != len(s["rows"]):
+            return
+        for prior, later, t, current in zip(old["rows"], s["rows"], tasks, s["plan"]["lines"]):
+            if prior["line"] != later["line"] or t["line"] != later["line"]:
+                return
+            if t["line"] != line:
+                if prior != later or t["picked"] != current["picked"]:
+                    return
+            elif t["picked"] != before_pick or prior["qty"] <= later["qty"]:
+                return
+        s["comparison"] = dict(before=old["version"], after=s["version"] + 1, line=line)
+        s.pop("comparison_notice")
+        return
+
+
+def comparison_zip(db, s):
+    """Read exact saved versions; the archive is historical, never a new pick command."""
+    pair = s.get("comparison")
+    if not pair or not s["demo"]:
+        raise ValueError("本单暂无可供对照的模拟改单凭证")
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+        for role, which, kind in (("before", "before", "order"),
+                                  ("prep", "before", "prep"),
+                                  ("after", "after", "order")):
+            version = pair[which]
+            raw = db.execute("SELECT state FROM history WHERE oid=? AND version=?",
+                             (s["id"], version)).fetchone()
+            if not raw:
+                raise ValueError("改单快照不完整，请核对流水")
+            snapshot = json.loads(raw[0])
+            archive.writestr(f"{role}-YR-{s['id']:05}-V{version}.csv", export(snapshot, kind))
+    return output.getvalue()
 
 
 def ledger(db, s):

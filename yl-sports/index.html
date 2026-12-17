@@ -8,19 +8,35 @@
   <title>训练记录关联与复核 · 永联体育</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./track.css">
+  <link rel="stylesheet" href="./order.css">
+  <link rel="stylesheet" href="./lane.css">
   <script defer src="./core.js"></script>
+  <script defer src="./roster.js"></script>
+  <script defer src="./roster-view.js"></script>
+  <script defer src="./timing.js"></script>
+  <script defer src="./lane.js"></script>
+  <script defer src="./order.js"></script>
+  <script defer src="./order-view.js"></script>
+  <script defer src="./archive.js"></script>
+  <script defer src="./vault.js"></script>
+  <script defer src="./field.js"></script>
+  <script defer src="./reconcile.js"></script>
   <script defer src="./optical.js"></script>
+  <script defer src="./handoff.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
   <header class="top"><div class="wrap bar">
     <a href="./index.html" class="brand"><img src="./mark.svg" alt="">永联体育</a>
     <nav aria-label="工作台"></nav>
-    <div class="utilities"><span id="persistence"></span><button data-do="reset"></button></div>
+    <div class="utilities"><span id="persistence"></span><button data-do="vault">本机存档</button><button data-do="reset"></button></div>
   </div></header>
+  <div class="wrap" id="storage-state" role="alert"></div>
   <main class="wrap" id="main"></main>
   <dialog aria-labelledby="modal-title" id="modal"></dialog>
   <div id="toast" role="status"></div>
+  <div id="review-feedback" class="visually-hidden" role="status"></div>
   <noscript>请启用 JavaScript 后打开本地训练复核工作台。</noscript>
 </body>
 </html>

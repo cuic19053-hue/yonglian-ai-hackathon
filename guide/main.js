@@ -15,7 +15,7 @@ const append = (el, name, text, className) => {
   el.append(child)
   return child
 }
-$('#intro').textContent = projects.length+' 个项目，覆盖原表 '+numbered.length+' 个场景，另含 '+(rows.length-numbered.length)+' 个扩展项目'
+$('#intro').textContent = projects.length+' 个独立项目 · 原表 '+numbered.length+' 个场景 · '+(rows.length-numbered.length)+' 个扩展项目'
 function showDepts(){
   const nav = $('#depts')
   nav.replaceChildren()
@@ -40,7 +40,8 @@ function match(row,p){
   if(!query)return true
   const rowNum=query.match(/^(?:第|#)?\s*0*(\d+)\s*行?$/)
   if(rowNum)return Number(rowNum[1])===row.id
-  const content=[p.title,p.demo,label(row),row.dept,row.short,row.card,row.detail].join(' ').toLowerCase()
+  if(rows.some(r=>typeof r.id==='string' && r.id.toLowerCase()===query))return String(row.id).toLowerCase()===query
+  const content=[p.title,p.demo,p.roles,p.scope,label(row),row.dept,row.short,row.card,row.detail,row.pain,row.added,row.check,row.plan].join(' ').toLowerCase()
   return query.split(/\s+/).every(word=>content.includes(word))
 }
 function render(){
@@ -57,7 +58,7 @@ function render(){
     total+=subset.length
     const article=$('#record').content.cloneNode(true)
     const org=[...new Set(subset.map(r=>r.dept))].join(' / ')
-    $('.org',article).textContent=org
+    $('.org',article).textContent=String(projects.indexOf(p)+1).padStart(2,'0')+' · '+org
     $('b',article).textContent=p.title
     const chips=$('.chips',article)
     for(const r of subset)append(chips,'span',label(r)+'  '+r.short)
@@ -96,12 +97,28 @@ function render(){
       render()
       ;($('[data-key="'+p.key+'"]')||$('#pinned')).focus({preventScroll:true})
     }
+    append(detail,'h3',p.scope)
+    append(detail,'p',p.roles)
+    append(detail,'p',p.folder+' / '+(p.key==='yonglian-park'?'Start-Windows.cmd':'启动项目.cmd'))
     append(detail,'h3','现场演示')
     append(detail,'p',p.demo,'demo')
+    append(detail,'p',p.key==='yonglian-park'?'在运营看板打开「记录」，可导出 CSV。':'在业务页点「交接单」或按 Alt + J，可筛选并下载本次记录。')
     for(const r of subset){
       append(detail,'h3',label(r)+' · '+r.dept)
       append(detail,'strong',r.card)
-      append(detail,'p',r.detail)
+      const list=append(detail,'dl','','scene')
+      for(const [name,value] of [['现场痛点',r.pain],['已有功能',r.detail],['功能说明',r.added],['复测方法',r.check],['进展与下一步',r.plan]]){
+        append(list,'dt',name)
+        append(list,'dd',value)
+      }
+    }
+    append(detail,'h3','演示边界')
+    append(detail,'p',p.boundary)
+    if(location.protocol==='file:'){
+      const doc=append(detail,'a','查看项目 README ↗','readme')
+      doc.href='./'+p.folder+'/README.md'
+      doc.target='_blank'
+      doc.rel='noopener'
     }
     results.append(article)
   }

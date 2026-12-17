@@ -1,0 +1,11 @@
+{
+  "capacity": {
+    "size": 5227028,
+    "reason": "QuotaExceededError"
+  },
+  "notice": "已按当前行情重算，1 版需复审",
+  "beforeReload": "已存本地",
+  "heldAfterReload": true,
+  "stockAfterReload": true,
+  "approvedTxt": false
+}

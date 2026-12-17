@@ -45,6 +45,40 @@ test('含成员分项和总数时推算另一分项',()=>{
   assert.equal(C.parse('总共9人，其中6名成人').req.children,'3')
   assert.equal(C.parse('预算人均 500，人数待定').req.budget,'')
 })
+test('预算的万元简写和区间须核实，明确的万、千、逗号与十万元不能截断',()=>{
+  for(const value of ['1万2','一万二','1万2元','8千5','8000到12000元','1.2万–1.5万','1万元至1.2万元']){
+    const {req,issues}=C.parse('预算不超过'+value)
+    assert.equal(req.budget,'',value)
+    assert.ok(req.budgetUnclear,value)
+    assert.match(issues.join(),/预算有简写或区间/)
+    assert.match(C.validate(req).join(),/暂不设预算/)
+  }
+  for(const value of ['1.2万元','12000元','12,000 元','1万2千元','一万二千元']){
+    assert.equal(C.parse('预算上限'+value).req.budget,'12000',value)
+  }
+  assert.equal(C.parse('预算十二万元').req.budget,'120000')
+  assert.equal(C.parse('预算1万，2天1晚').req.budget,'10000')
+  assert.equal(C.parse('预算1万 2天1晚').req.budget,'10000')
+  assert.equal(C.parse('预算待定').req.budgetUnclear,undefined)
+})
+test('第几天、总天数、个别团员需求分开识别，冲突信息要求人工核实',()=>{
+  assert.equal(C.parse('第二天游船停开').req.days,'')
+  assert.equal(C.parse('三天两晚，第2天下雨').req.days,'3')
+  assert.equal(C.parse('玩2天，18:30晚餐。').req.days,'2')
+  assert.equal(C.parse('三天，晚上18:30晚饭。').req.days,'3')
+  for(const s of ['2天1晚改成1天不住','2天2晚','2天1晚，当天往返']){
+    const x=C.parse(s)
+    assert.equal(x.req.days,'')
+    assert.match(x.issues.join(),/晚数冲突/)
+  }
+  const x=C.parse('共7个人，其中1位儿童过敏，另外1位成人不能走楼梯')
+  assert.deepEqual([x.req.adults,x.req.children],['',''])
+  assert.match(x.req.notes,/不能走楼梯/)
+  assert.match(x.issues.join(),/接待人数/)
+  const first={...r,notes:'第一天的游船先取消'}
+  assert.equal(C.block(C.sites[2],first,first.date,false),'备注已排除')
+  assert.equal(C.block(C.sites[2],first,C.day(first.date,1),false),'')
+})
 test('默认亲子慢游每天两项，票价按成人、儿童分开计算',()=>{
   assert.deepEqual(plan.ids,[[0,1],[2,4]])
   assert.deepEqual(plan.unmet,[])

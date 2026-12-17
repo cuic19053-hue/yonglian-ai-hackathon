@@ -21,6 +21,8 @@ playwright-report/
 *.key
 *.p12
 .local/
+.yl-browser-*/
+.runner/
 .wechat-cli/
 .workspace-data/
 private/
@@ -34,3 +36,9 @@ uploads/
 # Older demo packages duplicate the projects in this repository
 /outputs/
 *.zip
+
+# Synthetic demo inputs for import and cross-checks
+!/yonglian-kitchen-sandbox/演示样例/01-减量复算-合成.zip
+!/yonglian-order-desk/docs/模拟验收/YR-00008-历史对照-V6-V9.zip
+!/yonglian-repair-audit/output/模拟A-内部复核包.zip
+!/yonglian-repair-audit/output/模拟B-内部复核包.zip

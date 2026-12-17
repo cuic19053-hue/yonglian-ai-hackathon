@@ -1,0 +1,97 @@
+/* 分批核价。色带按月箱数与增购箱数的实际占比分割。 */
+button.drop-pack{margin-block:6px;min-height:34px;padding:5px 12px;font-size:13px}
+.quote-ref button.drop-launch{width:100%;justify-content:space-between;border-top:1px dashed #c9dcd6;border-radius:0;white-space:normal;text-align:left;min-height:34px;padding:6px 0 1px;font-size:13px}
+dialog.wide.drop-dialog{width:min(914px,96vw)}
+.drop-dialog .modal-content{padding-block:16px;gap:15px}
+.drop-dialog .modal-head,.drop-dialog .modal-foot{padding-block:13px}
+.drop-identity,.drop-verdict,.drop-target>div,.drop-item,.drop-panel h3,#dropFields h3{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.drop-identity{background:#eff7f3;border-radius:12px;padding:10px 16px;color:var(--pine);font-size:16px}
+.drop-identity>div:first-of-type{flex:1;min-width:145px}
+.drop-identity small{color:#46655f;margin-top:3px}
+.drop-truck{width:77px}
+.drop-basis{font:600 16px/1.5 var(--figures);text-align:right}
+.drop-work{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);grid-template-rows:auto 1fr;gap:15px 24px}
+.drop-answer{grid-column:2;grid-row:1/3}
+.drop-controls,.drop-sources{display:flex;flex-direction:column;gap:9px}
+.drop-sources{border-top:1px solid var(--line);padding-top:12px}
+#dropSourceWarning{color:#ac381d}
+#dropSourceWarning:empty{display:none}
+#dropFields h3:not(:first-child){margin-top:5px;padding-top:12px;border-top:1px solid var(--line)}
+#dropFields label:not(.ack,.doc-choice){gap:4px}
+#dropFields input,#dropFields select{height:38px;padding:5px 9px}
+#dropFields input:is(#drop-net,#drop-loads),#dropFields textarea{border-color:#50a58a;background:#f2fcf7;font-weight:600}
+#dropList:empty{display:none}
+.drop-two,.drop-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.drop-plot{padding:18px 20px 15px;background:var(--pine);color:#fff;border-radius:14px;--gain:#9bf1c7}
+.drop-verdict{font-size:14px;color:#ebf8f3;border-bottom:1px solid #ffffff30;padding-bottom:13px}
+.drop-verdict strong{font-size:18px;color:var(--gain)}
+.drop-negative .drop-verdict strong,.drop-negative .drop-compare>div:last-child b{color:#ffbd86}
+.drop-compare{padding:14px 0}
+.drop-compare span{font-size:14px;color:#d1e6df}
+.drop-compare b{display:block;font:600 28px/1.4 var(--figures);overflow-wrap:anywhere}
+.drop-compare>div:last-child{text-align:right;color:var(--gain)}
+.drop-load{display:flex;position:relative;height:23px;border-radius:4px;overflow:hidden}
+.drop-load i{background:#8dddb9;width:var(--pooled)}
+.drop-load i+i{flex:1;background:#ffa869;transform-origin:left}
+.drop-load:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#103f39 0 5%)}
+.drop-legend{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12px;color:#d1e6df;padding-top:7px}
+.drop-legend span:nth-child(-n+2):before{content:"";display:inline-block;background:#8dddb9;width:9px;height:9px;margin-right:4px;border-radius:2px}
+.drop-legend span:nth-child(2):before{background:#ffa869}
+.drop-legend span+span+span{margin-left:auto}
+.drop-totals{margin-top:14px;border-top:1px solid #ffffff30;padding-top:12px;line-height:1.8;color:#d1e6df}
+.drop-totals b{color:#fff;font-size:15px}
+.drop-target{background:#fff6e6;border-radius:10px;margin:10px 0;color:#75451d;padding:12px 15px;line-height:1.8}
+.drop-target>div{justify-content:start;gap:0 5px}
+.drop-target b{font-size:16px}
+.drop-target button.text{margin-left:auto;padding:2px 0;min-height:32px;font-size:13px}
+.drop-target small{color:#795736;margin-top:4px}
+.drop-proof summary,.drop-panel summary{padding:8px 0;color:var(--deep);font-size:13px;line-height:1.6}
+.drop-lots{display:grid;grid-template-columns:.7fr 1fr 1fr 1fr 1.35fr;font:13px/1.6 var(--figures);text-align:right}
+.drop-lots>*{border-bottom:1px solid var(--line);min-width:0;padding:5px 2px}
+.drop-lots>:nth-child(5n+1){text-align:left}
+.drop-consent{border-top:1px solid var(--line);padding-top:12px}
+.drop-consent .ack{margin:0;line-height:1.7}
+.drop-panel{margin:0 0 18px;padding:12px 16px;border:1px solid #d6e9df;border-left:4px solid #168462;border-radius:10px}
+.drop-panel:focus-visible{outline:3px solid #269378;outline-offset:3px}
+.drop-panel .drop-item,.drop-panel .drop-record{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.drop-item small,.drop-record small{margin-top:4px;color:var(--sub)}
+.drop-item .drop-loss{color:#ae3924;font-weight:600}
+.drop-item .row{margin-left:auto}
+.drop-item .row button{min-height:36px;font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+  #dropResult .drop-load i+i{animation:stack-crates .55s cubic-bezier(.2,.6,.25,1)}
+  #dropResult .drop-compare>div:last-child b{animation:batch-sum .44s ease-out}
+  @keyframes stack-crates{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes batch-sum{from{transform:translateY(4px);opacity:.68}to{transform:translateY(0);opacity:1}}
+}
+@media(max-width:760px){
+  .drop-dialog .modal-head,.drop-dialog .modal-foot{padding:9px 13px}
+  .drop-dialog .modal-head h2{font-size:16px}
+  .drop-dialog .modal-content{padding:11px 13px;gap:10px}
+  .drop-work{display:flex;flex-direction:column;gap:12px}
+  .drop-identity{font-size:14px;padding:8px 11px;gap:4px 8px}
+  .drop-truck{width:51px}
+  .drop-identity small,#dropFields h3 small{font-size:12px}
+  .drop-basis{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;width:100%;text-align:left;font-size:13px}
+  .drop-controls,.drop-sources{gap:6px}
+  #dropFields h3{font-size:15px}
+  #dropFields h3:not(:first-child){padding-top:8px;margin-top:2px}
+  #dropFields input[type=month]{padding:3px}
+  .drop-plot{padding:13px 14px}
+  .drop-verdict{padding-bottom:9px;font-size:13px}
+  .drop-verdict strong{font-size:16px}
+  .drop-compare{padding:9px 0}
+  .drop-compare b{font-size:23px}
+  .drop-compare span{font-size:13px}
+  .drop-legend{gap:4px 8px}
+  .drop-totals{margin-top:9px;padding-top:8px}
+  .drop-panel{margin-bottom:13px;padding:10px 11px}
+}
+@media(max-width:380px){
+  .drop-dialog .modal-foot{gap:4px}
+  .drop-dialog .modal-foot button{padding:8px;font-size:13px}
+  .drop-dialog .modal-content{padding-inline:10px}
+  .drop-identity .drop-truck{display:none}
+  .drop-plot{padding:11px}
+  .drop-compare span{font-size:12px}
+}

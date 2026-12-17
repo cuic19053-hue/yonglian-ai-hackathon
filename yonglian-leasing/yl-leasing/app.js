@@ -652,4 +652,23 @@
   });
   dialog.addEventListener('input',()=>{error('');updatePreview()});
   render();
+
+  window.ylHandoff("16 · 永联商业街 · 南北街实景版", (add) => {
+    const streets=new Map()
+    for(const u of db.units) {
+      const status=L.status(db,u.id)
+      const group=streets.get(u.street)||{count:0,unknown:0,expired:0,vacant:0}
+      streets.set(u.street,group)
+      group.count++
+      if(status==='空置') group.vacant++
+      if(status==='待核') group.unknown++
+      if(status==='已到期') group.expired++
+      if(status!=='待核'&&status!=='已到期') continue
+      const lease=L.record(db,u.id)
+      add('扩展 · '+u.street,`${u.id} · ${u.location}`,`${status} · `+(lease?.end?'租期至 '+lease.end:'租期需核实')+(u.area?'':' · 面积待核'),
+        status==='已到期'?'核对续约或退场凭据，暂不标为空置。':'查找原合同，核实起止日和联租范围。',status==='待核'?1:2)
+    }
+    for(const [name,x] of streets)
+      add('扩展 · 街区汇总',name+' · '+L.DAY,`${x.count} 份档案，待核 ${x.unknown}，已到期 ${x.expired}，空置 ${x.vacant}`,'按档案号去重。此处使用台账基准日，独立于时间轴回放。',3)
+  })
 })();

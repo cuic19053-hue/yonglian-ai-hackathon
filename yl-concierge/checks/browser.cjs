@@ -6,7 +6,7 @@ const fs=require('node:fs'),http=require('node:http'),assert=require('node:asser
 const url=require('node:url').pathToFileURL(resolve(root,'index.html')).href
 const server=http.createServer((req,res)=>{
   const name=req.url.slice('/yl-concierge/'.length)||'index.html'
-  if(!req.url.startsWith('/yl-concierge/')||!['index.html','app.js','style.css','core.js','exports.js','waterside.svg'].includes(name)){res.writeHead(404);res.end();return}
+  if(!req.url.startsWith('/yl-concierge/')||!['index.html','app.js','style.css','core.js','workflow.js','exports.js','handoff.js','waterside.svg','field.js','folio.js','folio.css','canal.svg','coach.js','coach-view.js','coach.css','muster.js','muster-view.js','muster.css'].includes(name)){res.writeHead(404);res.end();return}
   res.setHeader('Content-Type',({'js':'application/javascript','svg':'image/svg+xml','html':'text/html','css':'text/css'})[name.split('.').at(-1)]+'; charset=UTF-8');res.end(fs.readFileSync(resolve(root,name)))
 })
 ;(async()=>{
@@ -58,7 +58,7 @@ await has('#docstate','未分房')
 await act('rooms')
 await has('#docstate','通过')
 await act('confirmDocs');
-for(let i=0;i<5;i++){await act('preview:'+i);await has('dialog','YL-2601');await act('close')}
+for(let i=0;i<5;i++){await act('preview:'+i);await has('#modal','YL-2601');await act('close')}
 await dl('docsZip','出团.zip')
 await act('go:4');await act('demoEntries');await page.getByText('票款不符',{exact:true}).waitFor();await has('#work','票款不符')
 await act('clone:0');await act('accept');await has('#msg','票号与第 1 笔重复')
@@ -68,7 +68,7 @@ await page.fill('#ebill',await page.inputValue('#ecost'));await act('accept')
 await act('entry')
 await page.fill('#ecost','7.67');await page.fill('#ebill','7.67');await page.fill('#eno','XX-103')
 await page.setInputFiles('#efiles',{name:'模拟发票.csv',mimeType:'text/csv',buffer:Buffer.from('演示,7.67')})
-await act('accept');await page.locator('dialog').waitFor({state:'hidden'});await has('#work','模拟发票.csv')
+await act('accept');await page.locator('#modal').waitFor({state:'hidden'});await has('#work','模拟发票.csv')
 await act('settle');await act('accept');await has('#banner','已结算')
 await page.reload();await has('#work','模拟发票.csv');await has('#banner','已结算')
 ;await dl('expenseZip','台账.zip')
@@ -89,11 +89,11 @@ await act('go:0')
 await page.fill('[data-r="budget"]','100')
 await act('confirmReq');await act('accept')
 await act('go:2');await has('#budgetLabel','超出预算')
-await act('quote');await has('dialog','超预算');await act('close')
+await act('quote');await has('#modal','超预算');await act('close')
 console.log('PASS file:// main flow')
-await new Promise((resolve,reject)=>server.once('error',reject).listen(8515,'127.0.0.1',resolve))
+await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve))
 await page.setViewportSize({width:390,height:844})
-await page.goto('http://127.0.0.1:8515/yl-concierge/')
+await page.goto('http://127.0.0.1:'+server.address().port+'/yl-concierge/')
 await has('#banner','亲子研学')
 await act('confirmReq');await has('#work','农耕园')
 await act('go:2');await act('quote');await act('accept')

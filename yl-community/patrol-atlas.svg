@@ -1,0 +1,463 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 450" preserveAspectRatio="none">
+  <title>永联社区五处巡查点位示意图</title>
+  <defs>
+    <linearGradient id="park" x2=".8" y2=".7"><stop stop-color="#d6edbf"/><stop offset="1" stop-color="#b4daac"/></linearGradient>
+    <linearGradient id="river" x1="0" y1="1" x2=".3" y2="0"><stop stop-color="#70c6c2"/><stop offset="1" stop-color="#93dbd8"/></linearGradient>
+    <linearGradient id="trees" x2=".5" y2="1"><stop stop-color="#94cd81"/><stop offset="1" stop-color="#4ba884"/></linearGradient>
+    <pattern id="windows" width="13" height="10" patternUnits="userSpaceOnUse">
+      <path d="M2 2h6v5H2z" fill="#76a3ab"/><path d="M2 7h7" stroke="#fff" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="bricks" width="14" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 0H14M6 0V9" stroke="#aa9481" stroke-width=".8" fill="none" opacity=".32"/>
+    </pattern>
+    <g id="tree">
+      <ellipse cx="-4" cy="6" rx="10" ry="5" fill="#285944" opacity=".18"/>
+      <path d="M0 8V0" stroke="#83672e" stroke-width="2"/>
+      <ellipse cy="-2" rx="7.8" ry="9" fill="url(#trees)"/>
+      <ellipse cx="2" cy="-5.3" rx="4.5" ry="4.8" fill="#aade87" opacity=".8"/>
+    </g>
+    <g id="bush">
+      <ellipse cy="4" cx="-3" rx="8" ry="4.2" fill="#428b65" opacity=".32"/>
+      <circle r="7" fill="#75bb84"/><circle cx="1.7" cy="-1.9" r="5.2" fill="#a5d578"/>
+    </g>
+    <g id="pine">
+      <ellipse cx="-4" cy="6" rx="9" ry="4.1" fill="#185f51" opacity=".2"/>
+      <path d="M0 8V-1" stroke="#855526" stroke-width="1.5"/><path d="M-8 3 0-17 8 3Q0 9-8 3" fill="#45987f"/>
+      <path d="M0-17 7 2Q4 4 0 4" fill="#76bf91"/>
+    </g>
+    <g id="tower">
+      <path d="M-21 15 58 15 73 45 50 70H-23Z" fill="#4d8079" opacity=".21"/>
+      <g transform="translate(0 25) skewX(-12)">
+        <path d="M0 0H74V38H0Z" fill="#fdf8e9"/><path d="M0 0H74V38H0Z" fill="url(#windows)"/>
+        <path d="M0 1H74M0 19H74M0 37H74" stroke="#e1dbcb" stroke-width="2.4"/>
+        <path d="M28 3H41V38H28Z" fill="#faf3df"/><path d="M31 25H39V38H31Z" fill="#52858a"/>
+        <path d="M3 0V37M69 0V37" stroke="#fff" stroke-width="3"/>
+      </g>
+      <path d="M0 0 -8 38V63L0 25" fill="#99b3ae"/>
+      <path d="M-1 15 -9 53" stroke="#719194" stroke-width="2.4" stroke-dasharray="4 5"/>
+      <rect width="74" height="26" fill="#fff8e9"/>
+      <rect x="3" y="3" width="68" height="20" fill="#cfdcda"/>
+      <path d="M5 5H69M5 5V21" fill="none" stroke="#adbfbb" stroke-width="2"/>
+      <path d="M14 7H31V16H14Z M51 10H61V18H51Z" fill="#8dabab"/>
+      <path d="M16 5H33V14H16Z M53 8H63V16H53Z" fill="#f8faf2"/>
+    </g>
+    <g id="roof">
+      <path d="M-1 0H75L79 13L74 26H0L-5 13Z" fill="currentColor"/>
+      <path d="M-5 13H79L74 26H0Z" fill="#253640" opacity=".13"/>
+      <path d="M-5 13H79M9 13 0 0M9 13 0 26M66 13 75 0M66 13 75 26" fill="none" stroke="#fff9dc" stroke-width="1.5" opacity=".85"/>
+      <path d="M42 2h5v6h-5z" fill="#ffeedb"/>
+    </g>
+    <g id="car">
+      <rect x="-2" y="2" width="17" height="8" rx="3" fill="#586c71" opacity=".35"/>
+      <rect width="17" height="8" rx="3" fill="currentColor"/><rect x="4" y="1" width="10" height="6" rx="2" fill="#59808a"/>
+      <rect x="6" y="1" width="5" height="6" fill="currentColor"/>
+    </g>
+    <g id="zebra" stroke="#fff" stroke-width="2"><path d="M0 0H9M0 4H9M0 8H9M0 12H9M0 16H9M0 20H9M0 24H9M0 28H9M0 32H9"/></g>
+    <path id="main" d="M-120 192H353C435 192 418 289 512 289H1180"/>
+    <path id="avenues" d="M-120 192H353C435 192 418 289 512 289H1180M340-120V610M625-80V650M919 10V620M-90 414H340M340 415H625M489 290V520M625 465H1150"/>
+    <path id="channel" d="M456-161C496-3 656-9 735 68S928 191 1166 141"/>
+  </defs>
+  <rect width="1000" height="450" fill="#d5ebc7"/>
+  <g transform="translate(500 225) rotate(-12) translate(-500 -225)">
+    <rect x="-170" y="-165" width="1400" height="900" fill="#c9e5c0"/>
+    <path d="M360 260H638V500H360Z M930 160H1200V650H930Z" fill="#dde9cf"/>
+    <path d="M644 33H1100V278H644Z" fill="url(#park)"/>
+    <g fill="none" stroke="#fff8df" stroke-width="9">
+      <path d="M658 53V226H898M651 144H806Q870 144 902 244M684 269Q689 189 800 199T912 271"/>
+      <ellipse cx="777" cy="196" rx="50" ry="36"/>
+    </g>
+    <use xlink:href="#channel" stroke="#f7f4dc" stroke-width="125" fill="none"/>
+    <use xlink:href="#channel" stroke="#72b6b0" stroke-width="100" fill="none"/>
+    <use xlink:href="#channel" stroke="url(#river)" stroke-width="94" fill="none"/>
+    <use xlink:href="#channel" stroke="#bff2eb" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="14 12 25 66 10 42" fill="none"/>
+    <path d="M740 101h19m45 25h23m-91-37h10m133 63h12m-86-49h27m9 20h12m135 49h50m-44-34h24m-40 9h15" stroke="#d1f4e8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M100 140V-70M-120 90H304M213 149V-60M370 122H587V3H374M660 391H897M797 346V444M650 550H919M383 352H592M284 236V390H86" stroke="#fff8e9" stroke-width="12" fill="none"/>
+    <use xlink:href="#avenues" fill="none" stroke="#c4ceba" stroke-width="57"/>
+    <use xlink:href="#avenues" fill="none" stroke="#faf9e9" stroke-width="52"/>
+    <use xlink:href="#avenues" fill="none" stroke="#c2d1ce" stroke-width="36"/>
+    <use xlink:href="#avenues" fill="none" stroke="#fffef3" stroke-width="1.8" stroke-dasharray="12 11"/>
+    <path d="M317 94V167M363 111V167M602 34V258M648 64V248M602 336V557M648 335V529M516 266H589M649 311H889M649 267H889M23 169H305M14 215H312" stroke="#b9d5a2" stroke-width="6" stroke-linecap="round"/>
+    <path d="M894 105V221M944 105V221" stroke="#789d9f" stroke-width="7"/>
+    <path d="M894 104V215M944 104V215" stroke="#fff" stroke-width="4"/>
+    <g transform="translate(95 245)">
+      <rect x="-7" y="-7" width="173" height="135" rx="48" fill="#c0d7af"/>
+      <rect width="159" height="121" rx="47" fill="#ea9675"/>
+      <g stroke="#fdd7b1" fill="none" stroke-width="1.6">
+        <rect x="5" y="5" width="149" height="111" rx="43"/>
+        <rect x="11" y="11" width="137" height="99" rx="39"/>
+        <rect x="17" y="17" width="125" height="87" rx="34"/>
+      </g>
+      <rect x="23" y="23" width="113" height="75" rx="20" fill="#68b981"/>
+      <path d="M35 29H124V92H35ZM35 44H51V77H35M124 44H108V77H124M80 29V92" fill="none" stroke="#fff9df" stroke-width="2"/>
+      <circle cx="80" cy="60" r="12" fill="none" stroke="#fff9df" stroke-width="2"/>
+    </g>
+    <path d="M360 40H590V235L463 208 420 157 363 153Z" fill="#efe6d0"/>
+    <path d="M360 40H590V235L463 208 420 157 363 153Z" fill="url(#bricks)"/>
+    <ellipse cx="768" cy="202" rx="30" ry="21" fill="#92c597"/>
+    <ellipse cx="771" cy="196" rx="30" ry="21" fill="#fff9df"/>
+    <ellipse cx="771" cy="196" rx="24" ry="16" fill="#7ecbcb"/>
+    <ellipse cx="771" cy="195" rx="13" ry="8" fill="#bdeadd"/>
+    <path d="M771 195V177m-10 7q11-9 20 0m-26 5q15-11 31 0" fill="none" stroke="white" stroke-linecap="round" stroke-width="2"/>
+    <path d="M381 387V331H452V387ZM533 324H578V382H533Z" fill="#a9d3ac" stroke="#faf5d9" stroke-width="7"/>
+    <path d="M784 322V431M893 393H651M725 332V447M823 314V426M663 494H914" stroke="#f8eed9" stroke-width="12" fill="none"/>
+    <use xlink:href="#zebra" transform="translate(302 176)"/>
+    <use xlink:href="#zebra" transform="translate(369 177)"/>
+    <use xlink:href="#zebra" transform="translate(591 273)"/>
+    <use xlink:href="#zebra" transform="translate(650 273)"/>
+    <use xlink:href="#zebra" transform="translate(884 273)"/>
+    <use xlink:href="#zebra" transform="translate(488 273)"/>
+    <use xlink:href="#zebra" transform="translate(640 252) rotate(90)"/>
+    <use xlink:href="#zebra" transform="translate(641 319) rotate(90)"/>
+    <use xlink:href="#zebra" transform="translate(356 157) rotate(90)"/>
+    <use xlink:href="#zebra" transform="translate(355 223) rotate(90)"/>
+    <use xlink:href="#zebra" transform="translate(507 321) rotate(90)"/>
+    <use xlink:href="#car" transform="translate(120 199) scale(0.92)" color="#fcfcf8"/>
+    <use xlink:href="#car" transform="translate(228 180) scale(0.92)" color="#378c93"/>
+    <use xlink:href="#car" transform="translate(327 294) scale(0.92) rotate(90)" color="#ee8a62"/>
+    <use xlink:href="#car" transform="translate(348 90) scale(0.92) rotate(90)" color="#e2ad50"/>
+    <use xlink:href="#car" transform="translate(632 365) scale(0.92) rotate(90)" color="#fbfcff"/>
+    <use xlink:href="#car" transform="translate(612 201) scale(0.92) rotate(90)" color="#4b727d"/>
+    <use xlink:href="#car" transform="translate(502 277) scale(0.92)" color="#fcfcf8"/>
+    <use xlink:href="#car" transform="translate(785 295) scale(0.92)" color="#378c93"/>
+    <use xlink:href="#car" transform="translate(524 423) scale(0.92)" color="#ee8a62"/>
+    <use xlink:href="#car" transform="translate(908 149) scale(0.92) rotate(90)" color="#e2ad50"/>
+    <use xlink:href="#car" transform="translate(930 239) scale(0.92) rotate(90)" color="#fbfcff"/>
+    <use xlink:href="#car" transform="translate(102 179) scale(0.92)" color="#4b727d"/>
+    <use xlink:href="#car" transform="translate(547 296) scale(0.92)" color="#fcfcf8"/>
+    <use xlink:href="#car" transform="translate(922 342) scale(0.92) rotate(90)" color="#378c93"/>
+    <use xlink:href="#car" transform="translate(501 339) scale(0.92) rotate(90)" color="#ee8a62"/>
+    <use xlink:href="#car" transform="translate(613 535) scale(0.92) rotate(90)" color="#e2ad50"/>
+    <use xlink:href="#tree" transform="translate(15 155) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(31 150) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(45 151) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(58 152) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(78 152) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(96 151) scale(0.9)"/>
+    <use xlink:href="#pine" transform="translate(108 151) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(128 154) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(138 155) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(154 152) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(172 155)"/>
+    <use xlink:href="#tree" transform="translate(189 155) scale(0.7)"/>
+    <use xlink:href="#pine" transform="translate(202 154) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(220 152) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(234 155)"/>
+    <use xlink:href="#pine" transform="translate(251 153) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(267 155) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(285 152) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(303 152)"/>
+    <use xlink:href="#bush" transform="translate(302 -49) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(301 -35) scale(0.8)"/>
+    <use xlink:href="#pine" transform="translate(303 -18) scale(1.3)"/>
+    <use xlink:href="#pine" transform="translate(301 -5) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(302 12) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(302 25) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(301 41)"/>
+    <use xlink:href="#bush" transform="translate(304 59) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(303 76) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(304 94) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(302 109) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(304 126) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(300 139) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(11 79) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(28 82) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(49 79) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(74 79) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(92 82) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(114 83) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(138 79)"/>
+    <use xlink:href="#tree" transform="translate(157 81) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(180 77)"/>
+    <use xlink:href="#bush" transform="translate(201 81)"/>
+    <use xlink:href="#pine" transform="translate(219 80) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(240 78)"/>
+    <use xlink:href="#bush" transform="translate(262 83) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(278 245) scale(1.3)"/>
+    <use xlink:href="#bush" transform="translate(280 259) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(281 279) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(276 292)"/>
+    <use xlink:href="#tree" transform="translate(277 311) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(276 330) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(277 344)"/>
+    <use xlink:href="#tree" transform="translate(278 365)"/>
+    <use xlink:href="#tree" transform="translate(281 380)"/>
+    <use xlink:href="#tree" transform="translate(89 241) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(91 258)"/>
+    <use xlink:href="#tree" transform="translate(90 271)"/>
+    <use xlink:href="#bush" transform="translate(89 288) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(90 305)"/>
+    <use xlink:href="#tree" transform="translate(91 320) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(89 334) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(90 351) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(91 361) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(90 379) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(76 376) scale(0.8)"/>
+    <use xlink:href="#pine" transform="translate(94 377) scale(0.9)"/>
+    <use xlink:href="#pine" transform="translate(106 375) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(120 376) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(137 377) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(149 381) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(163 378) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(181 379)"/>
+    <use xlink:href="#tree" transform="translate(199 378)"/>
+    <use xlink:href="#tree" transform="translate(211 381)"/>
+    <use xlink:href="#pine" transform="translate(227 377) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(242 377) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(253 376) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(368 -16) scale(1.3)"/>
+    <use xlink:href="#pine" transform="translate(368 -2) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(372 18) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(370 34) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(369 46) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(370 64) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(372 76) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(369 93) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(369 110) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(371 130) scale(0.8)"/>
+    <use xlink:href="#pine" transform="translate(390 145) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(405 150) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(423 161) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(437 173) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(450 180)"/>
+    <use xlink:href="#pine" transform="translate(466 193) scale(0.9)"/>
+    <use xlink:href="#pine" transform="translate(482 202)"/>
+    <use xlink:href="#tree" transform="translate(591 44) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(591 61)"/>
+    <use xlink:href="#pine" transform="translate(589 76) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(590 93) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(591 109) scale(0.8)"/>
+    <use xlink:href="#pine" transform="translate(591 124) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(591 142)"/>
+    <use xlink:href="#tree" transform="translate(591 156) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(592 173) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(590 188) scale(0.7)"/>
+    <use xlink:href="#bush" transform="translate(591 208) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(587 224) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(590 241) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(587 253) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(661 119) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(679 126) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(694 135) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(704 144) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(722 156) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(664 167) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(665 185) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(664 201) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(667 214) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(667 230) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(665 246) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(698 251)"/>
+    <use xlink:href="#tree" transform="translate(718 252) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(733 248) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(756 247) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(774 252) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(793 248) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(811 247) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(830 251) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(846 248) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(867 247) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(886 250) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(821 189) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(830 192)"/>
+    <use xlink:href="#pine" transform="translate(843 200) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(851 210)"/>
+    <use xlink:href="#tree" transform="translate(864 215) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(873 223) scale(1.3)"/>
+    <use xlink:href="#bush" transform="translate(967 219) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(979 219) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(999 218) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(1012 221) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(1026 221)"/>
+    <use xlink:href="#tree" transform="translate(1039 223)"/>
+    <use xlink:href="#tree" transform="translate(1058 224) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(1069 223) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(364 314) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(383 308) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(399 313)"/>
+    <use xlink:href="#tree" transform="translate(415 312)"/>
+    <use xlink:href="#tree" transform="translate(435 311) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(454 310) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(579 338)"/>
+    <use xlink:href="#tree" transform="translate(579 356) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(583 372) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(582 385)"/>
+    <use xlink:href="#tree" transform="translate(582 402) scale(0.7)"/>
+    <use xlink:href="#bush" transform="translate(582 417) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(580 436) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(654 325) scale(1.3)"/>
+    <use xlink:href="#pine" transform="translate(676 324) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(690 325) scale(0.9)"/>
+    <use xlink:href="#pine" transform="translate(708 327) scale(0.8)"/>
+    <use xlink:href="#pine" transform="translate(721 328) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(744 324) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(759 328) scale(0.8)"/>
+    <use xlink:href="#pine" transform="translate(776 325) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(792 323) scale(0.7)"/>
+    <use xlink:href="#bush" transform="translate(812 327) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(826 326) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(842 324) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(857 324)"/>
+    <use xlink:href="#tree" transform="translate(876 327) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(881 338) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(878 361) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(882 378) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(880 398) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(882 412) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(877 433) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(641 453) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(663 453) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(682 451) scale(0.9)"/>
+    <use xlink:href="#pine" transform="translate(696 450) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(717 452)"/>
+    <use xlink:href="#tree" transform="translate(736 455) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(754 451) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(773 451) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(792 453) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(814 450) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(832 451)"/>
+    <use xlink:href="#tree" transform="translate(848 452)"/>
+    <use xlink:href="#pine" transform="translate(869 452) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(366 441) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(384 445) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(403 444) scale(0.7)"/>
+    <use xlink:href="#pine" transform="translate(422 443) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(438 443) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(370 497)"/>
+    <use xlink:href="#pine" transform="translate(387 497) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(410 494)"/>
+    <use xlink:href="#tree" transform="translate(432 496) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(457 497) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(477 493) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(705 492) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(718 490)"/>
+    <use xlink:href="#tree" transform="translate(738 489) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(756 495)"/>
+    <use xlink:href="#pine" transform="translate(776 493) scale(1.3)"/>
+    <use xlink:href="#pine" transform="translate(795 492) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(813 494) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(830 493) scale(0.9)"/>
+    <use xlink:href="#pine" transform="translate(846 494)"/>
+    <use xlink:href="#pine" transform="translate(863 491) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(649 21) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(658 31) scale(1.3)"/>
+    <use xlink:href="#pine" transform="translate(672 35)"/>
+    <use xlink:href="#tree" transform="translate(687 47) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(695 55) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(796 18) scale(1.2)"/>
+    <use xlink:href="#bush" transform="translate(814 25) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(830 25) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(850 33)"/>
+    <use xlink:href="#bush" transform="translate(865 36) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(885 36) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(903 44) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(914 44) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(934 52)"/>
+    <use xlink:href="#tree" transform="translate(951 57) scale(1.3)"/>
+    <use xlink:href="#bush" transform="translate(970 59) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(983 64) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(1002 66) scale(0.8)"/>
+    <use xlink:href="#pine" transform="translate(1020 68) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(965 85) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(980 84) scale(1.3)"/>
+    <use xlink:href="#tree" transform="translate(1000 80) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(1015 81) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(1032 74) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(1050 74) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(1065 72) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(1077 68) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(1096 67) scale(1.2)"/>
+    <use xlink:href="#tower" transform="translate(4 -60) scale(0.87)"/>
+    <use xlink:href="#tower" transform="translate(120 -50) scale(1.12)"/>
+    <use xlink:href="#roof" transform="translate(120 -50) scale(1.12)" color="#e59f7f"/>
+    <use xlink:href="#tower" transform="translate(209 -60) scale(1.12)"/>
+    <use xlink:href="#roof" transform="translate(209 -60) scale(1.12)" color="#eaab88"/>
+    <use xlink:href="#tower" transform="translate(14 15)"/>
+    <use xlink:href="#roof" transform="translate(14 15)" color="#ca8071"/>
+    <use xlink:href="#tower" transform="translate(112 17) scale(1.12)"/>
+    <use xlink:href="#tower" transform="translate(206 21) scale(1.15)"/>
+    <use xlink:href="#tower" transform="translate(20 91) scale(0.82)"/>
+    <use xlink:href="#tower" transform="translate(123 92) scale(0.87)"/>
+    <use xlink:href="#roof" transform="translate(123 92) scale(0.87)" color="#e39b77"/>
+    <use xlink:href="#tower" transform="translate(217 91) scale(0.92)"/>
+    <use xlink:href="#roof" transform="translate(217 91) scale(0.92)" color="#de956f"/>
+    <use xlink:href="#tower" transform="translate(378 8) scale(0.92)"/>
+    <use xlink:href="#tower" transform="translate(471 8) scale(1.2)"/>
+    <use xlink:href="#tower" transform="translate(399 73) scale(1.02)"/>
+    <use xlink:href="#roof" transform="translate(399 73) scale(1.02)" color="#669dab"/>
+    <use xlink:href="#tower" transform="translate(491 69) scale(1.12)"/>
+    <use xlink:href="#roof" transform="translate(491 69) scale(1.12)" color="#6097a4"/>
+    <use xlink:href="#tower" transform="translate(490 161) scale(0.86)"/>
+    <use xlink:href="#tower" transform="translate(10 212) scale(0.98)"/>
+    <use xlink:href="#roof" transform="translate(10 212) scale(0.98)" color="#da9364"/>
+    <use xlink:href="#tower" transform="translate(7 301) scale(0.95)"/>
+    <use xlink:href="#roof" transform="translate(7 301) scale(0.95)" color="#dc8968"/>
+    <use xlink:href="#tower" transform="translate(233 294) scale(0.91)"/>
+    <use xlink:href="#roof" transform="translate(233 294) scale(0.91)" color="#d7865b"/>
+    <use xlink:href="#tower" transform="translate(375 327) scale(0.91)"/>
+    <use xlink:href="#tower" transform="translate(533 334) scale(0.78)"/>
+    <use xlink:href="#tower" transform="translate(385 447) scale(0.78)"/>
+    <use xlink:href="#roof" transform="translate(385 447) scale(0.78)" color="#6e9691"/>
+    <use xlink:href="#tower" transform="translate(666 328) scale(1.07)"/>
+    <use xlink:href="#roof" transform="translate(666 328) scale(1.07)" color="#588c8c"/>
+    <use xlink:href="#tower" transform="translate(775 321) scale(0.93)"/>
+    <use xlink:href="#roof" transform="translate(775 321) scale(0.93)" color="#5b9894"/>
+    <use xlink:href="#tower" transform="translate(661 393) scale(0.8)"/>
+    <use xlink:href="#tower" transform="translate(761 389) scale(1.05)"/>
+    <use xlink:href="#tower" transform="translate(664 500) scale(1.22)"/>
+    <use xlink:href="#roof" transform="translate(664 500) scale(1.22)" color="#6da7a8"/>
+    <use xlink:href="#tower" transform="translate(798 495) scale(1.25)"/>
+    <use xlink:href="#tower" transform="translate(970 230) scale(0.67)"/>
+    <use xlink:href="#roof" transform="translate(970 230) scale(0.67)" color="#e59f7f"/>
+    <use xlink:href="#tower" transform="translate(970 327) scale(1.25)"/>
+    <use xlink:href="#tower" transform="translate(964 421) scale(1.1)"/>
+    <use xlink:href="#tower" transform="translate(832 -52) scale(1.15)"/>
+    <use xlink:href="#tower" transform="translate(948 5) scale(1.15)"/>
+    <use xlink:href="#roof" transform="translate(948 5) scale(1.15)" color="#de936e"/>
+    <use xlink:href="#tree" transform="translate(121 89) scale(1.1)"/>
+    <use xlink:href="#pine" transform="translate(145 93) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(171 93)"/>
+    <use xlink:href="#tree" transform="translate(197 88) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(135 159) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(157 157) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(174 158) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(199 156) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(222 156) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(240 161) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(408 136) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(430 135) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(451 141) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(468 144) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(494 227)"/>
+    <use xlink:href="#tree" transform="translate(510 229) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(527 233) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(543 235) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(558 238)"/>
+    <use xlink:href="#tree" transform="translate(579 243) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(269 348) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(286 345)"/>
+    <use xlink:href="#pine" transform="translate(298 343) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(384 385) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(405 382)"/>
+    <use xlink:href="#pine" transform="translate(425 383)"/>
+    <use xlink:href="#tree" transform="translate(443 383) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(664 396) scale(0.8)"/>
+    <use xlink:href="#bush" transform="translate(684 397) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(704 399) scale(1.2)"/>
+    <use xlink:href="#tree" transform="translate(724 397)"/>
+    <use xlink:href="#tree" transform="translate(743 394) scale(1.1)"/>
+    <use xlink:href="#bush" transform="translate(759 396) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(973 403)"/>
+    <use xlink:href="#tree" transform="translate(991 403) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(1002 403)"/>
+    <use xlink:href="#tree" transform="translate(1018 405) scale(0.9)"/>
+    <use xlink:href="#bush" transform="translate(1034 404) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(1048 401) scale(1.1)"/>
+    <use xlink:href="#tree" transform="translate(707 158) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(715 167) scale(1.2)"/>
+    <use xlink:href="#pine" transform="translate(719 168) scale(0.8)"/>
+    <use xlink:href="#tree" transform="translate(731 175) scale(0.9)"/>
+    <use xlink:href="#pine" transform="translate(838 240) scale(0.7)"/>
+    <use xlink:href="#tree" transform="translate(858 235) scale(0.9)"/>
+    <use xlink:href="#tree" transform="translate(871 228) scale(0.7)"/>
+  </g>
+</svg>

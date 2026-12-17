@@ -3,13 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#315fec">
+  <meta name="theme-color" content="#104d51">
   <title>永润智配 · 用工调配与小时考勤</title>
   <link rel="icon" type="image/svg+xml" href="./brand.svg">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./dispatch.css">
+  <link rel="stylesheet" href="./relief.css">
+  <link rel="stylesheet" href="./relay.css">
   <script defer src="./core.js"></script>
+  <script defer src="./planner.js"></script>
+  <script defer src="./dispatch.js"></script>
+  <script defer src="./relief.js"></script>
+  <script defer src="./relief-view.js"></script>
   <script defer src="./demo.js"></script>
+  <script defer src="./relay.js"></script>
+  <script defer src="./relay-view.js"></script>
   <script defer src="./graphics.js"></script>
+  <script defer src="./handoff.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -18,6 +28,7 @@
   <main id="main"></main>
   <dialog id="modal" aria-labelledby="modal-title"></dialog>
   <div id="toast" role="status"></div>
+  <div class="sr-only" role="status" id="preview-status"></div>
   <noscript>请开启 JavaScript 以使用本地排班工作台。</noscript>
 </body>
 </html>

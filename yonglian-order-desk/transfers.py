@@ -33,7 +33,7 @@ def open_lines(db):
                 "owner": t["owner"],
                 "eta": t["eta"],
                 "batch": t.get("batch", ""),
-                "frozen": bool(t.get("amend")),
+                "frozen": bool(t.get("amend")) or flow.held(s, t["line"]),
                 "qty": flow.fmt(flow.dec(t["short"]) - flow.dec(t["arrived"])),
                 "arrived": flow.fmt(t["arrived"]),
                 "signed": flow.fmt(t["signed"]),

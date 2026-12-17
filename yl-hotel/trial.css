@@ -1,0 +1,68 @@
+.trial {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;font-size:14px;overflow-wrap:anywhere}
+.trial-controls,.trial-status,.trial-line,.trial-edge,.trial-count,.trial-send {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.trial-controls select {width:215px}
+.trial-controls .link,.trial-status>span:last-child,.trial-btns {margin-left:auto}
+.trial-btns {display:flex;gap:14px}
+.trial-btns button {min-height:32px}
+.trial-controls button {min-height:38px;padding:7px 14px}
+.trial-hint,.trial-old p {font-size:13px;color:#536962;line-height:1.7}
+.trial-total {background:#103f38;color:white;border-radius:15px;display:grid;align-items:center;
+  grid-template-columns:1.3fr .68fr .68fr 1.75fr;padding:20px 24px;gap:14px}
+.trial-total strong,.trial-total b,.trial-total span,.trial-count small {display:block}
+.trial-total strong {font-size:30px;line-height:1.3;color:#a6f1d1}
+.trial-total>div:nth-child(3) strong {color:#ffd595}
+.trial-total span {color:#d3e8df;font-size:13px}
+.trial-total b {margin-bottom:6px;font-size:18px}
+.trial-bar>div {background:#ffd595;border-radius:6px;height:10px;overflow:hidden;margin-bottom:10px}
+.trial-bar i {display:block;background:#76d8ae;height:100%}
+.trial-status {gap:8px;color:var(--dim);font-size:13px}
+.trial-status .badge {white-space:normal;max-width:100%}
+.trial-columns {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.trial-panel {padding:20px 22px}
+.trial-panel h2 {font-size:17px}
+.trial-ticket,.trial-count,.trial-panel details {margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.trial-line b,.trial-count b {color:var(--ink)}
+.trial-line span {font-weight:600}
+.trial-edge {background:#f4f8f5;border-radius:9px;padding:10px 12px;margin-top:9px;gap:8px}
+.trial-edge small {font-size:13px;color:#51655e}
+.trial-rest {color:var(--warn);margin-top:5px}
+.trial-count {justify-content:space-between;gap:5px}
+.trial-count>div {flex:1;min-width:105px}
+.trial-old {margin-top:16px}
+.trial-old p {margin-top:10px}
+.trial pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;font:inherit;font-size:13px;line-height:1.9}
+.trial-send {align-items:end}
+.trial-send .field {flex:1;min-width:200px}
+.trial-send button {height:43px}
+#trialSlips,#trialCounts {font-family:Consolas,"Microsoft YaHei",monospace;font-size:14px;line-height:1.75}
+#trialCounts:read-only {background:var(--muted)}
+@media(max-width:1160px){
+  .trial-columns {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trial-panel {padding:16px}
+  .trial-total {padding:16px}
+  .trial-controls {gap:8px}
+}
+@media(max-width:800px){
+  .trial-columns {grid-template-columns:100%}
+  .trial-total {grid-template-columns:1.6fr .8fr .8fr;gap:10px;padding:14px}
+  .trial-total b {font-size:15px}
+  .trial-total strong {font-size:23px}
+  .trial-total span {font-size:12px}
+  .trial-bar {grid-column:1/-1}
+  .trial-controls {gap:6px}
+  .trial-controls button {padding:6px 9px}
+  .trial-controls .link {padding:4px}
+  .trial-controls select {width:calc(100% - 80px)}
+  .trial-controls>span {font-size:0}
+  .trial-controls>span:after {content:'盘前';font-size:13px}
+  .trial-edge small {width:100%}
+  .trial-status>span:last-child {margin-left:0}
+  .trial-line {gap:7px}
+  .trial-send button {width:100%}
+}
+@media(max-width:600px){
+  .view-title:has(+.trial) {display:flex;justify-content:space-between;flex-wrap:wrap}
+  .view-title:has(+.trial) .view-actions {display:flex;gap:6px}
+  .view-title:has(+.trial) button {padding:7px;font-size:13px}
+  .view-title:has(+.trial) button svg {display:none}
+}

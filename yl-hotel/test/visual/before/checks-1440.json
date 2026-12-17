@@ -1,0 +1,37 @@
+{
+  "day": "2026-12-15",
+  "viewport": [
+    1440,
+    900
+  ],
+  "initial": {
+    "floor": "3楼",
+    "book": 44,
+    "actual": 42,
+    "diff": -2,
+    "uncounted": [
+      "听雨厅",
+      "云水厅"
+    ],
+    "pending": 0
+  },
+  "toothY": 519,
+  "filterY": 880,
+  "countY": 959,
+  "afterCount": {
+    "floor": "3楼",
+    "book": 44,
+    "actual": 42,
+    "diff": -2,
+    "uncounted": [
+      "云水厅"
+    ],
+    "pending": 0
+  },
+  "returned": {
+    "filter": true,
+    "qty": "10",
+    "note": "",
+    "scroll": 0
+  }
+}

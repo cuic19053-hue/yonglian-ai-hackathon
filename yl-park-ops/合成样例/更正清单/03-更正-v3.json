@@ -1,0 +1,85 @@
+{
+  "data": {
+    "format": "yl-correction-1",
+    "id": "J00181",
+    "token": "17cb463f66bbc14b32b53f5929109bd9",
+    "time": "2026-12-17 20:02:06",
+    "receiver": "财务早班",
+    "count": 2,
+    "startNet": 18000,
+    "startSold": 6,
+    "reference": "{\n  \"data\": {\n    \"format\": \"yl-reference-1\",\n    \"id\": \"J00181\",\n    \"token\": \"17cb463f66bbc14b32b53f5929109bd9\",\n    \"time\": \"2026-12-17 20:02:06\",\n    \"marks\": [\n      7,\n      3\n    ],\n    \"replacement\": true,\n    \"hash\": \"9d38d378b4370ba5e35cd7c5e3bd6024ec6fd6515fb9c3a6fafda057a6dc6faa\"\n  },\n  \"checksum\": \"e4117e031d26239d707ef2a02ab20643fb6efded8d673bd912f3d6f164d90ca6\"\n}",
+    "changes": [
+      {
+        "line": 2,
+        "from": {
+          "version": 1,
+          "qty": 4,
+          "net": 12000
+        },
+        "target": [
+          "2026-12-14",
+          "美团",
+          "WORK-A",
+          "成人",
+          "4",
+          "120.00",
+          "2",
+          "59.99",
+          "2",
+          "60.01",
+          "已复核",
+          "林晓",
+          "周宁",
+          "3",
+          "IN00177",
+          "04_美团_跨日接班.csv",
+          "2",
+          "J00183",
+          "2026-12-17 20:02:06",
+          "周宁",
+          "财务早班",
+          "4bf8ad1a93c04eb962a3c146be450085",
+          "J00181",
+          "17cb463f66bbc14b32b53f5929109bd9",
+          "复用前到原台账「复核交接」核验整表，按平台和订单号覆盖，禁止累加"
+        ],
+        "proofs": [
+          [
+            3,
+            "d8aa72d59926f95b9794aae5acc89a3ec877d81279f9765e619f67cfc6d81c8c"
+          ],
+          [
+            2,
+            "f3ca3f41b0dca71bc100e98564bb557e28662a8fe4cb6781df9510bd196b41eb"
+          ],
+          [
+            1,
+            "d15ca4ff0e5be42cbc87a1ce37616b1729a5ae1945f5b030413ba79082878b78"
+          ]
+        ],
+        "steps": [
+          {
+            "version": 2,
+            "time": "2026-12-17 20:02:02",
+            "user": "林晓",
+            "qty": 1,
+            "amount": 3001,
+            "key": "RF-04-1",
+            "evidence": ""
+          },
+          {
+            "version": 3,
+            "time": "2026-12-17 20:02:05",
+            "user": "林晓",
+            "qty": 1,
+            "amount": 2998,
+            "key": "RF-04-2",
+            "evidence": ""
+          }
+        ]
+      }
+    ]
+  },
+  "checksum": "6fa63a5eb7a6531fbc3912c131d8d285c0b5854653183c5b403779fab58d88ae"
+}

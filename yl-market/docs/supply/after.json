@@ -1,0 +1,143 @@
+{
+  "fixture": {
+    "sku": "红颜草莓",
+    "date": "2026-12-15",
+    "onHand": 50,
+    "committed": 10,
+    "reserve": 4,
+    "request": [
+      20,
+      20,
+      20
+    ]
+  },
+  "baseline": false,
+  "views": [
+    {
+      "width": 1440,
+      "delivered": [
+        {
+          "version": "V0001",
+          "channel": "社群团购",
+          "closing": "本渠道限供8斤",
+          "amount": 8,
+          "different": 0
+        },
+        {
+          "version": "V0002",
+          "channel": "小红书",
+          "closing": "本渠道限供8斤",
+          "amount": 8,
+          "different": 0
+        },
+        {
+          "version": "V0003",
+          "channel": "门店海报",
+          "closing": "本渠道限供20斤",
+          "amount": 20,
+          "different": 0
+        }
+      ],
+      "holds": [
+        "V0001"
+      ],
+      "corrected": "本渠道限供7斤",
+      "practiceIsolated": true,
+      "transitions": 3,
+      "rounding": {
+        "request": [
+          1,
+          3,
+          3
+        ],
+        "initialSplit": [
+          1,
+          1,
+          1
+        ],
+        "rounded": [
+          0,
+          2,
+          2
+        ],
+        "prioritySplit": [
+          1,
+          2,
+          1
+        ],
+        "cancelKeptOriginal": true
+      }
+    },
+    {
+      "width": 390,
+      "delivered": [
+        {
+          "version": "V0001",
+          "channel": "社群团购",
+          "closing": "本渠道限供8斤",
+          "amount": 8,
+          "different": 0
+        },
+        {
+          "version": "V0002",
+          "channel": "小红书",
+          "closing": "本渠道限供8斤",
+          "amount": 8,
+          "different": 0
+        },
+        {
+          "version": "V0003",
+          "channel": "门店海报",
+          "closing": "本渠道限供20斤",
+          "amount": 20,
+          "different": 0
+        }
+      ],
+      "holds": [
+        "V0001"
+      ],
+      "corrected": "本渠道限供7斤",
+      "practiceIsolated": true,
+      "transitions": 0,
+      "rounding": {
+        "request": [
+          1,
+          3,
+          3
+        ],
+        "initialSplit": [
+          1,
+          1,
+          1
+        ],
+        "rounded": [
+          0,
+          2,
+          2
+        ],
+        "prioritySplit": [
+          1,
+          2,
+          1
+        ],
+        "cancelKeptOriginal": true
+      }
+    }
+  ],
+  "chrome": "159.0.8154.59",
+  "independent": {
+    "name": "冬笋",
+    "source": "内置合成行测试无预填分支",
+    "available": 5,
+    "request": [
+      8,
+      5,
+      0
+    ],
+    "allocated": [
+      3,
+      2,
+      0
+    ]
+  }
+}

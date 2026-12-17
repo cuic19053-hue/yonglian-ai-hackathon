@@ -1,0 +1,88 @@
+/* 替补接力图与班次关联共用深青底，铜色标识未找到后备的席位。 */
+.relay-entry{font-size:13px;color:#ffdfa4;border-radius:7px;min-height:30px;padding:0 10px;background:#fff1d414;border:1px solid #fff0ca52}
+.relay-entry:hover{background:#ffffff26}
+.relay-jump{display:flex;gap:6px 16px;flex-wrap:wrap;background:#10464b;color:#fff;justify-content:space-between;
+  padding:12px 16px;border-radius:10px;white-space:normal;text-align:left;line-height:1.5}
+.relay-jump span{font-size:13px;color:#c4f6e9}
+.relay-jump:focus-visible{outline:3px solid #fcbc68}
+dialog.relay-dialog{width:min(690px,95vw)}
+.relay-dialog .dialog-body{padding:12px 22px 18px}
+.relay{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:14px;line-height:1.56;overflow-wrap:anywhere}
+.relay p,.relay pre{margin:0}
+.relay p,.relay small{color:#48606c;font-size:13px}
+.relay .tick{white-space:normal}
+.relay button:focus-visible,.relay summary:focus-visible{outline:3px solid #2e73dc;outline-offset:1px}
+.relay-bar,.relay-line,.relay-controls,.relay-seats{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;justify-content:space-between}
+.relay-bar b{margin-right:auto;font-size:13px;color:#356062}
+.relay .link{min-height:34px;font-size:13px;color:#096965}
+.relay-signal{display:flex;align-items:center;gap:18px;padding:15px 20px;border-radius:13px;color:#fafdfa;
+  background:linear-gradient(108deg,#0a3c43,#12625d)}
+.relay-signal svg{color:#8fe8d2;width:76px}
+.relay-signal strong{font-size:22px;font-weight:620;font-variant-numeric:tabular-nums}
+.relay-signal p{color:#cbebe4}
+.relay-seats{justify-content:flex-start;font-size:13px;color:#244e53;gap:4px 18px}
+.relay-seats b{width:100%;color:#914812}
+.relay-rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
+.relay-stop{background:#f6f9fa;display:grid;gap:2px;position:relative;white-space:normal;text-align:left;border:1px solid #d9e5e7;
+  color:#184954;border-radius:10px;padding:10px 12px;justify-content:stretch;line-height:1.4}
+.relay-stop span{font-size:13px}
+.relay-stop strong{font-size:19px;letter-spacing:.02em}
+.relay-stop small{font-weight:600;color:#087060}
+.relay-stop.warn small,.relay-hot,.relay-verdict.warn b,.relay-clock b{color:#a3450b}
+.relay-stop[aria-pressed=true]{border-color:#06796e;box-shadow:inset 0 0 0 1px #06796e;background:#ebfaf5}
+.relay-stop[aria-pressed=true]:after{content:'';position:absolute;left:22px;bottom:-6px;transform:rotate(45deg);background:#ebfaf5;
+  width:9px;height:9px;border-bottom:2px solid #06796e;border-right:2px solid #06796e}
+.relay-route{display:grid;gap:8px;border:1px solid #dae6e7;border-radius:12px;padding:14px}
+.relay-roles,.relay-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.relay-roles:has(button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.relay-roles button{color:#3e4d62;border-radius:8px;min-height:44px;font-size:13px;background:#f1f5fb;flex-wrap:wrap;padding:6px;gap:2px 8px}
+.relay-roles button b{color:#2353b4}
+.relay-roles .done,.relay-roles .done b{background:#e1f5ea;color:#096456}
+.relay-roles button:hover,.relay-stop:hover{box-shadow:inset 0 0 0 2px #4a988d}
+.relay-verdict{background:#eaf7f1;color:#0d5e53;border-left:4px solid #19836d;border-radius:5px 9px 9px 5px;padding:10px 13px}
+.relay-verdict.warn{background:#fff4de;border-left-color:#e08837}
+.relay-verdict p{margin-top:3px}
+.relay-controls{justify-content:flex-end}
+.relay-controls .primary{background:#066d62}
+.relay-clock{font-variant-numeric:tabular-nums;color:#793807}
+.relay-clock>div{background:#98e1cf;height:13px;overflow:hidden;border-radius:5px;margin-bottom:7px}
+.relay-clock i{display:block;height:100%;background:repeating-linear-gradient(112deg,#be5519 0 6px,#ef9954 6px 9px)}
+.relay-clock b{display:block}
+.relay details{border-top:1px solid #dce8eb;padding-top:8px}
+.relay summary{min-height:34px;color:#106562;cursor:pointer}
+.relay pre{white-space:pre-wrap;font:inherit;color:#24414d}
+.relay-fields select{min-width:0;text-overflow:ellipsis}
+.relay-fields .field+.field{margin-top:0}
+.relay-seats .link{min-height:26px;font-weight:600;color:#9b450d}
+.relay-fields,.relay-fields .field{grid-auto-rows:auto}
+@media(prefers-reduced-motion:no-preference){
+  .relay-signal svg>path{stroke-dasharray:1;animation:relayTrace .42s ease-out}
+  .relay-clock i{transform-origin:left;animation:relayFill .32s ease-out}
+  .relay-route,.relay-verdict{animation:relayShow .22s ease-out}
+}
+@keyframes relayTrace{from{stroke-dashoffset:1}}
+@keyframes relayFill{from{transform:scaleX(0)}}
+@keyframes relayShow{from{opacity:.55;transform:translateY(-4px)}}
+@media(max-width:540px){
+  .scene-head:has(.relay-entry)>span{position:absolute;clip-path:inset(100%)}
+  .relay-entry{font-size:12px;padding:0 7px}
+  .relay-dialog .dialog-header,.relay-dialog .dialog-actions{padding:10px 14px}
+  .relay-dialog .dialog-body{padding:7px 12px 13px}
+  .relay{gap:8px;font-size:13px}
+  .relay p,.relay small,.relay .link,.relay-bar b,.relay-seats,.relay-stop span{font-size:12px}
+  .relay-bar,.relay-line,.relay-controls,.relay-seats{gap:4px 9px}
+  .relay-signal{padding:9px 10px;gap:8px}
+  .relay-signal strong{font-size:17px}
+  .relay-signal svg{width:43px}
+  .relay-stop{padding:8px 9px}
+  .relay-stop strong{font-size:16px}
+  .relay-route{padding:10px;gap:6px}
+  .relay-controls button{flex:1;padding:0 8px;min-height:40px}
+  .relay-verdict{padding:7px 9px}
+  .relay-roles{gap:5px}
+  .relay-roles button{font-size:12px;display:grid;padding:5px 1px}
+  .relay-fields{gap:6px}
+  .relay-fields select{padding:0 6px;font-size:13px}
+  .relay-jump{padding:10px;gap:4px}
+  .relay-jump span{font-size:12px}
+}

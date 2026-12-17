@@ -1,0 +1,59 @@
+/* 以原交接单为范围，差额和覆盖值并列，逐行展开凭证。 */
+.adjustEntry,.adjRecipient,.adjustDownloads,.adjBody li>div{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between
+}
+.adjustEntry{padding:10px 13px;background:#edf5ef;border-radius:8px;color:var(--dark);font-weight:600}
+.adjRecipient{font-size:16px}
+.adjSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#103f3a;color:#fff;border-radius:10px;padding:15px 0}
+.adjSummary div{display:grid;align-content:start;gap:5px;padding:0 14px}
+.adjSummary div+div{border-left:1px dashed #86a09a}
+.adjSummary span{color:#c4dcd5;font-size:13px}
+.adjSummary b{font-size:21px;line-height:1.2;letter-spacing:-.02em}
+.adjSummary div:nth-child(2) b{color:#ffdf94}
+.adjust small{display:block;color:#546b6b;font-size:12px;line-height:1.6}
+.adjMeta,.adjBody,.adjustHistory>div{display:grid;gap:5px}
+.adjustLine,.adjustHistory{border:1px solid #d6e2dd;border-radius:9px}
+.adjustLine+.adjustLine{margin-top:8px}
+.adjustLine summary,.adjustHistory summary{padding:11px 13px;cursor:pointer;color:var(--dark);font-weight:600}
+.adjustLine summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center}
+.adjustLine summary::before{content:'+';color:var(--green)}
+.adjustLine[open] summary::before{content:'−'}
+.adjustLine summary b{font:700 15px var(--mono)}
+.adjustLine strong{color:var(--rust);max-width:32vw}
+.adjustLine strong.covered{color:var(--green)}
+.adjBody,.adjustHistory>div{border-top:1px solid var(--line);padding:12px 14px}
+.adjBody .between{font-size:13px}
+.adjBody ol{margin:4px 0 0;list-style:none;padding:0 10px;background:#f3f6f2;border-radius:6px}
+.adjBody li{padding:8px 0}
+.adjBody li+li{border-top:1px dashed #cad9d4}
+.adjBody li b{font-size:13px}
+.adjustDownloads{justify-content:flex-start}
+.adjust form>.adjustDownloads{border-top:1px solid var(--line);padding:14px 20px}
+.adjust .dialogFoot:has(.rowCheck){flex-wrap:wrap;gap:10px}
+.adjust .dialogFoot .rowCheck{padding:0;font-size:13px;flex:1 1 270px;cursor:pointer}
+.adjust .dialogFoot .rowCheck input{width:18px;height:18px;accent-color:var(--green)}
+.adjustDownloads button{flex:1 0 auto}
+.adjustDownloads .link{flex:0 0 auto}
+.adjust :is(label,input,.select,select){min-width:0;max-width:100%}
+.adjust input[type=file]{height:auto;padding-block:10px}
+.adjust summary:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+@media(max-width:720px){
+ .heading:has([data-act=corrections]) .actions{width:100%;gap:6px}
+ .heading:has([data-act=corrections]) .actions button{padding-inline:4px;font-size:13px;min-width:0}
+ .heading:has([data-act=corrections]) .actions svg{display:none}
+ .adjust .dialogHead h2{font-size:16px;overflow-wrap:anywhere}
+ .adjSummary{padding-block:12px}
+ .adjSummary div{padding:0 6px;text-align:center}
+ .adjSummary span{font-size:12px}
+ .adjSummary b{font-size:clamp(14px,4.1vw,20px)}
+ .adjustLine summary{padding:11px 8px;gap:5px}
+ .adjBody{padding:10px}
+ .adjust .dialogBody{gap:11px}
+ .adjust form>.adjustDownloads{padding:11px 14px}
+ .adjust .dialogFoot .rowCheck{flex-basis:100%;font-size:12px;min-height:26px}
+ .adjustDownloads button{font-size:13px;min-height:42px}
+ .adjustEntry{padding:8px 10px;font-size:13px}
+}
+@media(max-height:460px){
+ .adjust form>.adjustDownloads,.adjust .dialogFoot{max-height:34dvh;overflow:auto;flex-shrink:0;padding:6px 10px}
+}

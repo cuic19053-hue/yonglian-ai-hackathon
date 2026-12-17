@@ -123,6 +123,7 @@ test('连续日核对衔接，跨日缺口不伪造库存，月末取每店每�
   Object.assign(b.rows[0].data,a.pending[0].fix)
   assert.equal(F.calculate(b,m).total.stock,19)
   b.rows[0].data={...base,day:m+'-30'}
+  b.calendar=F.calendarFor(m,'合成排班',[{shop:'甲店',open:'全月'}])
   const c=F.calculate(b,m)
   assert.equal(c.pending.length,0)
   assert.equal(c.early,1)
@@ -168,6 +169,7 @@ test('金额乘权重远超 Number 安全范围仍按精确余数分配',()=>{
 
 test('五种分摊依据各自生效，零权重不回退，阻止月结',()=>{
   const b=make(row(1,{shop:'A'}),row(2,{shop:'B',units:'10',end:'6',price:'6.66',sales:'66.60'}))
+  b.calendar=F.calendarFor(m,'合成排班',['A','B'].map(shop=>({shop,open:'1'})))
   b.weights=[{shop:'A',area:3,custom:0},{shop:'B',area:1,custom:1}]
   for(const [basis,expected] of Object.entries({sales:20,area:75,units:33,equal:50,custom:0})){
     b.fees=[fee(basis,100)]
@@ -233,18 +235,18 @@ test('确认时间与撤销记录持久化，任何再编辑都会撤销确认',
   assert.match(resume.history.at(-1).text,/撤销月结/)
 })
 
-test('工作簿含六张表，追溯到原行和改前值，导入字符串不会写成 Excel 公式',async()=>{
+test('工作簿含九张表，追溯到原行和改前值，导入字符串不会写成 Excel 公式',async()=>{
   const b=resolveExample()
   b.rows[0].file='=1+2 & <test>.csv'
   const tables=X.report(b,m)
-  assert.equal(Object.keys(tables).length,6)
+  assert.equal(Object.keys(tables).length,9)
   assert.equal(tables.日表追溯.length,242)
   assert.ok(tables.日表追溯[36].includes('8703.10'))
   assert.ok(tables.日表追溯[36].includes('8375.00'))
   assert.equal(tables.账管桥接.at(-1)[1].fen,0)
   const blob=X.xlsx(tables)
   const decoded=await X.unzip(await blob.arrayBuffer())
-  assert.equal(decoded.size,8)
+  assert.equal(decoded.size,11)
   const trace=decoded.get('xl/worksheets/sheet5.xml')
   assert.match(trace,/=1\+2 &amp; &lt;test&gt;/)
   assert.doesNotMatch(trace,/<f[ >]/)

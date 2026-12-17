@@ -22,6 +22,10 @@
   const validDate = v => /^20\d{2}-\d{2}-\d{2}$/.test(v) && day(v)===v
   function cn(s){
     if (/^[零〇一二两三四五六七八九十百千万]+$/.test(s)) {
+      if(s.includes('万')){
+        const [high,low]=s.split('万')
+        return (high?cn(high):1)*10000+(low?cn(low):0)
+      }
       let sum=0, val=0
       for(const ch of s.replace(/两/g,'二').replace(/〇/g,'零')){
         const unit={十:10,百:100,千:1000,万:10000}[ch]
@@ -32,11 +36,15 @@
     }
     return s
   }
+  const specialText=text=>/过敏|忌口|无障碍|轮椅|不吃|素食|禁食|行动不便|不能走|清真|无麸质|低糖/.test(text||'')
   function parse(text){
     const source = text.normalize('NFKC').trim()
-    const t=source.replace(/(\d)\s+(?=\d|[一二两三四五六七八九十])/g,'$1,').replace(/\s+/g,'').replace(/(?<=\d),(?=\d{3}(?!\d))/g,'')
+    const t=source.replace(/([万千kK])\s+(?=\d+(?:天|晚|人|位|大|小))/g,'$1,')
+      .replace(/(\d)\s+(?=\d|[一二两三四五六七八九十])/g,'$1,').replace(/\s+/g,'').replace(/(?<=\d),(?=\d{3}(?!\d))/g,'')
       .replace(/[零〇一二两三四五六七八九十百千万]+(?=位|个|名|人|大|小|成|儿|孩|天|日|晚|月|号|元|块)/g,
         (s,i,v)=> /\d/.test(v[i-1]||'') ? (/^[万千]$/.test(s)?s:','+cn(s)) : cn(s))
+      .replace(/(?<![\d.])(\d+)万(\d)千(?!\d)/g,(_,a,b)=>String(+a*10000 + +b*1000))
+      .replace(/(\d+(?:\.\d+)?)(万|千|[kK])?元(?:\/|每|1)人/g,'人均$1$2元')
     let issues=[]
     const name = source.match(/(?:我是|客户(?:姓名)?|联系人|称呼|我叫)\s*[:：]?\s*([\u4e00-\u9fa5a-zA-Z·]{2,10}?)(?=[,，。！!、\s\d（(]|$)/)?.[1] || source.match(/([\u4e00-\u9fa5]{1,3}(?:先生|女士|老师))(?=[:：,，\s])/ )?.[1] || ''
     const dates=[...t.matchAll(/(?<!\d)(?:(20\d\d)[年.\/-])?(\d{1,2})[月.\/-](\d{1,2})(?:日|号)?(?![\d万千元块])/g)]
@@ -54,36 +62,101 @@
       date=y+suffix
       if(!validDate(date)){date='';issues.push('日期不存在，请修改')}
     }
-    let days=t.replace(m?.[0]||'',' ').match(/(\d+)(?:天|日游|日行程)/)?.[1] ?? ''
+    const ordinal=/第\d+天/.test(t)
+    const durations=new Set([...t.replace(m?.[0]||'',' ').matchAll(/(?<![第\d])(\d+)(?:天|日游|日行程)/g)].map(x=>String(+x[1])))
+    if(/当天往返|当日往返/.test(t))durations.add('1')
+    let days=[...durations][0]??''
     if(!days && dates[1] && date){
       const [,yr,mo,dt]=dates[1], end=(yr||date.slice(0,4))+'-'+pad(mo)+'-'+pad(dt)
       if(validDate(end)) days=1+(Date.parse(end)-Date.parse(date))/86400000
     }
-    if(!days && /当天往返|当日往返/.test(t)) days=1
+    const nights=t.match(/(?<![第:\d])(\d+)(?:晚|夜)(?!餐|饭|宵|上)/)?.[1]
+    const durationConflict=durations.size>1||!!(days&&nights!=null&&+nights!==+days-1)
+    if(durationConflict){
+      days=''
+      issues.push('行程天数或住宿晚数冲突，请核实最终天数')
+    }
+    if(ordinal)issues.push('原文提到具体某天，请在行程页核对当天安排和天气')
     const headcount=dates.reduce((s,x)=>s.replace(x[0],","),t)
-    const adult=headcount.match(/(\d+)(?:个|位|名|人)?(?:成人|大人|成年人|大(?!巴|床))/)?.[1]
-    const child=headcount.match(/(\d+)(?:个|位|名|人)?(?:儿童|小孩|孩子|小朋友|小(?!时)|娃)/)?.[1]
-    const total=headcount.match(/(\d+)(?:个人|人(?!均|成|大|小|儿|孩)|位(?!成|大|小|儿|孩|娃)|名游客)/)?.[1]
+    let careCount=false
+    const alternatives=re=>[...new Set([...headcount.matchAll(re)]
+      .filter(m=>{
+        const suffix=headcount.slice(m.index+m[0].length)
+        if(/^(?:退出|退团|不来|不去)/.test(suffix))return false
+        const context=suffix.match(/^[^,。;、!?\d]{0,14}/)[0]
+        if(specialText(context)||/^(?:需要?|要|另订|单独).{0,4}(?:餐|接送|接驳|单间|单住)/.test(context)){
+          careCount=true
+          return false
+        }
+        return true
+      })
+      .map(m=>String(+m[1])))]
+    const adultsFound=alternatives(/(\d+)(?:个|位|名|人)?(?:成人|大人|成年人|大(?!巴|床))/g)
+    const kidsFound=alternatives(/(\d+)(?:个|位|名|人)?(?:儿童|小孩|孩子|小朋友|小(?!时)|娃)/g)
+    const totals=alternatives(/(\d+)(?:个人|人(?!均|成|大|小|儿|孩)|位(?!成|大|小|儿|孩|娃)|名游客)/g)
+    const [adult]=adultsFound,[child]=kidsFound,[total]=totals
     let adults=adult ?? (total ? +total-Number(child||0):'')
     let children=child ?? (total && adult?+total-Number(adult):'0')
     if(total && adult && child && +adult + +child !== +total) issues.push('原文共 '+total+' 人，与分项合计 '+(+adult + +child)+' 人不符，请人工核实')
     if(total && !adult && !child && !/全是成人|都是成人|无儿童/.test(t)) issues.push('未区分成人与儿童，暂按全员成人')
-    const price=t.match(/(人均|每人|总价|费用|预算|经费)(?:预算)?(?:约为|约|为|不超过|在|控制在|是|[:：]|¥|￥)*(\d+(?:\.\d+)?)(万|千|[kK])?/)
-    const budget=price&&(!/人均|每人/.test(price[1])||adults)?Math.round(+price[2]*(price[3]==='万'?10000:price[3]?1000:1)*(/人均|每人/.test(price[1])?(+adults + +children):1)):''
-    if(price && /人均|每人/.test(price[1])) issues.push(adults?'人均预算按当前人数换算为整团金额，调整人数后请复核':'缺少总人数，无法计算整团预算，请手动填写')
-    const positive=t.replace(/不要太赶/g,'轻松').replace(/(?:不想|无需|不需要|不要|不去|取消|不坐|不参加|避免)[^,。;、!?]{0,10}/g,'')
+    if(careCount&&total&&(!adult||!child)&&/儿童|孩子|小孩|小朋友/.test(headcount)&&!/全是成人|都是成人|无儿童/.test(t)){
+      adults='';children=''
+      issues=issues.filter(x=>!x.includes('暂按全员成人'))
+      issues.push('接待人数未必代表全部团员，请填写最终人数')
+    }
+    for(const [k,values] of [['成人',adultsFound],['儿童',kidsFound],['总人数',totals]]){
+      if(values.length>1){
+        issues.push(k+'出现多个数值（'+values.join('、')+'），请填写最终人数')
+        if(k!=='儿童')adults=''
+        if(k==='儿童'||k==='总人数'&&child===undefined&&adult!==undefined)children=''
+      }
+    }
+    if(/退出|退团|不来了|不去了|减员|新增|增加|减少/.test(t)&&adultsFound.length<=1&&kidsFound.length<=1){
+      issues.push('沟通提到人员变化，请直接填写最终的成人及儿童人数')
+      adults='';children=''
+    }
+    if(dates.length>1&&/(改到|改为|改成|改期|推迟|提前|延期|取消|待定|或者)/.test(t)){
+      issues.push('出发日期有多个说法，请重新选择')
+      date=''
+    }
+    // “1 万 2”之类的省略写法不猜金额。缺少明确单位时不能回退成 1 元。
+    const rawBudget=source.replace(/\s+/g,'')
+    const abbreviated=/(?:预算|经费|费用|总价|人均|每人)[^,。;!?\d]{0,10}?(?:\d+(?:\.\d+)?|[一二两三四五六七八九十百]+)(?:万|千)[一二两三四五六七八九\d]+(?![零一二两三四五六七八九十百千万\d天晚人位个])/.test(rawBudget)
+    const range=/(?:预算|经费|费用|总价|人均|每人)[^,。;!?\d]{0,10}\d+(?:\.\d+)?(?:万|千|[kK])?元?(?:到|至|~|—|–|-|或)\d/.test(t)
+    const prices=[...t.matchAll(/(人均|每人|总价|费用|预算|经费)(?:预算)?(?:上限|约为|约|改为|改到|改成|调到|调整为|调整到|为|不超过|在|控制在|是|[:：]|¥|￥){0,5}(\d+(?:\.\d+)?)(万|千|[kK])?(?![\d.人名位间天个万千kK])/g)]
+      .map(m=>({head:/人均|每人/.test(m[1]),value:Math.round(+m[2]*(m[3]==='万'?10000:m[3]?1000:1))}))
+    const price=prices[0],different=prices.some(x=>x.head!==price.head||x.value!==price.value)
+    const unclearBudget=abbreviated||range||different
+    const perHead=!unclearBudget&&price?.head?String(price.value):''
+    const budget=price&&!unclearBudget?(!price.head?price.value:adults!==''&&children!==''?price.value*(+adults + +children):''):''
+    if(abbreviated||range)issues.push('预算有简写或区间，请确认金额和口径')
+    if(different)issues.push('预算有多个说法（'+prices.map(x=>(x.head?'人均':'整团')+x.value+' 元').join('、')+'），请核对后填写')
+    if(perHead)issues.push('原文为人均 '+perHead+' 元，将按最终人数换算整团预算，请核对')
+    const positive=t.replace(/不要太赶/g,'轻松').replace(/(?:游船|坐船|摇橹船)(?:取消|不坐了|不去了)/g,'').replace(/(?:不想|无需|不需要|不要|不去|取消|不坐|不参加|避免)[^,。;、!?]{0,10}/g,'')
     const selected=prefs.filter((_,i)=>keywords[i].test(positive))
-    const notes=source.split(/[,，。;；\n！!]/).map(s=>s.trim()).filter(s=>/餐|忌口|过敏|不吃|清淡|素食|接送|大巴|住宿|床房|标间|无障碍|辣|少盐|不去|不要|不坐|不参加|不想|避免|取消|无需|轮椅/.test(s)).join('，')
-    return {req:{name,date,days:String(days),adults:String(adults),children:String(children),budget:String(budget),prefs:selected,room:/单人间|单间|单住/.test(t)?'1':'2',notes},issues}
+    const notes=source.split(/[,，。;；\n！!]/).map(s=>s.trim()).filter(s=>specialText(s)||/餐|清淡|接送|接驳|大巴|住宿|床房|标间|辣|少盐|不去|不要|不坐|不参加|不想|避免|取消|无需/.test(s)).join('，')
+    const specified={
+      name:!!name,date:!!m,days:days!==''||durationConflict,ordinal,adults:!!adult,children:!!child,total:!!total,
+      allAdults:/全是成人|都是成人|无儿童/.test(t),budget:!!price||unclearBudget,room:/双床|标间|单人间|单间|单住/.test(t)
+    }
+    return {req:{name,date,days:String(days),adults:String(adults),children:String(children),budget:String(budget),perHead,budgetBasis:perHead?'head':'group',...(unclearBudget?{budgetUnclear:true}:{}),prefs:selected,room:/单人间|单间|单住/.test(t)?'1':'2',notes},issues,specified}
   }
   const people = r=>Number(r.adults)+Number(r.children)
+  function syncBudget(r){
+    if(r.budgetBasis==='head'){
+      r.budget=r.perHead!==''&&r.adults!==''&&r.children!==''?String(Number(r.perHead)*people(r)):''
+    }
+    return r
+  }
   function validate(r){
     let errs=[]
     if(!r.name.trim()||r.name.trim().length>20) errs.push('填写客户称呼（1–20 字）')
     if(!validDate(r.date)) errs.push('选择有效出发日期（2000–2099 年）')
     const int=(n,min,max)=>String(n).trim()!=='' && Number.isInteger(+n) && +n>=min && +n<=max
     if(!int(r.days,1,3)) errs.push('行程支持 1–3 天')
-    if(!int(r.adults,1,60)||!int(r.children,0,60)||people(r)>60) errs.push('至少 1 名成人，总人数不超过 60，人数须为整数')
+    if(!int(r.adults,1,60)||!int(r.children,0,60)||people(r)>60) errs.push(r.adults===''||r.children===''?'请补齐成人及儿童人数':'至少 1 名成人，总人数不超过 60，人数须为整数')
+    if(r.budgetBasis==='head'&&(!int(r.perHead,1,9999999)||(r.adults!==''&&r.children!==''&&+r.budget!==+r.perHead*people(r)))) errs.push('请填人均预算正整数或切换为整团预算')
+    if(r.budgetUnclear&&!r.budget)errs.push('请填写已核实的预算，或选择暂不设预算')
     if(r.budget!==''&&!int(r.budget,1,9999999)) errs.push('总预算须为正整数，不确定可留空')
     if(!['1','2'].includes(r.room)) errs.push('请选择房型')
     return errs
@@ -114,15 +187,21 @@
   const travel=(u,v)=>Math.ceil((Math.hypot(u.x-v.x,u.y-v.y)*3+5)/5)*5
   const clock = n=>pad(Math.floor(n/60))+':'+pad(n%60)
   function block(s,r,date,rain){
-    if(s.tag>=0 && (r.notes||'').split(/[,，。；;\n]/).some(t=>/(不要|不去|不坐|不参加|不想|避免|取消|无需)/.test(t)&&keywords[s.tag].test(t)))return '备注已排除'
+    if(s.tag>=0 && (r.notes||'').split(/[,，。；;\n]/).some(t=>{
+      if(!/(不要|不去|不坐|不参加|不想|避免|取消|无需)/.test(t)||!keywords[s.tag].test(t))return false
+      const which=t.match(/第\s*([一二两三\d]+)\s*天/)
+      return !which||day(r.date,+cn(which[1])-1)===date
+    }))return '备注已排除'
     if(s.cap<people(r)) return '限 '+s.cap+' 人'
     if(s.off.includes(new Date(date+'T00:00:00Z').getUTCDay())) return '当日闭馆'
     if(rain&&!s.indoor) return '雨天停开'
     return ''
   }
-  function route(r,rain=false,manual=null){
+  function route(r,rain=false,manual=null,rebuildDay=-1){
     if(validate(r).length) throw Error('请先核对需求')
     const used=new Set(), covered=new Set(), days=[], slow=r.prefs.includes(prefs[7])
+    // 单日重排不占用其他天的场次，最后按正常手工行程规则整团复算。
+    const reserved=new Set(rebuildDay<0?[]:manual.filter((_,i)=>i!==rebuildDay).flat())
     let tickets=0, totalDrive=0
     for(let i=0;i<+r.days;i++){
       const date=day(r.date,i), visits=[], events=[]
@@ -138,13 +217,13 @@
       function slot(index,to,deadline){
         const options=sites.map(s=>{
           const at=Math.max(time+travel(prev,s),s.open), end=at+s.len
-          const why=block(s,r,date,rain)|| (used.has(s.id)?'行程中已安排':end>s.close?'超出开放时段':end+travel(s,to)>deadline?'车程及体验时间不足':'')
+          const why=block(s,r,date,Array.isArray(rain)?rain.includes(date):rain)|| (used.has(s.id)||i===rebuildDay&&reserved.has(s.id)?'行程中已安排':end>s.close?'超出开放时段':end+travel(s,to)>deadline?'车程及体验时间不足':'')
           const tag=prefs[s.tag], rank=r.prefs.indexOf(tag)
           const score=(rank>=0&&!covered.has(tag)?2000-100*rank:0)+(rank>=0?25:0)+(s.tag===4 && +r.children?18:0) - (at-time) - travel(s,to) - (covered.has(tag)?28:0) - s.id/100
           return {s,at,end,why,score}
         }).sort((a,b)=>b.score-a.score)
         let pick
-        if(manual){
+        if(manual&&i!==rebuildDay){
           const id=manual[i]?.[index]
           if(id==null) return
           pick=options.find(o=>o.s.id===id)
@@ -178,7 +257,7 @@
     [['园区联票中心',95,60],['景点直采',100,60],['研学合作社',90,16]]
   ]
   function pricing(r,plan,custom={}){
-    const n=people(r), d=+r.days, rooms=Math.ceil(n/+r.room)
+    const n=people(r), d=+r.days, rooms=d===1?0:Math.ceil(n/+r.room)
     const qty=[d,rooms*(d-1),n*(2*d-1),plan.tickets]
     return vendors.map((arr,k)=>arr.map(([name,price,cap],j)=>{
       const val=custom[k+'-'+j] ?? price
@@ -226,8 +305,9 @@
     const seen=new Set(), rooms=new Map()
     rows.forEach((x,i)=>{
       if(!x.name.trim()||!x.contact.trim()||!['成人','儿童'].includes(x.kind)) errors.push('第 '+(i+1)+' 行缺少姓名、人员类型或联络代号')
-      if(seen.has(x.contact.trim())) errors.push('联络代号重复 '+x.contact)
-      seen.add(x.contact.trim())
+      const contact=x.contact.normalize('NFKC').trim().toUpperCase()
+      if(seen.has(contact)) errors.push('联络代号重复 '+x.contact)
+      seen.add(contact)
       if(+r.days>1){
         const id=x.room.trim()
         if(!id){errors.push('第 '+(i+1)+' 行未分房');return}
@@ -275,12 +355,16 @@
       if(!serial(e.no)) problems.push('缺票号')
       if(!e.files.length) problems.push('缺附件')
       if(e.cost!==e.bill) problems.push('票款不符')
-      if(!e.checked&&entries.some((x,j)=>j<i&&x.date===e.date&&x.vendor.trim()===e.vendor.trim()&&x.cost===e.cost)) problems.push('同日同商同额，待核实')
+      const normal=v=>v.normalize('NFKC').replace(/\s+/g,'').toUpperCase()
+      if(!(e.checked&&e.note?.trim())&&entries.some((x,j)=>j<i&&x.date===e.date&&normal(x.vendor)===normal(e.vendor)&&x.cost===e.cost)) problems.push('同日同商同额，待核实')
+      if(q.bases&&e.basis!==q.bases[e.cat])problems.push(e.basis?'报价条件已变，待复核':'原报价版本不明，待复核')
       return problems
     })
     const cost=rows.reduce((a,x)=>a+x.cost,0),bill=rows.reduce((a,x)=>a+x.bill,0)
     const missing=rows.map((x,k)=>x.budget&&!x.cost?cats[k]:'').filter(Boolean)
-    return {rows,cost,bill,margin:q.total-cost,issues,missing,ok:entries.length>0&&!missing.length&&issues.every(x=>!x.length)}
+    const gaps=entries.map(x=>x.cost-x.bill)
+    const short=gaps.reduce((s,n)=>s+Math.max(n,0),0),excess=gaps.reduce((s,n)=>s-Math.min(n,0),0)
+    return {rows,cost,bill,margin:q.total-cost,issues,missing,gaps,short,excess,ok:entries.length>0&&!missing.length&&issues.every(x=>!x.length)}
   }
   const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   function csv(rows){
@@ -300,16 +384,19 @@
     return (crc^-1)>>>0
   }
   // UTF-8 ZIP Store，文件名由应用生成，无需依赖在线压缩库。
-  function zip(files){
+  function zip(files,confirmedAt){
     const content=[],central=[]
+    // 已确认的出团包用同一版的 UTC 确认时刻，保证改文件名、跨分钟重下后仍可逐字节核对。
+    const now=new Date()
+    const stamp=confirmedAt?new Date(confirmedAt):new Date(now.getTime()-now.getTimezoneOffset()*60000)
+    const time=(stamp.getUTCHours()<<11)|(stamp.getUTCMinutes()<<5)|(stamp.getUTCSeconds()>>1)
+    const date=((stamp.getUTCFullYear()-1980)<<9)|((stamp.getUTCMonth()+1)<<5)|stamp.getUTCDate()
     let offset=0,size=0
     for(const [path,raw] of files){
       const name=encode(path), data=typeof raw==='string'?encode(raw):raw
       const l=new Uint8Array(30+name.length), d=new DataView(l.buffer)
-      const stamp=new Date()
       d.setUint32(0,0x04034b50,true); d.setUint16(4,20,true);d.setUint16(6,0x800,true)
-      d.setUint16(10,(stamp.getHours()<<11)|(stamp.getMinutes()<<5)|(stamp.getSeconds()>>1),true)
-      d.setUint16(12,((stamp.getFullYear()-1980)<<9)|((stamp.getMonth()+1)<<5)|stamp.getDate(),true)
+      d.setUint16(10,time,true);d.setUint16(12,date,true)
       d.setUint32(14,crc32(data),true);d.setUint32(18,data.length,true);d.setUint32(22,data.length,true)
       d.setUint16(26,name.length,true);l.set(name,30)
       const c=new Uint8Array(46+name.length), v=new DataView(c.buffer)
@@ -322,5 +409,5 @@
     d.setUint32(12,size,true);d.setUint32(16,offset,true)
     return new Blob([...content,...central,end],{type:'application/zip'})
   }
-  return {samples,prefs,day,validDate,parse,people,validate,title,sites,travel,clock,block,route,cats,vendors,pricing,cheapest,quote,mockRoster,assign,readRows,rosterIssues,cents,serial,checkEntry,reconciliation,escape,csv,zip,crc32,encode}
+  return {samples,prefs,day,validDate,parse,specialText,people,syncBudget,validate,title,sites,travel,clock,block,route,cats,vendors,pricing,cheapest,quote,mockRoster,assign,readRows,rosterIssues,cents,serial,checkEntry,reconciliation,escape,csv,zip,crc32,encode}
 })

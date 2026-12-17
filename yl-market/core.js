@@ -3,6 +3,7 @@
   "use strict";
   const sampleDate = '2026-12-15';
   const columns = ['商品','品类','产地','售价','成本','七日热度','上市日','下市日','上次下市日','卖点','评论'];
+  const extended = [...columns,'采集渠道','采集时间','评论样本量'];
   const rows = [
     ['红颜草莓','水果','江苏张家港',29.9,17.5,'55 62 60 78 74 88 96','2026-11-20','2027-03-20','2026-05-01','果香浓郁，咬开是细嫩多汁的果肉','奶香很足|颜色好看|又大又甜|果香浓郁|很新鲜|果肉细嫩|价格偏贵|甜度刚好|口感好|包装很满意|香气十足|水分足'],
     ['砂糖橘','水果','广西桂林',6.9,4.6,'51 66 62 69 82 78 90','2026-12-08','2027-02-18','2026-03-05','薄皮好剥，一瓣一口清甜','清甜|很新鲜|甜度高|渣少|很好剥|水分足|口感好|有点干|好吃'],
@@ -55,36 +56,56 @@
     if(quoted) throw Error('CSV 中有未闭合的引号');
     return result;
   }
+  const nameKey=name=>name.normalize('NFKC').toLowerCase();
   function parse(text) {
     if(typeof text!=='string'||!text.trim()) throw Error('请先选择文件或粘贴数据');
     if(text.length>500000) throw Error('数据太大，限 50 万字符');
     const [head,...records]=csv(text.replace(/^\uFEFF/,''));
-    if(!head||head.length!==columns.length||!columns.every(key=>head.includes(key))) throw Error('表头不匹配，请使用模板的 11 列中文字段');
+    const schema=head?.length===extended.length?extended:columns;
+    if(!head||head.length!==schema.length||!schema.every(key=>head.includes(key))) throw Error('表头不匹配，请使用 11 列模板或 14 列带来源模板');
     if(!records.length||records.length>100) throw Error('一次请导入 1 到 100 款商品');
     const names=new Set();
     return records.map((r,i)=>{
       try{
-        if(r.length!==columns.length) throw Error('列数错误，含英文逗号的字段须用双引号包裹');
-        const [name,category,origin,price,cost,heat,start,end,last,point,comment]=columns.map(k=>r[head.indexOf(k)]);
+        if(r.length!==schema.length) throw Error('列数错误，含英文逗号的字段须用双引号包裹');
+        const [name,category,origin,price,cost,heat,start,end,last,point,comment,source='',collected='',count]=schema.map(k=>r[head.indexOf(k)]);
         if(r.some(s=>/[\u0000-\u001f\ufffd]/.test(s))) throw Error('含换行、控制符或乱码，请用 UTF-8');
         if(!name||name.length>14||!category||category.length>8||!origin||origin.length>16||!point||point.length>32)
           throw Error('商品、品类、产地、卖点必填，分别限 14、8、16、32 字');
-        const key=name.normalize('NFKC').toLowerCase();
+        const key=nameKey(name);
         if(names.has(key)) throw Error('商品重复「'+name+'」');
         names.add(key);
         if(![price,cost].every(t=>/^\d{1,5}(\.\d{1,2})?$/.test(t))||+price<=0) throw Error('售价须大于 0，成本不得为负，均限 5 位整数和 2 位小数');
-        const series=heat.split(/\s+/);
-        if(series.length!==7||series.some(t=>!/^\d{1,3}$/.test(t)||+t>100)) throw Error('七日热度须为 7 个以空格分隔的 0–100 整数');
+        const series=!heat&&schema===extended?[]:heat.split(/\s+/);
+        if(series.length&&(series.length!==7||series.some(t=>!/^\d{1,3}$/.test(t)||+t>100))) throw Error('七日热度须为 7 个以空格分隔的 0–100 整数');
         if(day(start)>day(end)) throw Error('上市日不能晚于下市日');
         if(last&&day(last)>=day(start)) throw Error('上次下市日必须早于本次上市日');
         const comments=comment.split('|').map(s=>s.trim()).filter(Boolean);
-        if(!comments.length||comments.length>50||comments.some(x=>x.length>100)) throw Error('评论需 1–50 条，用 | 分隔，每条限 100 字');
-        return {id:i,name,category,origin,price:+price,cost:+cost,heat:series.map(Number),start,end,last,point,comments};
+        if((!comments.length&&(schema===columns||comment))||comments.length>50||comments.some(x=>x.length>100)) throw Error('评论需 1–50 条，用 | 分隔，每条限 100 字');
+        if(schema===extended){
+          if(source.length>40)throw Error('采集渠道限 40 字');
+          if(collected){
+            if(!/^20\d\d-\d\d-\d\d (?:[01]\d|2[0-3]):[0-5]\d$/.test(collected))throw Error('采集时间须为 YYYY-MM-DD HH:mm（北京时间）');
+            day(collected.slice(0,10));
+          }
+          if(!/^\d{1,2}$/.test(count)||+count!==comments.length)throw Error('评论样本量需等于本行可核读条数，当前为 '+comments.length+' 条');
+        }
+        return {id:i,name,category,origin,price:+price,cost:+cost,heat:series.map(Number),start,end,last,point,comments,source,collected};
       }catch(e){throw Error('第 '+(i+2)+' 行 · '+e.message);}
     });
   }
   const template=()=>[columns,...rows].map(r=>r.map(x=>/[",\r\n]/.test(x)?'"'+x.replaceAll('"','""')+'"':x).join(',')).join('\r\n');
   const sampleProducts=()=>parse(template()).map(p=>({...p,tile:p.id}));
+  function sourceTemplate(){
+    const sample=rows.map((row,i)=>{
+      const r=row.slice();
+      if(i===2)r[5]='';
+      if(i===6)r[10]='';
+      if(i===8)r[10]='汁多';
+      return [...r,'示例门店（合成）','2026-12-15 08:00',r[10]?r[10].split('|').length:0].join(',');
+    });
+    return [extended.join(','),...sample].join('\r\n');
+  }
   function sentiment(comments){
     const plus=[],minus=[],neutral=[],words=new Map();
     for(const s of comments){
@@ -94,36 +115,43 @@
       if(hit) words.set(hit,1+(words.get(hit)||0));
     }
     const n=comments.length;
-    return {plus,minus,neutral,words:[...words].sort((a,b)=>b[1]-a[1]),rate:Math.round(100*plus.length/n),value:100*(plus.length+0.5*neutral.length)/n,risk:minus.length/n>=0.35};
+    return {plus,minus,neutral,words:[...words].sort((a,b)=>b[1]-a[1]),rate:n?Math.round(100*plus.length/n):null,value:n?100*(plus.length+0.5*neutral.length)/n:null,risk:n>0&&minus.length/n>=0.35};
   }
   function analyze(p,date){
     const today=day(date),toStart=day(p.start)-today,left=day(p.end)-today;
     const active=toStart<=0 && left>=0, closing=active&&left<=7, soon=toStart>0&&toStart<=14;
     const echo=sentiment(p.comments);
-    const delta=p.heat[6]-p.heat[0],trend=clamp(p.heat[6]*.7+clamp(50+delta)*.3);
+    const delta=p.heat.length?p.heat[6]-p.heat[0]:null,trend=delta===null?null:clamp(p.heat[6]*.7+clamp(50+delta)*.3);
     const margin=(p.price-p.cost)/p.price*100;
     const window=closing?55:active?100:soon?45:0;
-    const parts=[window*.35,trend*.30,echo.value*.2,clamp(margin*2.5)*.15];
-    const score=Math.round(parts.reduce((a,b)=>a+b,0));
-    const caution=echo.risk||p.cost>=p.price;
-    const back=p.last&&day(p.start)-day(p.last)>=30&&today-day(p.start)<=14;
+    const parts=[window*.35,trend===null?null:trend*.30,echo.value===null?null:echo.value*.2,clamp(margin*2.5)*.15];
+    const missing=[...(!p.heat.length?['热度']:[]),...(!p.comments.length?['评论']:[])];
+    const score=missing.length?null:Math.round(parts.reduce((a,b)=>a+b,0));
+    const caution=echo.risk||p.cost>=p.price||p.unavailable;
+    const gap=p.last?day(p.start)-day(p.last):null;
+    const back=gap>=30&&today-day(p.start)<=14;
     const action=left<0?'已下市':toStart>0?(soon?'即将上市':'待上市'):caution?'暂缓推广':closing?'临近下市':back&&score>=75?'建议返场':score>=80?'当季主推':'常规在售';
     const reason={
       '已下市':'窗口已结束，暂停投放，等待下一季到货。','待上市':'尚未进入备货期，先核对供应计划。','即将上市':'可提前备素材，开售前确认库存和价格。',
-      '暂缓推广':echo.risk?'负面评论占比达到 35%，先复核品质。':'售价未高于成本，先复核定价。',
-      '临近下市':'控制补货，优先消化存量，及时撤下物料。','建议返场':'两季间隔至少 30 天，建议小批量返场试销。',
-      '当季主推':'在售窗口充足，适合作为本期主推。','常规在售':'可维持常规陈列，结合热销商品搭配推广。'
+      '暂缓推广':echo.risk?'负面评论 '+echo.minus.length+'/'+p.comments.length+'（'+(echo.minus.length*100/p.comments.length).toFixed(1)+'%），达到 35%，先复核品质。':p.stockPending?'同名商品有缺货记录，品类或产地不同，先核对供货。':p.unavailable?'已标记缺货，先核实到货。':'售价未高于成本，先复核定价。',
+      '临近下市':'控制补货，优先消化存量，及时撤下物料。','建议返场':'两季间隔 '+gap+' 天（至少 30 天），上市已过 '+(-toStart)+' 天（0–14 天），'+score+' 分（至少 75 分）。',
+      '当季主推':'在售窗口充足，适合作为本期主推。','常规在售':missing.length?'缺少'+missing.join('和')+'，仅显示在售情况，不计算总分。':'可维持常规陈列，结合热销商品搭配推广。'
     }[action];
-    return {...p,echo,margin,delta,trend,left,toStart,closing,active,parts,score,action,reason,eligible:active&&!caution};
+    return {...p,echo,margin,delta,trend,left,toStart,closing,active,parts,score,missing,action,reason,eligible:active&&!caution};
   }
-  const rank=(products,date)=>products.map(p=>analyze(p,date)).sort((a,b)=>b.score-a.score||a.id-b.id);
-  const pairWith=(products,p)=>products.filter(q=>q.id!==p.id&&q.eligible&&!q.closing).sort((a,b)=>(b.category!==p.category)-(a.category!==p.category)||b.score-a.score)[0];
+  const rank=(products,date)=>products.map(p=>analyze(p,date)).sort((a,b)=>(b.score??-1)-(a.score??-1)||a.id-b.id);
+  const pairWith=(products,p)=>products.filter(q=>q.id!==p.id&&q.eligible&&!q.closing&&q.score!==null).sort((a,b)=>(b.category!==p.category)-(a.category!==p.category)||b.score-a.score)[0];
   const money=n=>n.toFixed(2).replace(/0$/,'');
-  function generate(p,brand,channel,pair,withPrice=true){
-    const tone=tones.indexOf(brand.tone),c=channels.indexOf(channel);
-    if(c<0||tone<0) throw Error('请先选择品牌风格和渠道');
+  function voice(brand){
+    const tone=tones.indexOf(brand.tone);
     const intro=['街坊们，今天的菜篮子里多了一份时令好味。','把这一季的风物，端上日常餐桌。','今天的鲜味搭子，有着落了！'][tone];
     const scene=['一家人坐下来，一起尝尝。','尝一口，也就记住了这个时节。','约上饭搭子，来试试这口鲜！'][tone];
+    return {intro,scene};
+  }
+  function generate(p,brand,channel,pair,withPrice=true,brief=''){
+    const tone=tones.indexOf(brand.tone),c=channels.indexOf(channel);
+    if(c<0||tone<0) throw Error('请先选择品牌风格和渠道');
+    const {intro,scene}=voice(brand);
     const tag=['今日尝鲜','时令小记','尝鲜清单'][tone];
     const title=[tag+'｜'+p.name,p.name+'到店啦',p.name+'正当季'][c].slice(0,20);
     const sub=p.point;
@@ -132,12 +160,12 @@
     const hook=p.action==='建议返场'?'本季又见'+p.name+'。':p.closing?p.name+'的时令窗口快结束了。':'';
     const closing=['收藏这份时令清单','到店选购，欢迎留言','来店里尝鲜'][c];
     const info=p.origin+'的'+p.name+offer+'。'+sub+'。';
-    const topic=p.echo.plus[0];
-    const voice=topic&&topic.length<=18&&c===0?'\n有顾客说「'+topic+'」。':'';
+    // A review sample isn't permission to quote a customer in an advert.
+    const note=brief?'\n'+brief:'';
     const body=[
-      intro+'\n'+hook+info+voice+joint+'\n'+scene+'\n\n'+brand.phrase+'\n#'+brand.name+' #'+p.name+' #时令好物',
-      intro+'\n'+hook+info+joint+'\n'+scene+'\n到货和余量以门店为准。\n'+brand.name+' · '+brand.phrase,
-      hook+info+joint+'\n'+scene+'\n'+brand.name+' · '+brand.phrase
+      intro+'\n'+hook+info+joint+'\n'+scene+note+'\n\n'+brand.phrase+'\n#'+brand.name+' #'+p.name+' #时令好物',
+      intro+'\n'+hook+info+joint+note+'\n'+scene+'\n到货和余量以门店为准。\n'+brand.name+' · '+brand.phrase,
+      hook+info+joint+note+'\n'+scene+'\n'+brand.name+' · '+brand.phrase
     ][c];
     return {title,sub,body,closing};
   }
@@ -158,7 +186,7 @@
     if(!d.body.includes(d.brand.phrase)) issues.push('正文需保留品牌用语「'+d.brand.phrase+'」');
     if(!d.body.includes(d.product.name)) issues.push('正文缺少商品名「'+d.product.name+'」');
     if(d.pair&&!d.body.includes(d.pair.name)) issues.push('正文缺少搭配商品「'+d.pair.name+'」');
-    if(!d.product.eligible||d.pair&&!d.pair.eligible) issues.push('窗口外、负面预警或无正毛利商品仅可预拟，请核实数据后重新选品');
+    if(!d.product.eligible||d.pair&&!d.pair.eligible) issues.push('窗口外、供货待核、负面预警或无正毛利商品仅可预拟，请核实数据后重新选品');
     if(!d.image) issues.push('请选择已授权的配图');
     return issues;
   }
@@ -178,7 +206,7 @@
     if(d.status!=='approved'||check(d).length) throw Error('请先完成审稿');
     return [d.title,d.body,d.closing,d.demo?'（合成示例，仅供演示）':''].filter(Boolean).join('\n\n');
   }
-  const api={sampleDate,sampleProducts,template,columns,day,parse,sentiment,analyze,rank,pairWith,generate,conflicts,check,review,copyText,brands,tones,channels,restrictions,money};
+  const api={sampleDate,sampleProducts,template,sourceTemplate,columns,day,parse,nameKey,sentiment,analyze,rank,pairWith,generate,voice,conflicts,check,review,copyText,brands,tones,channels,restrictions,money};
   if(typeof module!=='undefined') module.exports=api;
   else root.Market=api;
 })(globalThis);

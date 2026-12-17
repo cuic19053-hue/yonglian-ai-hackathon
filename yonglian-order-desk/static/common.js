@@ -60,11 +60,13 @@ async function api(url, body, extraHeaders = {}) {
     obj = await res.json();
   } catch {
     if (url === "trial/analyze") throw Error("模拟会话读取中断，可重新分析。");
-    throw Error(
+    const error = Error(
       body
         ? "未收到保存回执，请恢复连接后刷新核对最新版本，避免重复登记。"
         : "本机连接中断，请检查服务后刷新。",
     );
+    error.missingReceipt = !!body;
+    throw error;
   }
   if (!res.ok) throw Error(obj.error || "读取失败");
   return obj;

@@ -6,15 +6,33 @@
 <meta name="theme-color" content="#123f36">
 <title>永联景区 · 运营工作台</title>
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./workbench.css">
+<link rel="stylesheet" href="./corrections.css">
+<link rel="stylesheet" href="./inspection.css">
 <script src="./core.js" defer></script>
+<script src="./exchange.js" defer></script>
+<script src="./corrections.js" defer></script>
+<script src="./corrections-ui.js" defer></script>
 <script src="./art.js" defer></script>
+<script src="./handoff.js" defer></script>
+<script src="./workbench.js" defer></script>
+<script src="./inspection.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
 <aside id="sidebar"></aside><div id="veil" data-act="toggleNav"></div>
 <div id="workspace"><header id="bar"></header><main id="main"></main></div>
 <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<dialog id="outdated" aria-labelledby="updateTitle">
+  <div class="dialogBody">
+    <h2 id="updateTitle">本机台账已变化</h2>
+    <p>其他窗口已更新或清除了存档。当前页面已暂停操作，旧表和旧库存不能继续使用。</p>
+    <p class="muted">刷新会清空未提交的选择、表单和购物车。若刚结算，请先按原流水号查小票。</p>
+    <button type="button" class="primary" id="refreshData">刷新并读取本机存档</button>
+  </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="feedback" class="srOnly" role="status" aria-live="polite"></div>
 <noscript>本地工作台需要启用 JavaScript。</noscript>
 </body>
 </html>

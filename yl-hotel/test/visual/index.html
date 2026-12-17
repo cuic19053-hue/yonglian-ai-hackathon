@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>当班差额 · 离线对照与动效取帧</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f6f3;color:#173831;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+    main{width:min(1440px,94%);margin:0 auto;padding:24px 0 48px}
+    header,nav,.controls,figcaption,.steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    header,figcaption{justify-content:space-between}
+    header div{display:flex;align-items:center;gap:12px}
+    header img{background:#103f38;padding:5px;border-radius:10px}
+    a{color:#0b6856;text-underline-offset:3px}
+    p{color:#4c635c;margin:12px 0}
+    h1{font-size:24px;line-height:1.4;margin:0}
+    nav{margin:18px 0 12px;padding:14px;background:white;border:1px solid #dce6df;border-radius:12px;gap:14px 24px}
+    label{display:flex;gap:9px;align-items:center;font-weight:600}
+    select,button{border:1px solid #c1d2c9;border-radius:8px;background:#fff;font:inherit;padding:7px 12px;color:inherit;min-height:40px;cursor:pointer}
+    button[aria-pressed=true],#play{color:white;background:#116954;border-color:#116954}
+    :focus-visible{outline-offset:3px;outline:3px solid #146953}
+    #pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    figure{min-width:0;margin:0}
+    figcaption{font-size:16px;font-weight:600;margin:0 0 8px}
+    figcaption a{font-size:14px;font-weight:400}
+    figure img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #dce6df;background:white}
+    body.phone #pair{max-width:800px;margin:auto}
+    .controls{gap:8px 20px;margin-bottom:12px}
+    #motion figure{max-width:1100px;margin:auto}
+    body.phone #motion figure{max-width:390px}
+    .steps{gap:6px}
+    .steps button{font-variant-numeric:tabular-nums}
+    [hidden]{display:none!important}
+    @media(max-width:740px){
+      main{padding-top:16px}
+      h1{font-size:20px}
+      #pair{grid-template-columns:1fr}
+      label{width:100%;justify-content:space-between}
+      select{width:73%;font-size:16px}
+      .steps button{padding-inline:8px}
+      body.phone #pair{max-width:390px}
+    }
+    @media(prefers-reduced-motion:reduce){#play{display:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><img src="../../mark.svg" width="40" height="40" alt=""><h1>当班差额 · 画面对照</h1></div>
+      <a href="../../index.html">打开离线演示 ↗</a>
+    </header>
+    <nav aria-label="选取预览">
+      <label>画面<select id="scene">
+        <optgroup label="同窗对照">
+          <option value="rooms">客房 · 楼层盘点</option>
+          <option value="room-proof">客房 · 查牙具凭据</option>
+          <option value="kitchen">后厨 · 食材追查</option>
+          <option value="missing">后厨 · 漏填报损</option>
+        </optgroup>
+        <optgroup label="连续帧">
+          <option value="frames-rooms">动效 · 牙具领退</option>
+          <option value="frames-kitchen">动效 · 鲍鱼去向</option>
+        </optgroup>
+      </select></label>
+      <label>视口<select id="size">
+        <option value="1440">桌面 1440 × 900</option>
+        <option value="390">手机 390 × 844</option>
+      </select></label>
+    </nav>
+    <p id="description"></p>
+    <section id="pair" aria-label="改前与改后">
+      <figure><figcaption>改前<a>打开改前原图</a></figcaption><img alt=""></figure>
+      <figure><figcaption>改后<a>打开改后原图</a></figcaption><img alt=""></figure>
+    </section>
+    <section id="motion" aria-label="逐帧复看" hidden>
+      <div class="controls">
+        <button id="play">慢放一次</button>
+        <div class="steps" aria-label="取帧时间"></div>
+        <a id="metrics">展开高度记录</a>
+      </div>
+      <figure><figcaption><span id="stamp"></span><a>打开此帧原图</a></figcaption><img alt=""></figure>
+    </section>
+    <p>营业日 2026 年 12 月 15 日 · 合成单据 · Chrome 离线截图。手机为浏览器模拟视口。此页只读本地图片，不访问台账。</p>
+    <noscript>请启用脚本切换对照与连续帧。</noscript>
+  </main>
+  <script src="preview.js"></script>
+</body>
+</html>

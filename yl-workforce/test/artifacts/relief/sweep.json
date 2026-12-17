@@ -1,0 +1,540 @@
+{
+  "scope": "合成数据 · #101 暂排 22 和 23 后，每次仅一人缺席，各案独立还原",
+  "all": {
+    "n": 23,
+    "baseline": {
+      "gap": 8,
+      "violations": 0,
+      "disturbed": 10,
+      "moves": 0
+    },
+    "chosen": {
+      "gap": 6,
+      "violations": 0,
+      "disturbed": 9,
+      "moves": 2
+    }
+  },
+  "bothCovered": {
+    "n": 15,
+    "baseline": {
+      "gap": 0,
+      "violations": 0,
+      "disturbed": 10,
+      "moves": 0
+    },
+    "chosen": {
+      "gap": 0,
+      "violations": 0,
+      "disturbed": 5,
+      "moves": 0
+    }
+  },
+  "blocked": {
+    "date": "2026-12-15",
+    "id": 103,
+    "pid": 7,
+    "exclude": 20,
+    "baseline": {
+      "gap": 1,
+      "violations": 0,
+      "disturbed": 0,
+      "moves": 0,
+      "dayGap": 4,
+      "chain": "open"
+    },
+    "chosen": {
+      "gap": 1,
+      "violations": 0,
+      "disturbed": 0,
+      "moves": 0,
+      "dayGap": 4,
+      "chain": "open"
+    }
+  },
+  "sample": [
+    {
+      "date": "2026-12-15",
+      "id": 101,
+      "pid": 1,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 101,
+      "pid": 2,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 101,
+      "pid": 3,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 101,
+      "pid": 22,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 101,
+      "pid": 23,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "101-20"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 102,
+      "pid": 4,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "102-17"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "102-26"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 102,
+      "pid": 5,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "102-17"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "102-26"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 102,
+      "pid": 6,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "102-17"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "102-26"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 103,
+      "pid": 7,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 2,
+        "moves": 1,
+        "dayGap": 3,
+        "chain": "103-23/101-20"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 103,
+      "pid": 8,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 2,
+        "moves": 1,
+        "dayGap": 3,
+        "chain": "103-23/101-20"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 104,
+      "pid": 9,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 104,
+      "pid": 10,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 104,
+      "pid": 11,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 104,
+      "pid": 12,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 105,
+      "pid": 13,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "105-25"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "105-25"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 105,
+      "pid": 14,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "105-25"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "105-25"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 106,
+      "pid": 15,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 106,
+      "pid": 16,
+      "baseline": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      },
+      "chosen": {
+        "gap": 1,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 4,
+        "chain": "open"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 107,
+      "pid": 17,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "107-5"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "107-26"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 107,
+      "pid": 18,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 1,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "107-5"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "107-26"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 108,
+      "pid": 19,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "108-25"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "108-25"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 108,
+      "pid": 20,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "108-25"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "108-25"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "id": 108,
+      "pid": 21,
+      "baseline": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "108-25"
+      },
+      "chosen": {
+        "gap": 0,
+        "violations": 0,
+        "disturbed": 0,
+        "moves": 0,
+        "dayGap": 3,
+        "chain": "108-25"
+      }
+    }
+  ]
+}

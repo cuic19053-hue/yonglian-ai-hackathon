@@ -1,0 +1,88 @@
+/* 箱价只读试算沿用工作台的色板和金额字体。 */
+dialog.wide.pack-dialog{width:min(900px,96vw)}
+.pack-dialog .modal-head,.pack-dialog .modal-foot{padding-block:13px}
+.pack-dialog .modal-content{gap:14px;padding-block:16px}
+.pack-dialog .modal-foot small{margin-right:auto}
+.pack-dialog .spacer{display:none}
+.pack-context,.pack-line{display:grid;align-items:center;gap:12px}
+.pack-context{grid-template-columns:1fr 166px 166px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.pack-context strong{font-size:16px}
+.pack-context small{margin-top:3px}
+.pack-line{grid-template-columns:36px 1fr 1fr 1.1fr 1.9fr;margin-top:10px}
+.pack-line strong{align-self:end;line-height:39px;white-space:nowrap;font-size:13px}
+.pack-dialog .pack-line+.pack-line label:not(.ack,.doc-choice){font-size:0;gap:0}
+.pack-dialog input:not([type=checkbox]){padding:7px 10px;height:38px}
+.pack-dialog input:disabled{background:var(--soft)}
+.pack-dialog #offernet{border-color:var(--green);background:#f0fbf7;font-weight:600}
+.pack-dialog .modal-content label:not(.ack,.doc-choice){gap:4px}
+.pack-decision{display:grid;grid-template-columns:1fr 1fr;background:var(--pine);color:white;border-radius:13px;padding:16px 20px;gap:20px}
+.pack-own{border-left:1px solid #ffffff45;padding-left:24px}
+.pack-kicker{font-weight:600;letter-spacing:.02em}
+.pack-value{font:600 28px/1.5 var(--figures);overflow-wrap:anywhere;color:#b4f1d8}
+.pack-value span{font-weight:400;font-size:20px}
+.pack-decision.up>div:first-child .pack-value,.pack-value.negative{color:#ffcf9f}
+.pack-value small,.pack-math{display:inline;color:#e3f1ee;font-size:13px;font-weight:400;line-height:1.6}
+.pack-mode,.pack-compare{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:9px}
+.pack-mode .ack{margin:0;color:var(--deep);align-items:center}
+.pack-compare{font-size:13px;background:var(--soft);margin-top:6px;color:var(--sub);border-radius:8px;padding:7px 12px}
+.pack-compare.flip{background:var(--danger);color:#9e3019}
+.pack-note{margin-top:7px}
+.pack-hold{padding:14px 18px;border-radius:10px;background:var(--danger);color:#95351c;line-height:1.7}
+#packResults h3{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:16px;margin-bottom:6px}
+#packResults h3:not(:first-child){margin-top:18px}
+#packResults h3 span{font-size:13px;font-weight:500;color:var(--sub)}
+.pack-result{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:4px 14px;border-top:1px solid var(--line);padding:11px 0;line-height:1.65}
+.pack-title .text{padding:0;min-height:0;white-space:normal;text-align:left;font-size:14px}
+.pack-call .negative{color:var(--risk)}
+.pack-figures{display:flex;gap:0 14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.pack-figures b{color:var(--ink);font-family:var(--figures)}
+.pack-figures .negative,.pack-figures .negative b{color:var(--risk)}
+.pack-pending{grid-column:1/-1}
+@media(min-width:701px) and (max-width:950px){
+  .quote-title .quote-actions button{padding-inline:9px}
+  .quote-actions .ico{display:none}
+  .quote-title .source-button span{display:none}
+}
+@media(max-width:700px){
+  .quote-title .source-button{padding-inline:0}
+  .quote-title .quote-actions{gap:5px}
+  .quote-actions button{padding-inline:8px}
+  .quote-actions [data-act=pack] .ico{display:none}
+  .pack-dialog .modal-content{padding:9px 14px;gap:9px}
+  .pack-dialog .modal-head,.pack-dialog .modal-foot{padding:7px 14px}
+  .pack-context{grid-template-columns:1fr 1fr;gap:5px;padding-bottom:6px}
+  .pack-context>div{grid-column:1/-1}
+  .pack-context small{display:inline-block;margin-left:5px}
+  .pack-context strong{font-size:14px}
+  .pack-dialog .modal-content label:not(.ack,.doc-choice),
+  .pack-dialog .pack-line+.pack-line label:not(.ack,.doc-choice){font-size:12px;gap:3px}
+  .pack-line{grid-template-columns:28px 1fr 1fr 1.32fr;gap:5px 7px;margin-top:6px}
+  .pack-dialog .pack-line label:last-child:not(.ack,.doc-choice){grid-column:2/-1;display:grid;grid-template-columns:76px 1fr;align-items:center}
+  .pack-line label:last-child input:not([type=checkbox]){height:32px;font-size:14px}
+  .pack-dialog .pack-line input{padding-inline:6px}
+  .pack-decision,.pack-result{grid-template-columns:1fr}
+  .pack-decision{padding:9px 12px;gap:6px}
+  .pack-value{font-size:23px}
+  .pack-mode small,.pack-math,.pack-compare{font-size:12px}
+  .pack-mode{gap:1px;margin-top:6px}
+  .pack-mode .ack{font-size:13px}
+  .pack-own{border:0;border-top:1px solid #ffffff45;padding:6px 0 0}
+  .pack-dialog .modal-foot{justify-content:space-between;gap:4px}
+  .pack-dialog .modal-foot small{flex-basis:100%;font-size:12px}
+  .pack-title small,.pack-call small{font-size:12px}
+}
+@media(max-width:420px){
+  .quote-title .quote-actions .ico{display:none}
+  .quote-title .quote-actions button{padding-inline:7px}
+  .pack-dialog .modal-head h2{font-size:15px}
+}
+@media(max-width:360px){
+  .pack-dialog .modal-content{padding-inline:10px}
+  .pack-line{gap:5px;grid-template-columns:26px 1fr .9fr 1.5fr}
+  .pack-dialog .modal-content label:not(.ack,.doc-choice),
+  .pack-dialog .pack-line+.pack-line label:not(.ack,.doc-choice){font-size:11px}
+  .pack-line strong{font-size:12px}
+}
+@media(max-width:350px),(min-width:421px) and (max-width:430px){
+  .quote-title .source-button span{display:none}
+}

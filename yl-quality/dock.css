@@ -1,0 +1,119 @@
+.tripReason a[data-trip]{display:inline-block;color:#006a51;font-weight:650;padding:6px 0;text-underline-offset:3px}
+.dockButtons,.dockSwitch,.dockTools,.dockMeasure,.dockCompare>div,.dockState{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dockButtons{flex-wrap:nowrap}
+dialog.wide.dock{width:min(1020px,96%);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dock header,.dock footer{padding:10px 22px}
+.dock .body{padding:10px 22px 16px;overscroll-behavior:contain}
+.dock h2 .badge{vertical-align:middle}
+.dock .between{flex-wrap:wrap;gap:4px 8px}
+.dock .link{min-height:34px}
+.dockSwitch{margin-bottom:10px;color:#47645e;font-size:13px}
+.dockSwitch>span{margin-left:auto}
+.dockSwitch .field{display:flex;flex-direction:row;align-items:center;white-space:nowrap;max-width:100%}
+.dockSwitch select{max-width:220px;min-width:0}
+.dockHero{background:#12443f;color:#fff;padding:14px 260px 14px 22px;position:relative;border-radius:12px 12px 0 0}
+.dockTitle{font-size:27px;font-weight:750;line-height:1.4;margin:3px 0}
+.dockTitle span{font-size:18px;font-weight:500}
+.dockCaption{font-size:14px;color:#c3e5d7}
+.dock .bay{height:94%;width:240px;position:absolute;bottom:3%;right:16px;color:#d1dfec;overflow:hidden}
+.dock .green .bay{color:#4fd8ab}
+.dock .red .bay{color:#ff927d}
+.dock .amber .bay{color:#ffb54d}
+.dockBalance{background:#edf6f2;border:1px solid #d4e6df;border-top:0;display:grid;grid-template-columns:1.1fr 1fr;border-radius:0 0 12px 12px;overflow:hidden}
+.dockBalance>div{padding:12px 20px}
+.dock small,.dockLimit,.dockTip{color:#4c6761;font-size:13px}
+.dockMeasure{justify-content:space-between;gap:5px}
+.cargoBars{display:flex;gap:0;height:10px;background:#d3e1dd;border-radius:3px;overflow:hidden;margin:6px 0}
+.cargoBars span+span{border-left:2px solid white}
+.bar-gray{background:#91a8a4}
+.bar-green{background:#168263}
+.bar-amber{background:#df842c}
+.bar-red{background:#b62a20}
+.dockCompare{border-left:1px solid #cbded7}
+.dockCompare>div{gap:6px;margin-top:2px}
+.dockCompare b{font-size:24px;line-height:1.3;color:#0f4438}
+.dockCompare b:first-child{color:#546c67}
+.dockMain{display:grid;grid-template-columns:minmax(270px,36%) minmax(0,1fr);gap:24px;margin:14px 0 18px}
+.dockRight{padding-left:22px;border-left:1px solid #deebe5}
+.dock h3{font-size:17px;line-height:1.45;min-width:0}
+.dockRow{display:grid;width:100%;text-align:left;gap:5px;padding:12px 14px;background:white;color:#213d38;border:1px solid #d6e4df;border-radius:10px;margin-top:9px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.dockRow{justify-content:stretch;grid-template-columns:minmax(0,1fr)}
+.dockRow strong{font-size:17px}
+.dockLineMeta{color:#45605b}
+.dockState{gap:5px;font-size:13px;color:#46675e}
+.dockRow:hover,.dockRow[aria-pressed=true]{border-color:#097356;background:#f0faf5;box-shadow:inset 4px 0 #097356}
+.dockRow.amber[aria-pressed=true]{border-color:#ab6219;background:#fff8ee;box-shadow:inset 4px 0 #ab6219}
+.dockRow.red[aria-pressed=true]{border-color:#b62a20;background:#fff3f2;box-shadow:inset 4px 0 #b62a20}
+.dockTip,.dockRest,.dockLimit{margin:12px 0 0;line-height:1.6}
+.dockFact,.dockStop,.dockOrder,.dockFeedback:not(:empty){padding:11px 14px;border-radius:9px;background:#f2f6f5;margin:7px 0 10px;line-height:1.55}
+.dockStop{background:#fff1ed;color:#982c20}
+.dockOrder,.dockFeedback:not(:empty){background:#e8f7f1;color:#0e6148}
+.dockFact p,.dockLog p{margin:5px 0}
+.dockFact details{margin:3px 0 0}
+.dockCaption span{display:inline-block}
+.dockFeedback:not(:empty){padding:7px 12px}
+.dockFact summary,.dockLog summary{font-size:14px;color:#076149;font-weight:600;cursor:pointer;padding:5px 0}
+.dockLog{border-top:1px solid #dbe7e3;padding-top:6px}
+.dockShift{display:flex;background:#fff5e6;border:1px solid #e5bd80;color:#894508;min-height:38px;font-weight:600;padding:7px 13px;border-radius:8px}
+.dockShift:hover{background:#ffe7c2}
+.dockGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dock .field{min-width:0;gap:3px}
+.dockRight .field,.dockCreate .field{margin-top:8px}
+.dock .field input,.dock .field select{min-width:0;min-height:38px}
+.dock .confirm{margin:11px 0}
+.dockTools{margin-top:14px}
+.dockCreate{padding:14px;background:#f1f7f4;border-radius:12px}
+.dock :focus-visible{outline:2px solid #167558;outline-offset:2px}
+.dock #error:not(:empty){padding:10px;background:#fff1ee;border-radius:6px;color:#9c271b}
+@media(max-width:800px){
+ .dockButtons{gap:5px}
+ .dockButtons button{font-size:14px;padding:6px 10px}
+ .dock .body,.dock header,.dock footer{padding:10px 14px}
+ .dockMain{grid-template-columns:1fr;gap:10px;margin:8px 0}
+ .dockRight{border-left:0;padding-left:0}
+ .dockBalance>div{padding:9px 12px}
+ .dockCompare>div{font-size:13px;gap:4px}
+ .dockLeft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .dockLeft>*:not(button){grid-column:1/-1}
+ .dockRow{padding:9px;margin:0;gap:3px}
+ .dockTip,.dockRest{margin:0}
+ .dockRow .between{gap:4px;flex-wrap:wrap}
+ .dockLineMeta,.dockState{font-size:12px}
+}
+@media(max-width:640px){
+ .dockButtons .badge{font-size:11px;padding:1px 4px}
+ .cases.focused .dockButtons .badge{display:none}
+ .dockButtons button svg{display:none}
+ .dockButtons button{font-size:13px;padding:6px}
+ .dockButtons{flex-direction:column-reverse;align-items:stretch;gap:2px;margin:3px 0}
+ .cases.focused .dockButtons{flex-direction:row;gap:8px;align-items:center}
+ .dock h2{font-size:17px}
+ .dockSwitch{gap:3px 10px;font-size:12px;margin-bottom:6px}
+ .dockSwitch button{font-size:13px;padding:4px 6px}
+ .dockHero{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 31%;align-items:center}
+ .dockCaption{grid-column:1/-1}
+ .dockTitle{font-size:21px}
+ .dockTitle span{display:block;font-size:15px}
+ .dockCaption{font-size:12px}
+ .dock .bay{height:auto;position:static;grid-column:2;grid-row:2;width:100%}
+ .dockBalance{grid-template-columns:minmax(0,1fr)}
+ .dockBalance>div{padding:7px 10px;font-size:13px}
+ .dockCompare{border-left:0;border-top:1px solid #cadfd7}
+ .dockCompare b{font-size:20px}
+ .dock small{font-size:12px}
+ .dockGrid{gap:8px}
+ .dock .field{font-size:13px}
+ .dock .field input,.dock .field select{padding:7px}
+ .dockRow strong{font-size:15px}
+ .dockRight .primary{width:100%}
+ .dock .link,.dock button:not(.round){min-height:39px}
+ .dockTip{font-size:12px}
+ .dock .body{padding:6px 10px 12px}
+}
+@media(max-width:370px){
+ .dockGrid{grid-template-columns:minmax(0,1fr);gap:0}
+ .dockRow .badge{padding:1px 4px;font-size:11px}
+ .dock .dockRow{padding:8px}
+ .dock .dockSwitch>span{margin:0}
+ .dock .dockSwitch{justify-content:space-between}
+}

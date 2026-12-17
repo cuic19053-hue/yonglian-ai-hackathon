@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>永联景区 · 岗位工作区验收</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1660px;background:#f4f5f2;font:15px/1.6 "Microsoft YaHei",sans-serif;color:#173d38;padding:clamp(14px,3vw,38px)}
+header,nav,.switch{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,nav{justify-content:space-between}
+h1{font-size:clamp(20px,3vw,28px);margin:0}
+h2{margin:0;font-size:18px}
+p,figcaption{font-size:14px;color:#4b655e}
+nav{padding-block:16px;border-top:1px solid #cfded7}
+button,select{border-radius:8px;background:white;border:1px solid #ccdbd3;color:inherit;font:inherit;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#12574e;color:white;border-color:transparent}
+a{color:#086956}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,465px),1fr));gap:18px;justify-content:center;align-items:start}
+figure{margin:0;min-width:0}
+figcaption{margin-bottom:5px;font-weight:600}
+img{display:block;width:100%;height:auto;max-width:1440px;box-shadow:0 3px 15px #22483c15;border-radius:9px}
+.mobile{max-width:800px;margin:auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),390px))}
+.mobile img{max-width:390px}
+details{border-top:1px solid #cfded7;padding:18px 0;margin-top:24px}
+summary{font-weight:650;font-size:17px;cursor:pointer}
+#frames{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1400px;margin:0 auto}
+@media(max-width:760px){#frames{grid-template-columns:1fr}.switch{gap:5px}button{font-size:13px;padding:7px 10px}}
+</style>
+<header><h1>永联景区 · 岗位工作区验收</h1><a href="../../index.html">打开离线工作台 ↗</a></header>
+<p>断网 Chromium 实测 · 同一组本机合成数据。点截图查看原始尺寸。</p>
+<nav>
+ <div class="switch">
+  <select id="scene" aria-label="业务场景">
+    <option>01-票务</option><option>02-同前缀</option><option selected>03-退款</option>
+    <option>04-旧表</option><option>05-收银</option><option>06-批次小票</option><option>07-重试</option>
+  </select>
+  <select id="width" aria-label="浏览器视口">
+    <option value="1440">桌面 1440 × 960</option><option value="390">手机 390 × 844</option>
+  </select>
+ </div>
+ <div class="switch" id="view"><button>改前</button><button>改后</button><button>并排对照</button></div>
+</nav>
+<section id="shots" aria-live="polite"></section>
+<details open>
+ <summary>关键动效连续帧</summary>
+ <p>从真实提交触发的 CSS 动画中定点采样。批次条以该批次本次销售前的件数为基准。</p>
+ <div class="switch" id="motion"><button>退款</button><button>扣库</button></div>
+ <section id="frames"></section>
+</details>
+<script>
+const el=id=>document.getElementById(id);
+let mode='并排对照',motion='退款';
+if(matchMedia('(max-width:760px)').matches)el('width').value='390';
+function still(label,file){
+  const f=document.createElement('figure'),cap=document.createElement('figcaption');
+  const link=document.createElement('a'),image=new Image();
+  cap.textContent=label;
+  image.alt=label;
+  image.src=link.href=file+'.png';
+  link.append(image);
+  f.append(cap,link);
+  return f;
+}
+function render(){
+  const width=el('width').value,scene=el('scene').value;
+  const screens=mode==='并排对照'?['改前','改后']:[mode];
+  el('shots').className=width==='390'?'mobile':'';
+  el('shots').replaceChildren(...screens.map(side=>still(side+' · '+scene.slice(3),side+'/'+width+'-'+scene)));
+  el('frames').replaceChildren(...['040','310','940'].map(ms=>still(motion+' · '+Number(ms)+' ms','连续帧/'+width+'-'+motion+'-'+ms)));
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String([mode,motion].includes(b.textContent)));
+}
+el('width').onchange=render;
+el('scene').onchange=()=>{motion=el('scene').selectedIndex<4?'退款':'扣库';render()};
+for(const b of el('view').children)b.onclick=()=>{mode=b.textContent;render()};
+for(const b of el('motion').children)b.onclick=()=>{motion=b.textContent;render()};
+render();
+</script>
+</html>

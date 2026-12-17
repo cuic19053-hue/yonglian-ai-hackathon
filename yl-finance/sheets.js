@@ -131,32 +131,95 @@
     names.forEach((name,i)=>files['xl/worksheets/sheet'+(i+1)+'.xml']=worksheet(tables[name]))
     return zip(files)
   }
-  function report(b,m) {
-    const c=F.calculate(b,m), t=c.total
+  function report(b,m,options) {
+    const c=F.calculate(b,m,options), t=c.total
     const money=fen=>({fen})
-    const status=b.confirmed?'已确认':'试算草稿'
+    const v=c.coverage
+    const status=c.confirmed?'已确认':'试算草稿'
     const names=F.keys.map(k=>F.fields[k][0])
     const table={
       '月报说明':[['多店经营月报',m+' · '+status],
         ['数据来源',F.hasSample(b)?'含合成示例数据或示例政策':'本机导入日表，费用与权重由操作人维护'],
         ['口径','金额单位为元，库存单位为件。仅作演示，不构成财务建议。'],
-        ['月结确认时间',b.confirmed||'尚未确认'],['有效行',c.ok.length],['待核对（未计入）',c.pending.length],['已忽略',c.ignored],
-        ['未分摊金额（未计入）',money(c.unallocated)],['缺少日表的店日数',c.gaps],['未覆盖月末的商品数',c.early],
+        ['月结确认时间',c.confirmed||'尚未确认'],['有效行',c.ok.length],['待核对（未计入）',c.pending.length],['已忽略',c.ignored],
+        ['未分摊金额（未计入）',money(c.unallocated)],['营业日历',v.calendar?.source||v.error],['核对结果',v.summary],
+        ['不能确认原因',c.blockers.join('。')||(c.confirmed?'已人工确认':'待人工确认')],
+        ['应交店日',v.expected??'待核'],['已齐店日',v.complete??'待核'],['未交店日',v.missing??'待核'],
+        ['有有效行店日',v.available],['仅忽略店日',v.calendar?v.ignored:'待核'],['零销售已齐店日',v.calendar?v.zero:'待核'],
+        ['整店未交',v.calendar?v.absent.map(x=>x.shop).join('、')||'无':'待核'],['未归入店日的行数（含忽略）',v.unplaced.length],['未覆盖月末的商品数',c.early],
         ['库存','各店各商品本月最后一个有效日期的期末数量之和'],
-        ['管报利润','净销售额 − 销售成本 − 已分摊账面费用 + 剔除加回'],
+        ['原始费用池',money(c.pool)],['原始账面利润',money(c.originalBookProfit)],['生效剔除',money(t.add)],
+        ['管报利润',money(t.profit)],['管报减原始账面',money(c.profitDelta)],['勾稽差额',money(c.residual)],
+        ['利润说明','仅按有效日表试算。原始账面利润 = 毛利 − 全部原始费用。管报 = 原始账面 + 未分摊暂差 + 生效剔除。未接总账。'],
+        ['费用核对','每笔费用只在费用核对中列一次原始额。费用分摊按门店分列，无权重时保留一行待分摊金额。'],
         ['分摊','整数分按权重分配，剩余分按余数从大到小分配，同余按店名字序。']],
-      '门店经营':[['门店','有效天数','销量','期末库存','净销售额','销售成本','毛利','账面费用','账面利润','剔除加回','管报费用','管报利润','管报利润率','营业面积','自定权重'],
+      '门店经营':[['门店','有有效行天数','销量','期末库存','净销售额','销售成本','毛利','已摊账面费用','已摊口径账面利润','剔除加回','管报费用','管报利润','管报利润率','营业面积','自定权重'],
         ...[...c.stores,t].map(s=>[s.shop||'合计',s.days?.size??'',s.units,s.stock,...['sales','cogs','gross','bookFee','bookProfit','add','fee','profit'].map(k=>money(s[k])),F.ratio(s.profit,s.sales),s.area??'',s.custom??''])],
-      '账管桥接':[['项目','金额（元）','说明'],['账面利润',money(t.bookProfit),'毛利减已分摊账面费用'],
-        ...c.fees.filter(f=>f.reason&&f.parts).map(f=>[f.id+' '+f.name,money(f.amount),f.reason]),
-        ['管报利润',money(t.profit),'账面利润加剔除额'],['勾稽差额',money(t.bookProfit+t.add-t.profit),'应为 0.00']],
-      '费用分摊':[['费用编号','名称','原始金额','分摊依据','门店','权重（销售额用元）','补余分（分）','分摊金额','剔除加回','管报费用','剔除理由'],
-        ...c.fees.flatMap(f=>(f.parts||[null]).map(p=>[f.id,f.name,money(f.amount),F.policies[f.basis],p?.shop??'待分摊',p&&f.basis==='sales'?money(p.weight):p?.weight??'',p?.extra?1:0,money(p?.value||0),money(f.reason&&p?p.value:0),money(!f.reason&&p?p.value:0),f.reason]))],
-      '日表追溯':[['行编号','来源','文件名','原行号','状态','原因',...names,...names.map(n=>'原始'+n)],
-        ...c.records.map(r=>[r.row.id,r.row.sample?'合成示例':'导入',r.row.file,r.row.line,r.row.ignored?'已忽略':r.issues.length?'待核对':'计入',r.row.ignored||r.issues.map(x=>x.msg).join(' / '),...F.keys.map(k=>r.row.data[k]),...F.keys.map(k=>r.row.raw[k])])],
-      '操作记录':[['时间（UTC）','操作'],...b.history.map(l=>[l.time,l.text])]
+      '账管桥接':[['项目','金额（元）','说明'],['原始账面利润',money(c.originalBookProfit),'当月有效日表毛利减全部原始费用'],
+        ...c.blocked.map(f=>['未分摊暂差 '+f.id+' '+f.name,money(f.amount),'权重合计为零，暂不计入试算费用，非剔除加回']),
+        ...c.fees.filter(f=>f.reason&&f.parts).map(f=>['生效剔除 '+f.id+' '+f.name,money(f.add),f.reason]),
+        ['管报利润',money(t.profit),'原始账面利润加暂差与生效剔除'],['管报减原始账面',money(c.profitDelta),'未分摊暂差与生效剔除之和'],['勾稽差额',money(c.residual),'应为 0.00，仍须检查收齐情况及未分摊费用']],
+      '费用分摊':[['费用编号','名称','本行账面金额（含未摊）','分摊依据','门店','权重（销售额用元）','补余分（分）','分摊金额','剔除加回','管报费用','剔除理由','分摊依据说明','本店权重（销售额用分）','总权重（销售额用分）','整数商（分）','余数','余数次序','未分摊暂差','分摊状态'],
+        ...c.fees.flatMap(f=>(f.parts||[null]).map(p=>[f.id,f.name,money(p?.value??f.amount),F.policies[f.basis],p?.shop??'待分摊',p&&f.basis==='sales'?money(p.weight):p?.weight??'',p?.extra?1:0,money(p?.value||0),money(f.reason&&p?p.value:0),money(!f.reason&&p?p.value:0),f.reason,f.policy||'',
+          p?.weight??'',f.weightTotal,p?.floor??'',p?.remainder??'',p?.rank??'',money(f.unallocated),p?'已分摊':'无有效权重']))],
+      '日表追溯':[['行编号','来源','文件名','原行号','状态','原因',...names,...names.map(n=>'原始'+n),'品牌模板','导入批次','关联重复行'], 
+        ...c.records.map(r=>[r.row.id,r.row.sample?'合成示例':'导入',r.row.file,r.row.line,r.row.ignored?'已忽略':r.issues.length?'待核对':'计入',r.row.ignored||r.issues.map(x=>x.msg).join(' / '),...F.keys.map(k=>r.row.data[k]),...F.keys.map(k=>r.row.raw[k]),r.row.template||'',r.row.batch||'',r.peers.map(id=>'#'+id).join('、')])],
+      '操作记录':[['时间（UTC）','操作'],...b.history.map(l=>[l.time,l.text])],
+      '店日核对':[['月份','门店','营业日期','是否应交','状态','有效行','待核行','忽略行','有效净销售额','每日必交商品','缺有效行的商品','关联行编号','处理提示','日历依据','月结状态'],
+        ...v.days.map(x=>[m,x.shop,x.day,x.expected==null?'待核':x.expected?'是':'否',x.label,x.valid,x.pending,x.ignored,
+          x.valid?money(x.sales):'',x.requiredSkus.join(','),x.missingSkus.join('、'),
+          x.rows.map(r=>'#'+r.row.id).join('、'),[x.action,x.unconfigured?'商品清单未配置':
+            x.products.filter(p=>p.status!=='已报').map(p=>p.sku+' '+p.status).join('、')].filter(Boolean).join(' · '),
+          v.calendar?.source||v.error,status])],
+      '利润变动':[['时间（UTC）','操作','范围','管报变更前','管报变更后','变动','原始账面变动','未分摊暂差变动','生效剔除变动'],
+        ...b.history.flatMap(l=>{
+          if(!l.change)return []
+          const {from,to,stores}=l.change
+          return [[l.time,l.text,'全店合计',money(from[3]),money(to[3]),money(to[3]-from[3]),...[0,1,2].map(i=>money(to[i]-from[i]))],
+            ...stores.map(([shop,a,z])=>[l.time,l.text,shop,money(a),money(z),money(z-a),'','',''])]
+        })],
+      '费用核对':[['费用编号','费用项目','原始金额','已分摊','未分摊暂差','生效剔除','管报费用','守恒差额','分摊依据','依据说明','总权重（销售额用分）','余分（分）','状态','剔除依据'],
+        ...c.fees.map(f=>[f.id,f.name,money(f.amount),money(f.allocated),money(f.unallocated),money(f.add),
+          money(f.allocated-f.add),money(f.amount-f.allocated-f.unallocated),F.policies[f.basis],f.policy||'',
+          f.weightTotal,f.extraCount,!f.parts?'待分摊':f.reason?'已剔除':'计入',f.reason])]
     }
     return table
   }
-  globalThis.YLSheets={unzip,readBook,xlsx,report}
+  // One shop only. No company-wide metrics, costs, accounting notes or unrelated filenames.
+  function storeTasks(b,m,shop,options){
+    const c=F.calculate(b,m,options),v=c.coverage,s=v.shops.find(x=>x.shop===shop)
+    if(!s)throw Error('未找到该门店')
+    const unplaced=v.unplaced.filter(r=>r.shop===shop&&r.issues.length)
+    const plan=v.calendar?.shops.find(x=>x.shop===shop)
+    const ref=r=>'#'+r.row.id+' '+r.row.file+' 第 '+r.row.line+' 行'+(r.row.batch?' · '+r.row.batch:'')
+    const actions={缺品:'店长查原单后补交，缺行不能填零或推算金额',待核:'先核实原行，避免重传',已忽略:'核实忽略依据',期外有报:'商品岗核实有效期和编码',未配置:'商品岗核实是否必交'}
+    const state=c.confirmed?'已确认':'试算草稿'
+    const tasks=s.days.filter(x=>x.problem)
+    return {
+      '补交清单':[['月份','门店','日期','状态','核对动作','应补编码（无原行）','待核或忽略行编号','已有原行需核实的编码'],
+        ...tasks.map(x=>{
+          const gaps=x.products.filter(p=>p.status==='缺品').map(p=>p.sku)
+          const review=x.rows.filter(r=>r.issues.length||r.row.ignored)
+          const action=review.length&&gaps.length?'先核已有行，再补缺品':!gaps.length&&x.state==='partial'?'核实忽略依据，避免重传':x.action
+          return [m,shop,x.day,x.label,action,(x.state==='missing'?x.requiredSkus:gaps).join('、'),
+            review.map(r=>'#'+r.row.id).join('、'),[...new Set(review.map(r=>r.sku))].join('、')]
+        }),
+        ...unplaced.map(r=>[m,shop,r.day,'未归入店日','核实归属月份和营业日期','','#'+r.row.id,r.sku])],
+      '门店核对说明':[['本机门店核对单',m+' · '+state],['门店',shop],['应交店日',s.expected??'待核'],['已齐店日',s.complete??'待核'],
+        ['未交店日',s.missing??'待核'],['日历',v.error?'待核，请核对完整排班':'按本机营业日历核对'],['每日固定必交',plan?.skus||'未指定'],
+        ['本店分期清单',plan?.periods||'未指定'],['商品核验','分期行号按本店输入框计。无商品原行时仅列同日参照，整日未交先看补交清单。'],
+        ['范围','仅供本店核对。有效零销售日须报结存，已报待核行请先核对原表，避免重复整日补传。'],
+        ['来源',F.hasSample(b)?'含合成示例，仅作演示':'本机试算，需人工核实']],
+      '待核原行':[['行编号','门店','营业日期','商品编码','来源文件','原行号','批次','问题','处理提示','关联重复行'],
+        ...c.pending.filter(r=>r.shop===shop).map(r=>[r.row.id,shop,r.day,r.sku,r.row.file,r.row.line,r.row.batch||'',
+          r.issues.map(i=>i.kind).join('、'),r.issues.map(i=>i.msg).join('。'),r.peers.map(id=>'#'+id).join('、')])],
+      '商品核验':[['门店','日期','商品编码','结论','本店清单位置及有效期','商品原行','同店日参照（非缺品原行）','下一步'],
+        ...s.days.flatMap(d=>{
+          const peer=d.rows.find(r=>!r.row.ignored&&!r.issues.length)||d.rows[0]
+          return d.products.map(p=>[shop,d.day,p.sku,p.status,p.basis,p.rows.map(ref).join('、'),
+            !p.rows.length&&peer?ref(peer):'',actions[p.status]||'留存核对'])
+        })]
+    }
+  }
+  globalThis.YLSheets={unzip,readBook,xlsx,report,storeTasks}
 })()

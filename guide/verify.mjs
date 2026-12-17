@@ -12,13 +12,14 @@ const rows=items.flatMap(p=>p.rows.map(r=>r.id)).filter(Number.isInteger).sort((
 assert.deepEqual(rows,Array.from({length:27},(_,n)=>n+2))
 assert.equal(items.length,19)
 assert.equal(new Set(items.map(p=>p.key)).size,items.length)
-assert(items.every(p=>p.rows.length&&p.rows.every(r=>r.short&&r.card&&r.detail&&r.dept)))
+assert(items.every(p=>p.scope&&p.roles&&p.boundary&&p.rows.length&&p.rows.every(r=>r.short&&r.card&&r.detail&&r.dept&&r.pain&&r.added&&r.check&&r.plan)))
 const app=server()
 await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve))
 const url='http://127.0.0.1:'+app.address().port
 let failed=0,count=0,total=0
 const catalog=process.argv.includes('--catalog')
 
+if(process.platform==='win32')process.env.PYTHONUTF8='1'
 const execute=promisify(execFile)
 async function run(cwd,bin,args){
   try{
@@ -29,12 +30,14 @@ async function run(cwd,bin,args){
     throw Error(problem || e.message.slice(0,1500))
   }
 }
-async function testProject({key,launch}){
-  const cwd=resolve(root,key,launch?.cwd||(key==='yonglian-leasing'?'yl-leasing':''))
+async function testProject({key,folder,launch}){
+  const cwd=resolve(root,folder,launch?.cwd||(key==='yonglian-leasing'?'yl-leasing':''))
   if(key==='yonglian-order-desk'){
-    const out=await run(cwd,'python3',['-m','unittest','discover','-s','tests'])
+    const out=await run(cwd,process.platform==='win32'?'python':'python3',['-m','unittest','discover','-s','tests'])
     await run(cwd,process.execPath,['tests/warehouse_bridge.mjs'])
-    return Number(out.match(/^Ran (\d+) tests?/m)?.[1])
+    const skipped=Number(out.match(/skipped=(\d+)/)?.[1]||0)
+    if(skipped)console.log(key+'  Python 跳过 '+skipped+' 项，请用 unittest -v 查看原因。')
+    return Number(out.match(/^Ran (\d+) tests?/m)?.[1])-skipped
   }
   const dir=launch?'tests':'test'
   const tests=(await readdir(resolve(cwd,dir))).filter(n=>n.endsWith('.test.mjs')).map(n=>dir+'/'+n)
@@ -59,8 +62,12 @@ try {
       const page=await fetch(new URL(p.href,url))
       assert(page.ok&&/text\/html/.test(page.headers.get('content-type')),'入口不可用')
       assert(/<title[\s>]/i.test(await page.text()),'页面没有标题')
-      const readme=await readFile(resolve(root,p.key,'README.md'),'utf8')
+      const readme=await readFile(resolve(root,p.folder,'README.md'),'utf8')
       assert(readme.trim().length>50,'缺少演示说明')
+      for(const row of p.rows){
+        for(const field of ['pain','added','check','plan'])assert(readme.includes(row[field]),'README 与目录不一致 '+row.id+' '+field)
+        if(Number.isInteger(row.id))assert(readme.includes('B'+row.id+'–C'+row.id)&&readme.includes(row.card),'原表映射缺失')
+      }
       if(!catalog){
         const n=await testProject(p)
         assert(n>0,'未找到测试结果')

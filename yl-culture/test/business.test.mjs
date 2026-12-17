@@ -168,7 +168,8 @@ test('签到去重、容量限制、发生费用、锁定结项、年评快照',
 });
 test('导出包含业务明细，正确处理逗号、换行、双引号、公式前缀',()=>{
   const data=X.data(C.seed(date),'2026');
-  assert.equal(Object.keys(data).length,17);
+  for(const k of ['物资库存','出入库流水','维修记录','维修验收','演出记录','现场服务','收费记录','戏班评价','反馈工单','工单跟进',
+    '俱乐部','会员与申请','活动台账','签到明细','执行费用','年度评价','操作记录','总部汇总']) assert.ok(data[k],k);
   assert.equal(data['签到明细'].length,14);
   assert.equal(data['总部汇总'].length,5);
   for(const rows of Object.values(data)){

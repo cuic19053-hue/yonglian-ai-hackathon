@@ -7,8 +7,14 @@
   <meta name="color-scheme" content="light">
   <title>多店经营月报 · 永联管报</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./ledger.css">
+  <link rel="stylesheet" href="./revision.css">
   <script defer src="./core.js"></script>
   <script defer src="./sheets.js"></script>
+  <script defer src="./handoff.js"></script>
+  <script defer src="./ledger.js"></script>
+  <script defer src="./revision.js"></script>
+  <script defer src="./revision-view.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -17,6 +23,7 @@
   <footer id="foot"></footer>
   <dialog id="dialog" aria-labelledby="modalTitle"></dialog>
   <div id="toast" role="status"></div>
+  <div class="sr" id="ledgerStatus" role="status" aria-live="polite" aria-atomic="true"></div>
   <noscript>请启用 JavaScript 后打开本地管报工作台。</noscript>
 </body>
 </html>

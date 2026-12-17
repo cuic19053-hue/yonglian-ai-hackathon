@@ -1,0 +1,66 @@
+.dispatch-page .relief-btn{color:#8f480e;background:#fff7e9;border-color:#ebcfaa}
+.dispatch-page .relief-btn:hover{background:#fff1d8;border-color:#c7813f}
+dialog.large.relief-dialog{width:min(792px,95vw)}
+.relief-dialog .dialog-body{padding:16px 22px}
+.relief{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.relief p{font-size:13px;line-height:1.65;margin:0}
+.relief h3{margin:4px 0 0}
+.relief small,.relief-caption{font-size:12px;line-height:1.6;color:#526d70}
+.relief-bar,.relief-title{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:#45646a}
+.relief-inputs{display:grid;grid-template-columns:2fr 1.18fr 1.18fr .93fr;gap:9px}
+.relief-inputs .field{font-size:12px;gap:4px;margin:0}
+.relief-inputs .field select,.relief-choice select{height:36px;font-size:13px;text-overflow:ellipsis}
+.relief-choice{grid-template-columns:1fr auto;gap:16px}
+.relief-choice select{background-color:#f5f9f8;color:#075a53;font-weight:600}
+.relief-compare{border:1px solid #d8e6e2;border-radius:12px;overflow:hidden}
+.relief-title{background:#124c4a;padding:11px 16px;color:#d0f3e9}
+.relief-title strong{font-size:16px;color:white}
+.relief-compare.open .relief-title{background:#834719;color:#fff2d6}
+.relief-row{display:grid;grid-template-columns:1.3fr repeat(5,1fr);align-items:center;padding:5px 16px;text-align:center;font-size:12px;color:#51676b}
+.relief-row>:first-child{text-align:left}
+.relief-row b{font-size:17px;line-height:1.45}
+.relief-row.choice{background:#e9f7f0;color:#075e55;font-weight:600}
+.relief-compare.open .choice{background:#fff5e5;color:#87410d}
+.relief-compare+.relief-caption{margin-top:-6px}
+.relief-chain{padding:0;margin:0;list-style:none}
+.relief-chain li{position:relative;display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:7px 0}
+.relief-chain li:not(:last-child):before{content:"";position:absolute;top:33px;bottom:-8px;background:#aad7cc;width:2px;left:13px}
+.relief-index{color:white;font-weight:600;background:#0c746b;line-height:28px;text-align:center;border-radius:50%}
+.relief-chain strong{font-size:14px}
+.relief-chain .link{padding:4px 0;font-size:12px}
+.relief-source{border-top:1px solid var(--line);padding-top:9px;font-size:13px}
+.relief summary{cursor:pointer;color:#135f5b;line-height:1.8}
+.relief-source p,.relief-source details{padding:6px 0}
+.relief-source details p{border-top:1px solid #e6efee}
+.relief-alert,.relief-follow{background:#fff5e4;color:#90460f;border-radius:9px;padding:12px 15px}
+.relief-follow{background:#e6f5ee;color:#085d54}
+.relief-follow p{margin-top:6px}
+.relief .tick{white-space:normal;line-height:1.65}
+@media(min-width:921px) and (max-width:1130px){
+  .dispatch-page .page-head{flex-wrap:wrap}
+  .dispatch-page .page-head .actions{gap:6px}
+}
+@media(max-width:700px){
+  .relief-dialog .dialog-body{padding:10px 12px}
+  .relief-dialog .dialog-header,.relief-dialog .dialog-actions{padding:10px 14px}
+  .relief{gap:8px}
+  .relief-inputs:not(.relief-choice){grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px}
+  .relief-inputs .field select,.relief-choice select{font-size:12px;padding-left:7px}
+  .relief-choice{gap:8px}
+  .relief-choice .link{font-size:12px}
+  .relief-row{font-size:11px;padding:4px 6px;grid-template-columns:1.22fr repeat(5,1fr)}
+  .relief-title{padding:8px 10px;font-size:11px}
+  .relief-title strong{font-size:14px}
+  .relief-row b{font-size:15px}
+  .relief-chain li{gap:3px 7px;grid-template-columns:22px 1fr;padding:5px 0}
+  .relief-chain li:not(:last-child):before{left:10px;top:29px}
+  .relief-index{line-height:22px}
+  .relief-chain .link{grid-column:2;justify-self:start;padding:0;min-height:24px}
+  .relief-chain strong{font-size:13px}
+  .relief-caption,.relief small{font-size:11px}
+}
+@media(max-width:490px){
+  .dispatch-page .page-head .actions:has(.relief-btn){gap:4px}
+  .dispatch-page .page-head .actions:has(.relief-btn) svg{display:none}
+  .dispatch-page .page-head .actions:has(.relief-btn) button{padding-inline:3px!important}
+}

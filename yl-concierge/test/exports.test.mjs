@@ -71,3 +71,54 @@ test('ZIP 包名、目录、CRC32 与 UTF-8 中文文件可按字节回读',asyn
   assert.equal(buf.readUInt16LE(buf.length-12),files.length)
   assert.equal(buf.readUInt32LE(buf.length-6),offset)
 })
+test('打印续页重复团号、标题和版本，外部输入不能进入页眉样式',()=>{
+  const group={...d,docs:true,batch:'C890FF01',qRev:2,mRev:3}
+  const files=out.materials(group,plan,q)
+  for(const [i,[,html]] of files.slice(0,5).entries()){
+    const header=html.split('@page')[1].split('@media')[0]
+    assert.ok(header.includes(out.names[i]))
+    assert.match(header,/YL-SAMPLE.*C890FF01-Q02-M03/)
+    assert.match(header,/counter\(page\).*counter\(pages\)/)
+    assert.doesNotMatch(header,/合成演示|林小禾|花生/)
+  }
+  const [[,html]]=out.quoteFiles({...group,id:'YL</style><script>"'},plan,q)
+  assert.equal(html.match(/<\/style>/g).length,1)
+  assert.doesNotMatch(html,/<script>|Q02-M03/)
+})
+
+test('团员包仅含两份同版正文，禁止混入名单、接待备注、内部价格或试算稿',()=>{
+  const group={...d,docs:true,batch:'ABCED001',qRev:1,mRev:1}
+  const all=out.materials(group,plan,q),visible=out.guestFiles(group,plan,q)
+  assert.equal(visible.length,2)
+  assert.equal(visible[0][1],all[0][1])
+  assert.equal(visible[1][1],all[3][1])
+  for(const [file,body] of visible){
+    assert.match(file,/ABCED001-Q01-M01/)
+    assert.doesNotMatch(body,/花生|林小禾|YL-01|9387|成本|预算|¥/)
+  }
+  assert.throws(()=>out.guestFiles({...group,docs:false},plan,q),/确认/)
+})
+test('本地材料核对按内容区分接收人、旧版、替换、重复、缺件和多余文件',async()=>{
+  const group={...d,docs:true,batch:'ABCED001',qRev:1,mRev:1,versions:[{q:1,m:1,time:'2026-12-17T02:31:19Z'}]}
+  const all=out.materials(group,plan,q),guest=out.guestFiles(group,plan,q)
+  const pack=list=>new File([out.materialZip(group,list)],'人工改名.zip')
+  const files=all.map(([name,value])=>new File([value],name))
+  const verify=(items,scope='internal')=>out.verifyFiles(group,plan,q,scope,items)
+  assert.ok((await verify([pack(all)])).ok)
+  assert.ok((await verify([pack(guest)],'guest')).ok)
+  assert.match((await verify([pack(all)],'guest')).issues.join(),/勿转给团员/)
+  assert.match((await verify([pack(guest)])).issues.join(),/缺少内部/)
+  assert.ok((await verify(files)).ok)
+  assert.ok((await verify([files[3],files[0]],'guest')).ok)
+  const wrong=await verify([...files.slice(0,4),files[0],new File(['内容已变'],files[4].name),...files.slice(5)])
+  assert.equal(wrong.matched,6)
+  assert.equal(wrong.missing.join(),'应急联络卡')
+  assert.equal(wrong.issues.length,2)
+  assert.match(wrong.issues.join(),/重复.*不符/)
+  assert.equal((await verify([...files],'guest')).issues.length,5)
+  const other={...group,batch:'ABCED002'}
+  assert.equal((await verify([pack(out.materials(other,plan,q))])).ok,false)
+  await assert.rejects(verify([pack(guest),files[0]]),/一个/)
+  await assert.rejects(verify([new File(['空'],'其他.pdf')]),/ZIP/)
+  assert.throws(()=>out.materialZip({...group,mRev:2},all),/本版/)
+})

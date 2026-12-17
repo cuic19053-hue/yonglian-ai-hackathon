@@ -45,36 +45,70 @@ routeLabel(
         ? "商品档案"
         : params.get("id")
           ? "仓储调度"
-          : tab === "short"
+          : tab === "work" ? "岗位待办" : tab === "short"
             ? "缺货工作台"
             : "配送总览"),
 );
 $("#sections").innerHTML = nav
   .map(
     ([k, t, i, url]) =>
-      `<a class="btn nav" ${(tab === "short" || tab === "link" ? "queue" : tab) === k ? 'aria-current="page"' : ""} href="${url}">${icon(i)}${t}</a>`,
+      `<a class="btn nav" ${(["short", "link", "work"].includes(tab) ? "queue" : tab) === k ? 'aria-current="page"' : ""} href="${url}">${icon(i)}${t}</a>`,
   )
   .join("");
 $("#closeDialog").innerHTML = icon("x");
 $("#cancel").onclick = $("#closeDialog").onclick = () => dialog.close();
 function modal(name, html, submit, run, wide = false) {
+  let verify = null;
+  $("#fields").inert = false;
   $("#modalTitle").textContent = name;
   $("#fields").innerHTML = html;
   $("#error").textContent = "";
   $("#ok").textContent = submit;
+  $("#ok").formNoValidate = false;
   $("#ok").hidden = !run;
   $("#cancel").textContent = run ? "取消" : "关闭";
   dialog.classList.toggle("wide", wide);
-  $("#form").onsubmit = async (e) => {
+  $("#form").onsubmit = async function submitForm(e) {
     e.preventDefault();
-    if (!run || loading) return;
+    if (!run || loading || $("#ok").hidden) return;
+    const current = () => dialog.open && $("#form").onsubmit === submitForm;
     const data = Object.fromEntries(new FormData(e.target));
     loading = true;
     $("#ok").disabled = true;
     try {
-      await run(data);
-      dialog.close();
+      if (!verify) {
+        try {
+          await run(data);
+          if (current()) dialog.close();
+          return;
+        } catch (err) {
+          if (!current() || !err.verify) throw err;
+          verify = err.verify;
+          $("#fields").inert = true;
+          $("#ok").formNoValidate = true;
+          $("#ok").textContent = "核对保存结果";
+        }
+      }
+      // Until we know which version is saved, this button can only read.
+      $("#error").textContent = "未收到回执，正在核对本单版本…";
+      const result = await verify();
+      if (!current()) return;
+      $("#fields").inert = false;
+      if (result.details) {
+        $("#modalTitle").textContent = "核对保存结果";
+        $("#fields").innerHTML = result.details;
+        $("#ok").hidden = true;
+        $("#cancel").textContent = "返回作业";
+        $("#cancel").focus();
+      } else {
+        verify = null;
+        $("#ok").formNoValidate = false;
+        $("#ok").textContent = submit;
+      }
+      $("#error").textContent = result.message;
+      $("#error").scrollIntoView({ block: "nearest" });
     } catch (err) {
+      if (!current()) return;
       $("#error").textContent = err.message;
       $("#error").scrollIntoView({ block: "nearest" });
     } finally {
@@ -166,6 +200,8 @@ async function matching(doc) {
         ...r,
         sku: previous?.sku || r.sku,
         converted: previous?.converted || "",
+        first: doc.rows[i].first,
+        first_converted: "",
         reason: previous ? "原单选择" : r.reason,
       };
     }),
@@ -193,7 +229,7 @@ async function matching(doc) {
  <div class="matchCount" id="progress" aria-live="polite"></div></div>
  <div class="mapLine labels"><div>客户商品 / 编码</div><div>订购量</div><div></div><div>内部商品 / 编码</div><div>匹配依据</div><div>入单数量</div></div>
  <div id="maps"></div>
- <div class="foot"><label class="check"><input id="remember" type="checkbox" checked>记住该客户的商品对应关系</label><div class="inline">${btn("nextIssue", "下一项待核", "arrowR")}${btn("accept", "确认映射并建单", "check", true)}</div></div></section>
+ <div class="foot"><label class="check"><input id="remember" type="checkbox" checked>仅记住无规格疑问的商品对应关系，不保存换算比例</label><div class="inline">${btn("nextIssue", "下一项待核", "arrowR")}${btn("accept", "确认映射并建单", "check", true)}</div></div></section>
  <p class="hint">支持 CSV 和 XLSX 首张表，每次一张订单。示例订单独立演示，不占用实际库存。确认后仅保存在本机。</p>`;
   if (doc.revise || doc.chat)
     $('[data-do="accept"]').lastChild.textContent = "确认新版映射";
@@ -277,9 +313,26 @@ function unitDiff(r, p) {
       r.unit.normalize("NFKC").toLowerCase()
   );
 }
+const normal = value => (value || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+const requiresMapping = r => !r.sku && new Set(goods
+  .filter(g => normal(g.name) === normal(r.name) || g.aliases.some(a => normal(a) === normal(r.name)))
+  .map(g => normal(g.spec))).size > 1;
+function reviewReason(r, p) {
+  return r.spec_warning || (r.spec && p && normal(r.spec) !== normal(p.spec) ? "规格不符，核对原表" : "");
+}
+function separateFirst(r, p) {
+  return r.first && p && r.first.unit !== p.unit;
+}
+function badFirst(r, p) {
+  if (!separateFirst(r, p)) return false;
+  const cap = Number(r.first_converted), total = Number(unitDiff(r,p) ? r.converted : r.qty);
+  return !(cap > 0 && cap <= total) ||
+    (r.first.unit === r.unit && r.first.qty < r.qty && cap === total);
+}
 function invalid(r) {
   const p = store.get(r.sku);
-  return !p || (unitDiff(r, p) && !(Number(r.converted) > 0));
+  return !p || (!!reviewReason(r, p) && !r.spec_review) ||
+    (unitDiff(r, p) && !(Number(r.converted) > 0)) || badFirst(r, p);
 }
 function progress() {
   const count = school.rows.filter(invalid).length;
@@ -293,11 +346,14 @@ function paintRows() {
       const p = store.get(r.sku),
         bad = invalid(r);
       return `<div class="mapLine ${bad ? "pending" : ""}" id="row${i}">
- <div class="ori"><b>${esc(r.name)}</b>${school.chat ? "" : ` <button class="fixRow" data-do="correct:${i}">${icon("edit", 12)}${r.raw ? "已纠正" : "纠错"}</button>`}<small>${esc([r.code, r.spec].filter(Boolean).join("　") || "未填写编码")}</small></div><div class="amt">${amountText(r.qty, r.unit)}</div>
+ <div class="ori"><b>${esc(r.name)}</b>${school.chat ? "" : ` <button class="fixRow" data-do="correct:${i}">${icon("edit", 12)}${r.raw ? "已纠正" : "纠错"}</button>`}<small>${esc([r.code, r.spec].filter(Boolean).join("　") || (school.chat ? "原话未列规格" : "未填写编码"))}</small></div><div class="amt">${amountText(r.qty, r.unit)}</div>
  <div class="arrow">${icon("arrow", 20)}</div>
  <button class="selectSku" data-do="select:${i}">${p ? product(p.name, [p.sku, p.spec].filter(Boolean).join("　"), p) : "<strong>选择内部商品</strong>"}${icon("down", 16)}</button>
- <div class="why">${tag(esc(r.reason), bad ? "amber" : "green")}</div>
- <div class="converted">${unitDiff(r, p) ? `<input ${numAttr} aria-label="换算后的${esc(p.unit)}数" data-convert="${i}" placeholder="换算" value="${esc(r.converted)}"> ${esc(p.unit)}` : p ? amountText(r.qty, p.unit) : "待核对"}</div></div>`;
+ <div class="why">${tag(esc(reviewReason(r, p) || r.reason), bad ? "amber" : "green")}</div>
+ <div class="converted">${unitDiff(r, p) ? `<input ${numAttr} aria-label="整单换算后的${esc(p.unit)}数" data-convert="${i}" placeholder="整单" value="${esc(r.converted)}"> ${esc(p.unit)}` : p ? amountText(r.qty, p.unit) : "待核对"}</div>
+ ${separateFirst(r,p) ? `<label class="firstConvert">客户原话「${esc(r.first.text)}」 · 首批 ${amountText(r.first.qty, r.first.unit)}，请单独核实首批换算量
+   <span><input ${numAttr} data-first="${i}" aria-label="首批换算量" placeholder="首批" value="${esc(r.first_converted)}"> ${esc(p.unit)}</span></label>` : ""}
+ ${p && reviewReason(r,p) ? `<label class="check packCheck"><input type="checkbox" data-review="${i}" ${r.spec_review ? "checked" : ""}>已核实第 ${esc(r.line)} 行按 ${esc(p.sku)} · ${esc(p.spec || "未列规格")} / ${esc(p.unit)} 供货，仅本单有效</label>` : ""}</div>`;
     })
     .join("");
   progress();
@@ -342,7 +398,9 @@ function nextIssue() {
   const row = $("#row" + i);
   row.scrollIntoView({ block: "center" });
   if (!store.has(school.rows[i].sku)) choose(i);
-  else row.querySelector("input").focus();
+  else (row.querySelector("[data-review]:not(:checked)") ||
+        row.querySelector("[data-convert]:invalid") || row.querySelector("[data-first]") ||
+        row.querySelector("input")).focus();
   return true;
 }
 function accept() {
@@ -352,7 +410,8 @@ function accept() {
     `<p>${esc(school.customer)} · ${esc(school.external)}</p><div class="confirmList">${school.rows
       .map((r) => {
         const p = store.get(r.sku);
-        return `<div><span>${esc(r.name)} ${amountText(r.qty, r.unit)}</span>${icon("arrow", 14)}<b>${esc(p.name)} ${esc(p.spec)}　${amountText(unitDiff(r, p) ? r.converted : r.qty, p.unit)}</b></div>`;
+        const first = separateFirst(r,p) ? `<div><span>首批 ${amountText(r.first.qty,r.first.unit)}</span>${icon("arrow",14)}<b>首批 ${amountText(r.first_converted,p.unit)}</b></div>` : "";
+        return `<div><span>${esc(r.name)} ${amountText(r.qty, r.unit)}</span>${icon("arrow", 14)}<b>${esc(p.name)} ${esc(p.spec)}　${amountText(unitDiff(r, p) ? r.converted : r.qty, p.unit)}</b></div>` + first;
       })
       .join("")}</div><p>请核对以上商品与数量。确认后可分配库存。</p>`,
     "确认并安排配送",
@@ -367,15 +426,18 @@ function accept() {
   );
 }
 
+const allocation = r => order?.plan?.lines.find(t => t.line === r.line);
+const warehouseSpec = r => r.spec || (allocation(r)?.stock_spec ? "档案 " + allocation(r).stock_spec : "");
 const skuFor = (r) =>
-  r.sku ||
+  r.sku || allocation(r)?.stock_sku ||
   (store.get(defaultSku.get(r.name))?.unit === r.unit
     ? defaultSku.get(r.name)
     : "");
 const stockKey = (r) => JSON.stringify([skuFor(r) || r.name, r.unit]);
 const rowStock = (r) => {
   const g = store.get(skuFor(r));
-  if (order.demo) return demoFree.get(r.name) ?? r.qty;
+  if (order.demo && g?.sku === defaultSku.get(r.name) && g?.unit === r.unit)
+    return demoFree.get(r.name) ?? r.qty;
   return g?.unit === r.unit ? g.free : null;
 };
 const flowLink = (kind, text) =>
@@ -391,13 +453,15 @@ function queueList() {
         oid(t.id),
         t.owner,
         ...t.waitOwners,
+        ...t.onRoad.flatMap(x => [x.trip, x.driver, x.name]),
         ...t.missing.map((x) => x.name),
       ]
         .join(" ")
         .toLowerCase()
         .includes(filter) &&
       (!type ||
-        (type === "alert"
+        (type === "road" ? t.onRoad.length :
+        type === "alert"
           ? t.alert
           : type === "pending"
             ? !["已签收", "已取消"].includes(t.status)
@@ -408,12 +472,15 @@ function queueList() {
     list
       .map((t) => {
         const missing = t.missing[0];
-        return `<a class="queueItem" href="?id=${t.id}"><div><h3>${esc(t.customer)} ${t.demo ? tag("模拟", "gray") : ""}</h3><small>${oid(t.id)}　${t.external ? esc(t.external) : "消息接单"}</small></div>
+        const road = t.onRoad.find(x => [x.trip, x.name, x.driver].join(" ").toLowerCase().includes(filter)) || t.onRoad[0];
+        const href = road && (type === "road" || filter) ?
+          `?tab=link&id=${t.id}&line=${encodeURIComponent(road.line)}` : "?id="+t.id;
+        return `<a class="queueItem" href="${href}"><div><h3>${esc(t.customer)} ${t.demo ? tag("模拟", "gray") : ""}</h3><small>${oid(t.id)}　${t.external ? esc(t.external) : "消息接单"}</small></div>
  <div>${tag(t.status, t.status === "已签收" ? "green" : t.status === "待调货" ? "amber" : "blue")} ${t.alert ? tag(t.alert, "amber") : ""}</div>
  <div><b>${missing ? esc(missing.name) + " " + amountText(missing.qty, missing.unit) : t.status === "待分配" ? "待核库存" : "无缺货"}</b>
  <small>${missing ? (missing.eta ? showTime(missing.eta) + " 到仓" : "未安排到仓") + (t.missing.length > 1 ? " 等 " + t.missing.length + " 行" : "") : ""}</small></div>
  <div>${esc(t.owner || "未分配")}<small>${t.due ? showTime(t.due) + " 前送达" : "等待确认交期"}</small></div>
- <div><b>${t.total ? t.total - t.todo + " / " + t.total + " 行已签收" : "整单已取消"}</b><div class="track"><i style="width:${(100 * (t.total - t.todo)) / (t.total || 1)}%"></i></div></div>${icon("arrowR")}</a>`;
+ <div><b>${t.total ? t.total - t.todo + " / " + t.total + " 行已签收" : "整单已取消"}</b>${road ? `<small>${esc(road.driver)} · ${esc(road.name)}待签 ${amountText(road.remaining,road.unit)}${t.onRoad.length>1 ? " · 共 "+t.onRoad.length+" 笔在途" : ""}</small>` : ""}<div class="track"><i style="width:${(100 * (t.total - t.todo)) / (t.total || 1)}%"></i></div></div>${icon("arrowR")}</a>`;
       })
       .join("") ||
     '<div class="empty"><h3>没有符合条件的订单</h3><p>请调整筛选，或先在接单台确认订单。</p><a href="?tab=school">试用阳光订单示例</a></div>';
@@ -441,12 +508,13 @@ async function dashboard() {
       "调货配送",
       "已确认的订单会出现在这里。先处理可能延迟的订单，再核对到仓和签收记录。",
       btn("refresh", "刷新", "refresh") +
+        ((await environment).sandbox ? '<a class="btn" href="?tab=work">岗位待办</a>' : "") +
         shortLink() +
         '<a class="btn" href="?tab=link">' +
         icon("wave", 16) +
         "消息联动</a>",
     ) +
-    `<section class="paper"><div class="toolbar"><div class="search">${icon("search")}<input type="search" id="filter" placeholder="搜索客户、订单号、缺货商品或负责人" aria-label="搜索配送单"></div><select id="status" aria-label="配送进度"><option value="">全部进度</option><option value="alert">异常提醒（${alerts}）</option><option value="pending">未完成</option>${["改单待核", "待分配", "待调货", "待到仓", "待配送", "待签收", "已签收", "已取消"].map((t) => "<option>" + t + "</option>").join("")}</select><b id="count"></b></div><div class="boardHead"><span>客户与单号</span><span>处理进度</span><span>待调入商品</span><span>计调与送达时间</span><span>签收进度</span></div><div id="list"></div></section>`;
+    `<section class="paper"><div class="toolbar"><div class="search">${icon("search")}<input type="search" id="filter" placeholder="搜索客户、单号、车次、配送员或商品" aria-label="搜索配送单"></div><select id="status" aria-label="配送进度"><option value="">全部进度</option><option value="alert">异常提醒（${alerts}）</option><option value="pending">未完成</option><option value="road">在途待回单</option>${["改单待核", "待分配", "待调货", "待到仓", "待配送", "待签收", "已签收", "已取消"].map((t) => "<option>" + t + "</option>").join("")}</select><b id="count"></b></div><div class="boardHead"><span>客户与单号</span><span>处理进度</span><span>待调入商品</span><span>计调与送达时间</span><span>签收进度</span></div><div id="list"></div></section>`;
   $("#filter").oninput = $("#status").onchange = queueList;
   queueList();
 }
@@ -477,7 +545,11 @@ function summary() {
       (order.external ? "阳光平台 " + esc(order.external) : "消息接单") +
       "　V" +
       order.version,
-    order.plan?.lines.some((t) => t.amend)
+    !order.plan && order.rows.some(requiresMapping)
+      ? tag("多种规格 · 暂停分配", "amber")
+      : pendingInstruction()
+      ? tag("留言待核 · 暂停出单", "amber")
+      : order.plan?.lines.some((t) => t.amend)
       ? tag(
           order.plan.lines.some((t) => t.amend?.cancel)
             ? "取消待核 · 暂停出单"
@@ -494,6 +566,18 @@ function summary() {
   );
 }
 function planning() {
+  if (order.demo && order.rows.some(r => firstTrip(r) === 0)) {
+    root.innerHTML = summary() + `<div class="paper impact">首批商品或单位已变，请重新核实。<a class="btn primary" href="?tab=school&chat=${order.id}">核对首批</a></div>`;
+    return;
+  }
+  if (order.rows.some(requiresMapping)) {
+    root.innerHTML = summary() + `<div class="paper impact">同名商品有多个包装。<a class="btn primary" href="?tab=school&chat=${order.id}">核对内部商品</a></div>`;
+    return;
+  }
+  if (pendingInstruction()) {
+    root.innerHTML = summary() + '<div class="paper impact">客户留言待核，请在消息联动页核实后再分配。</div>';
+    return;
+  }
   const seen = new Set();
   root.innerHTML =
     summary() +
@@ -563,9 +647,28 @@ function balance(t) {
     sign: calc(t.sent - t.signed),
   };
 }
+function pendingInstruction(line) {
+  return order.messages.find(({ id, intent }) =>
+    intent?.review && !Object.hasOwn(order.link_reviews || {}, id) &&
+    (!line || !intent.target || line === intent.target),
+  );
+}
+function firstMessage(s, r) {
+  return s.messages.findLast(({ intent }) => intent?.kind === "partial" && intent.line === r.line);
+}
+function firstTrip(r, t) {
+  if (!r || r.cancelled || t?.sent || t?.amend || pendingInstruction(r.line)) return null;
+  const m = firstMessage(order,r);
+  if (!m) return null;
+  const it = m.intent, checked = r.first_review;
+  if (it.unit === r.unit && [r.name,r.origin?.name].includes(it.name)) return Math.min(it.qty,r.qty);
+  if (checked?.mid === m.id && checked.unit === r.unit) return Math.min(checked.qty,r.qty);
+  return order.demo ? 0 : null;
+}
 function lineStatus(r, t) {
   const v = balance(t);
   if (r.cancelled) return "已取消";
+  if (pendingInstruction(r.line)) return "留言待核";
   if (t.amend) return t.amend.cancel ? "取消待核" : "改单待核";
   if (t.signed === r.qty) return "已签收";
   if (v.receive > 0) return t.source ? "待到仓" : "待调货";
@@ -582,6 +685,9 @@ function alertText(t) {
     if (t.eta > order.plan.due) return "预计到仓晚于承诺送达";
   }
   return "";
+}
+function minimumTotal(t) {
+  return Math.max(t.sent, calc(t.arrived + (t.min_base_sent || 0)));
 }
 function adjustment(op) {
   const [r, t] = lineData(),
@@ -613,12 +719,12 @@ function adjustment(op) {
         "",
         numAttr.replace('min="0.000001"', "") +
           ' min="' +
-          Math.max(0.000001, t.sent, t.arrived) +
+          Math.max(0.000001, minimumTotal(t)) +
           '" max="' +
           calc(r.qty - 0.000001) +
           '"',
       ) +
-      '<div class="impact" id="delta">申请后暂停本行。已发及已到仓数量不可冲销。</div>';
+      `<div class="impact" id="delta">实物下限 ${minimumTotal(t)}${u}。后到仓的货不能抵扣先前发车。</div>`;
   } else {
     info +=
       '<div class="impact">改为 ' +
@@ -679,7 +785,7 @@ function adjustment(op) {
           " · 减调 " +
           calc(r.qty - q - refund) +
           r.unit
-        : "请输入小于原订购量且不低于已发和已到仓量的正数";
+        : "请输入小于原订购量且不低于实物下限 " + minimumTotal(t) + r.unit + " 的正数";
     };
 }
 function nextTask(r, t, v) {
@@ -955,7 +1061,7 @@ function detail() {
       (order.rows.some((r) => r.cancelled)
         ? " · " + order.rows.filter((r) => r.cancelled).length + " 行已取消"
         : "");
-  $("#release").innerHTML = plan.lines.some(
+  $("#release").innerHTML = pendingInstruction() || plan.lines.some(
     (t, i) =>
       t.source || t.picked || t.amend || order.rows[i].original_qty != null,
   )
@@ -1038,7 +1144,7 @@ function detail() {
   const task = (op, label, qty, ico) =>
     `<button class="task" data-do="step:${op}">${icon(ico)}<b>${label}</b><span>${qty} ${unit}</span>${icon("arrowR", 15)}</button>`;
   $("#operations").innerHTML =
-    `<div class="inline"><h2>作业指令</h2>${tag(lineStatus(r, t), v.receive ? "amber" : "green")}</div><p>${esc(["行号 " + r.line, skuFor(r), r.spec].filter(Boolean).join(" · "))}</p>
+    `<div class="inline"><h2>作业指令</h2>${tag(lineStatus(r, t), v.receive ? "amber" : "green")}</div><p>${esc(["行号 " + r.line, skuFor(r), warehouseSpec(r)].filter(Boolean).join(" · "))}</p>
  ${late ? `<div class="alert">${icon("alert", 16)}${late}</div>` : ""}
  <div class="balanceBar"><div><span>${v.receive ? (t.source ? "待到仓" : "调货缺口") : "到货进度"}</span><strong>${r.cancelled ? "已取消" : v.receive || "已备齐"}<small>${v.receive ? " " + unit : ""}</small></strong></div><div class="meter" aria-label="备齐比例"><i style="width:${(100 * (r.qty - v.receive)) / (r.qty || 1)}%"></i></div></div><div class="allocation"><div><span>库存预留</span><b>${t.base} ${unit}</b></div>
  <div><span>已到仓 / 需调货</span><b>${t.arrived} / ${t.short} ${unit}</b></div></div>
@@ -1046,7 +1152,7 @@ function detail() {
  <div class="taskList">
  ${
    t.amend
-     ? `<div class="impact">${t.amend.cancel ? "申请取消" : "申请改为 " + t.amend.qty + unit} · 待退拣 ${t.amend.back}${unit}<br>${esc(t.amend.note)}</div>${btn("approve", t.amend.cancel ? "复核取消" : "复核退拣与预留", "check", true)}${btn("reject", "撤回申请", "undo")}`
+     ? `<div class="impact">${t.amend.cancel ? "申请取消" : "申请改为 " + t.amend.qty + unit} · 待退拣 ${t.amend.back}${unit}<br>${esc(t.amend.note)}</div>${btn("approve", t.amend.cancel ? "复核取消" : "复核退拣与预留", "check", true)}${btn("reject", "撤回申请", "undo")}${v.sign ? task("sign", "登记在途签收", v.sign, "check") : ""}`
      : `${v.receive && !t.source ? task("request", "安排调货", v.receive, "truck") : ""}
  ${v.receive && t.source ? task("receive", t.batch ? "去整批到仓" : "登记到仓", v.receive, "box") : ""}
  ${v.pick ? task("pick", t.sent ? "补拣" : "确认拣货", v.pick, "box") : ""}
@@ -1056,18 +1162,35 @@ function detail() {
  </div>
  ${!r.cancelled && t.signed === r.qty ? '<div class="clear">' + icon("circle") + "本行已全部签收</div>" : ""}
  <div class="lineFoot">${!t.amend && t.sent < r.qty ? btn("amend", "申请减量", "edit") : ""}${btn("next", "下一待办行", "arrow")}</div>`;
+  if (pendingInstruction(r.line)) {
+    $("#directive").innerHTML = '<span>暂停备货与发车</span><a class="btn primary" href="' + $(".goLink").href + '">核对客户原话</a>';
+    $("#operations .taskList").innerHTML =
+      '<p>消息待核，保留原订量和已发记录。</p>' +
+      (v.sign ? task("sign", "登记在途签收", v.sign, "check") : "") +
+      (t.amend ? btn("reject", "撤回原申请", "undo") : "");
+    $("#operations [data-do=amend]")?.remove();
+    $('#operations [data-do="step:request"]')?.remove();
+  } else if (firstTrip(r, t) === 0) {
+    $("#directive").innerHTML = '<span>首批单位或商品已变，需核实后补录首批要求</span><a class="btn primary" href="' + $(".goLink").href + '">核对原话</a>';
+    $('#operations [data-do="step:send"]')?.remove();
+  } else if (firstTrip(r, t) && v.send) {
+    $('#operations [data-do="step:send"] span').textContent =
+      "首批 " + Math.min(v.send, firstTrip(r, t)) + r.unit;
+  }
   $('[data-do="next"]').hidden = !plan.lines.some(
     (t, i) => i !== active && t.signed < order.rows[i].qty,
   );
   showWorld();
 }
 async function change(payload) {
-  const fresh = await api("dispatch", {
-    id: order.id,
-    version: order.version,
-    ...payload,
-  });
-  order = fresh;
+  const request = { id: order.id, version: order.version, ...payload };
+  try {
+    order = await api("dispatch", request);
+  } catch (err) {
+    if (tab === "link" && order.demo && err.missingReceipt)
+      err.verify = () => bridge.verifyDispatch(request);
+    throw err;
+  }
   if (tab === "link") return bridge.saved(payload);
   if (order.plan) {
     if (payload.op === "plan")
@@ -1101,6 +1224,12 @@ async function change(payload) {
   $("#route").textContent = "计调配送 / 仓储调度　已保存 V" + order.version;
   $("#route").setAttribute("role", "status");
 }
+function tripsFor(t) {
+  return t?.trips || (t?.sent ? [{ id: "legacy", driver: "旧记录未分车", qty: t.sent, signed: t.signed, proofs: [] }] : []);
+}
+function inTransit(t) {
+  return tripsFor(t).filter(run => run.signed < run.qty);
+}
 function step(op, suggested) {
   const [r, t] = lineData(),
     v = balance(t);
@@ -1115,9 +1244,17 @@ function step(op, suggested) {
     receive: "收货人",
     pick: "拣货人（选填）",
     send: "配送员及车次",
-    sign: "签收人或回单号",
+    sign: order.demo ? "签收人或凭证说明" : "签收人或回单号",
   }[op];
-  const qty = op === "request" ? v.receive : v[op];
+  const limit = op === "send" && order.demo && firstTrip(r, t);
+  const qty = limit ? Math.min(limit, v.send) : op === "request" ? v.receive : v[op];
+  if (limit) suggested = qty;
+  const signing = op === "sign" && order.demo;
+  const open = signing ? inTransit(t) : [];
+  const vehicle = signing ?
+    `<label>核对签收车次<select name="trip" required>${open.length > 1 ? '<option value="">请选择回单对应车次</option>' : ""}
+      ${open.map(x => `<option value="${esc(x.id)}">${esc(x.id)} · ${esc(x.driver)} · 未签 ${calc(x.qty-x.signed)}${esc(r.unit)}</option>`).join("")}
+     </select></label>` : "";
   const detail =
     op === "request"
       ? field(
@@ -1133,7 +1270,7 @@ function step(op, suggested) {
           t.eta || time(120),
           'type="datetime-local" required',
         )
-      : field(
+      : vehicle + field(
           "qty",
           "本次数量（" + esc(r.unit) + "）",
           suggested ?? qty,
@@ -1152,6 +1289,7 @@ function step(op, suggested) {
             : "",
           (op === "pick" ? "" : "required ") + "maxlength=100",
         ) +
+        (signing ? field("proof", "独立回单号（选填，同一行防重）", "", "maxlength=60") : "") +
         (op === "receive"
           ? field(
               "receipt",
@@ -1169,7 +1307,7 @@ function step(op, suggested) {
           : "");
   modal(
     title,
-    `<p>${esc(r.name)} · ${suggested != null ? "客户首批要求，本次建议 " + suggested + " " + esc(r.unit) + "，" : ""}本次上限 ${qty} ${esc(r.unit)}<br>承诺送达　${showTime(order.plan.due)}</p>${detail}<div id="impact" class="impact" role="status"></div>`,
+    `<p>${esc(r.name)} · ${suggested != null ? "客户首批要求，本次建议 " + suggested + " " + esc(r.unit) + "，" : ""}${open.length > 1 ? "本行在途" : "本次上限"} ${qty} ${esc(r.unit)}<br>承诺送达　${showTime(order.plan.due)}</p>${detail}<div id="impact" class="impact" role="status"></div>`,
     title,
     (data) => change({ op, line: t.line, ...data }),
   );
@@ -1188,6 +1326,10 @@ function step(op, suggested) {
     const el = $("#fields [name=qty]"),
       q = el.valueAsNumber,
       u = r.unit;
+    if (signing && !$("#fields [name=trip]").value) {
+      $("#impact").textContent = "有多车在途，请先对照回单选车，再登记该车签收量。";
+      return;
+    }
     $("#impact").textContent = el.validity.valid
       ? {
           receive:
@@ -1212,24 +1354,126 @@ function step(op, suggested) {
             calc(r.qty - t.sent - q) +
             u,
           sign:
-            "签收后累计 " +
+            (signing ? "本车仍欠 " + calc(Number(el.max) - q) + u + "，" : "") +
+            "本行累计已签 " +
             calc(t.signed + q) +
             u +
             "，剩余待签 " +
             calc(r.qty - t.signed - q) +
             u,
         }[op]
-      : "请填写不超过 " + qty + u + " 的正数";
+      : "请填写不超过 " + el.max + u + " 的正数";
   };
+  if (signing) {
+    const select = $("#fields [name=trip]"), amount = $("#fields [name=qty]");
+    const review = document.body.classList.contains("sandbox") && open.every(x=>x.id!=="legacy")
+      ? shiftBook.advice(order, r, select, amount, impact) : null;
+    select.onchange = () => {
+      const run = open.find(x => x.id === select.value);
+      amount.disabled = !run;
+      amount.value = amount.max = run ? String(calc(run.qty - run.signed)) : "";
+      review?.();
+      impact();
+    };
+    select.onchange();
+  }
   $("#fields [name=qty],#fields [name=eta]").oninput = impact;
   impact();
 }
 
+function prepTools() {
+  if (!order.demo || !order.plan) return "";
+  if (pendingInstruction() || order.plan.lines.some(t => t.amend))
+    return '<div class="impact">订单暂停中。手中的备货单先停用，原话及实物复核后再取新版。</div>';
+  if (order.rows.every(r => r.cancelled)) return '<div class="impact">已整单取消，请停用原备货单。</div>';
+  return `<section class="prepTools">
+     <b>${oid(order.id)} · V${order.version}　仓库核版</b>
+     <p>选择本机下载的原始备货 CSV，在浏览器中逐字节比对，不上传文件。</p>
+     <div class="inline">${flowLink("prep", "下载当前备货单")}
+       <button type="button" class="btn" id="checkPrep">核对手中 CSV</button>
+       <input type="file" id="prepFile" accept=".csv" hidden>
+     </div>
+     <output id="prepResult" role="status"></output>
+   </section>`;
+}
+
+function bindPrepCheck() {
+  const input = $("#prepFile");
+  if (!input) return;
+  const result = $("#prepResult"), button = $("#checkPrep");
+  const { id, version } = order;
+  const stamp = oid(id) + " · V" + version;
+  const original = $('.prepTools a');
+  let checking = false, invalid = false;
+  function tell(message, status = "bad") {
+    result.textContent = message;
+    result.dataset.status = status;
+  }
+  async function stillCurrent() {
+    try {
+      const current = await api("link/watch?id=" + id);
+      if (current.version === version && !invalid) return true;
+      tell("当前已到 V" + current.version + "，请关闭记录并刷新订单，停用旧单。");
+    } catch {
+      tell("本机连接中断，无法核对版本。请恢复连接后刷新。");
+    }
+    invalid = true;
+    original.removeAttribute("href");
+    original.setAttribute("aria-disabled", "true");
+    button.disabled = true;
+    return false;
+  }
+  const timer = setInterval(() => {
+    if (!invalid && !checking && !document.hidden) stillCurrent();
+  }, 2500);
+  dialog.addEventListener("close", () => clearInterval(timer), {once: true});
+  button.onclick = () => input.click();
+  input.onchange = async () => {
+    const file = input.files[0];
+    input.value = "";
+    if (!file || checking || invalid) return;
+    if (!file.size || file.size > 5 * 1024 * 1024 || !/\.csv$/i.test(file.name))
+      return tell("请选择 5 MB 内的非空备货 CSV 原件。");
+    checking = button.disabled = true;
+    tell("正在核对当前备货单…", "busy");
+    try {
+      const [bytes, res] = await Promise.all([
+        file.arrayBuffer(), fetch(original.href, {cache:"no-store", signal:AbortSignal.timeout(10000)}),
+      ]);
+      if (!res.ok) throw Error();
+      const expected = new Uint8Array(await res.arrayBuffer()), local = new Uint8Array(bytes);
+      if (!await stillCurrent()) return;
+      const equal = local.length === expected.length && expected.every((v, i) => local[i] === v);
+      if (equal) {
+        tell(stamp + " · 与当前备货单原件一致。实物数量仍须清点。", "ok");
+      } else {
+        const header = new TextDecoder().decode(local.slice(0, 1024));
+        const other = /^订单号,行号,备货单号,[^\n]*\n(YR-\d+),/.exec(header)?.[1];
+        tell((other && other !== oid(id) ? "单号不同，手中为 " + other : "可能是旧版、内容不同或已另存") +
+          "。请停用此文件，重新下载 " + stamp + " 复核。");
+      }
+    } catch {
+      if (await stillCurrent()) tell("无法比对，请重新下载原件后再核。");
+    } finally {
+      checking = false;
+      button.disabled = invalid;
+    }
+  };
+}
+
 async function historyLog() {
   const events = await api("history?id=" + order.id);
+  const tripLink = order.demo && order.plan?.lines.some(t => t.sent)
+    ? flowLink("trips", "下载车次回单") : "";
+  const pair = order.comparison;
+  const archived = pair
+    ? `<div class="impact">第 ${esc(pair.line)} 行 · 改单前 V${pair.before} → 复核后 V${pair.after}
+       <br>原订单和原备货同版。历史凭证仅供模拟复算，请勿重复退拣或发车。
+       <p><a class="btn" href="/api/comparison?id=${order.id}&v=${order.version}">${icon("download", 15)}下载三份改单凭证 ZIP</a></p></div>`
+    : order.comparison_notice ? `<p>${esc(order.comparison_notice)}</p>` : "";
   modal(
     "处理记录",
-    `${order.plan ? flowLink("ledger", "下载逐笔流水") : ""}<div class="audit">${events
+    `${prepTools()}${order.plan ? flowLink("ledger", "下载逐笔流水") : ""}${tripLink}${archived}<div class="audit">${events
       .filter(([v]) => v <= order.version)
       .map(
         ([v, at, title, changes]) =>
@@ -1239,6 +1483,7 @@ async function historyLog() {
     "",
     null,
   );
+  bindPrepCheck();
 }
 async function action(key) {
   const [op, a, b] = key.split(":");
@@ -1391,7 +1636,9 @@ async function action(key) {
       const g = goods[+b],
         r = school.rows[+a];
       r.sku = g.sku;
+      r.spec_review = false;
       r.converted = "";
+      r.first_converted = "";
       r.reason = unitDiff(r, g) ? "请核对单位" : "人工指定";
       dialog.close();
       paintRows();
@@ -1471,15 +1718,26 @@ document.addEventListener("click", (e) => {
   action(target.dataset.do).catch((e) => toast(e.message));
 });
 root.addEventListener("input", (e) => {
-  const i = e.target.dataset.convert;
+  if (e.target.dataset.review != null) {
+    const r = school.rows[+e.target.dataset.review];
+    r.spec_review = e.target.checked;
+    e.target.closest(".mapLine").classList.toggle("pending", invalid(r));
+    e.target.closest(".mapLine").querySelector(".why").innerHTML =
+      tag(esc(reviewReason(r, store.get(r.sku))), invalid(r) ? "amber" : "green");
+    progress();
+    return;
+  }
+  const i = e.target.dataset.convert ?? e.target.dataset.first;
   if (i == null) return;
   const r = school.rows[+i];
-  r.converted = e.target.value;
+  if (e.target.dataset.first != null) r.first_converted = e.target.value;
+  else r.converted = e.target.value;
   const bad = invalid(r),
     el = $("#row" + i);
   el.classList.toggle("pending", bad);
   el.querySelector(".why").innerHTML = tag(
-    bad ? "请填写换算量" : "手动换算",
+    bad ? (!r.spec_review && reviewReason(r, store.get(r.sku)) ||
+      (badFirst(r,store.get(r.sku)) ? "核对首批与总量" : "请填写换算量")) : "手动换算",
     bad ? "amber" : "green",
   );
   progress();
@@ -1528,6 +1786,7 @@ $("#upload").onchange = async (e) => {
 async function start() {
   await Promise.all([refreshStock(), environment]);
   if (tab === "link") await bridge.start();
+  else if (tab === "work" && (await environment).sandbox) await startWorklist();
   else if (tab === "short") await board();
   else if (tab === "goods") showGoods();
   else if (tab === "school") {
@@ -1545,11 +1804,11 @@ async function start() {
         demo: s.demo,
         version: s.version,
         mapped: !!s.message_rows,
-        rows: original.map((r, i) => ({
-          ...r,
-          sku: s.rows[i].sku,
-          converted: s.rows[i].qty,
-        })),
+        rows: original.map((r, i) => {
+          const m = s.demo && firstMessage(s, r);
+          return { ...r, sku: s.rows[i].sku, converted: s.rows[i].qty,
+            first: m ? { text: m.text, unit: m.intent.unit, qty: m.intent.qty } : null };
+        }),
       });
     } else if (id) {
       const s = await api("order?id=" + id);

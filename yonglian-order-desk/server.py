@@ -61,6 +61,9 @@ def init():
             "CREATE TABLE IF NOT EXISTS examples(token TEXT PRIMARY KEY, oid INTEGER)"
         )
         flow.setup(db)
+        if SANDBOX:
+            import shift_review
+            shift_review.setup(db)
         if not db.execute("SELECT 1 FROM orders").fetchone():
             create(db, "永联学校食堂", True)
 
@@ -104,8 +107,12 @@ def ingest(
     manual=False,
     sample_info=None,
     delivery_note=False,
+    simulation=False,
+    event_id="",
 ):
     intent = linking.instruction(text, confirmed=s["confirmed"])
+    if simulation:
+        intent = linking.simulation_intent(s, text, intent)
     if s["confirmed"] and not (delivery_note and intent):
         raise ValueError("请先重新打开草稿")
     if not text.strip() or len(text) > 10000:
@@ -124,6 +131,8 @@ def ingest(
         sample=sample,
         manual=manual,
     )
+    if event_id:
+        m["event_id"] = event_id
     if sample_info:
         m["sample_info"] = sample_info
     if wechat:
@@ -131,11 +140,21 @@ def ingest(
     if intent and intent["kind"] == "cancel":
         m["intent"] = intent
         m["changes"] = linking.request_cancel(s, m, intent)
+        if simulation and intent.get("manual"):
+            # Leave past deliveries for after-sales review. Freeze open work only.
+            line = intent.get("line")
+            if not line:
+                intent["review"] = True
+            elif any(t["line"] == line and t["signed"] < r["qty"]
+                     for r, t in zip(s["rows"], s["plan"]["lines"])):
+                intent.update(review=True, target=line)
     elif intent:
         m["intent"] = intent
-        m["changes"] = [linking.bind(s, intent)]
+        m["changes"] = [intent.get("reason") or linking.bind(s, intent)]
         if intent["kind"] != "progress" and not intent.get("line") and s["confirmed"]:
             intent["manual"] = True
+            if simulation:
+                intent["review"] = True
         if (intent["kind"] != "progress" and not intent.get("line")) and not s[
             "confirmed"
         ]:
@@ -154,6 +173,9 @@ def ingest(
                 )
             )
     else:
+        # Further free-form edits must not silently retain an obsolete SKU or conversion.
+        if not s["confirmed"] and "message_rows" in s:
+            s["rows"] = s.pop("message_rows")
         apply(s, m)
     # Rank alternatives by confirmed purchases for this customer only.
     if not s["demo"]:
@@ -240,6 +262,8 @@ def create(db, customer, demo=False, wx_source="", *, seed_demo=True):
 
 
 def change(db, s, b):
+    if b["action"] == "resolve_link" and SANDBOX and s["demo"] and not s.get("external"):
+        return save(db, s, *linking.resolve(s, b, db))
     if b["action"] == "acknowledge":
         return save(db, s, *linking.acknowledge(s, b))
     if s.get("plan"):
@@ -294,6 +318,8 @@ def change(db, s, b):
         return save(db, state, "恢复上个版本", [f"已返回 V{s['version'] - 1} 的内容"])
     if op not in ("review", "edit", "skip"):
         raise ValueError("不支持的操作")
+    if op != "skip" and "message_rows" in s:
+        s["rows"] = s.pop("message_rows")
     issue = None
     mid = 0
     if op != "edit":
@@ -305,6 +331,8 @@ def change(db, s, b):
             raise ValueError("先送要求不能改写订量，请核实后单独录入首批要求")
         s["pending"].remove(issue)
     if op == "skip":
+        if issue.get("mode") == "delivery":
+            s.setdefault("link_reviews", {})[str(mid)] = "接单台核实，保留原订量"
         return save(db, s, "人工忽略", [issue["reason"] + " · " + issue["raw"][:90]])
     mode = b["mode"]
     target = b.get("target", "").strip()
@@ -541,6 +569,36 @@ class API(BaseHTTPRequestHandler):
             if path == "/api/trial/analyze":
                 return self.respond(chat_trial.preview(b))
         with database() as db:
+            if path == "/api/link/shift":
+                if not SANDBOX:
+                    raise ValueError("回单交班仅限独立模拟库")
+                import shift_review
+                data = b if post else q
+                if post and data.get("action") not in ("preview", "save"):
+                    raise ValueError("请指定试算或交班")
+                saving = post and data["action"] == "save"
+                if not saving:
+                    db.execute("PRAGMA query_only=ON")
+                db.execute("BEGIN IMMEDIATE" if saving else "BEGIN")
+                if not post and "id" not in q:
+                    return self.respond(shift_review.directory(db))
+                if not post and data.get("action", "read") not in ("read", "stamp"):
+                    raise ValueError("请使用只读查询")
+                state = load(db, int(data["id"]))
+                result = shift_review.handle(db, state, data, now())
+                if saving:
+                    db.commit()
+                return self.respond(result)
+            if post and path == "/api/link/receipt":
+                if not SANDBOX:
+                    raise ValueError("跨车试算仅限独立模拟库")
+                import receipt_check
+
+                db.execute("PRAGMA query_only=ON")
+                s = load(db, int(b["id"]))
+                if s["version"] != b["version"]:
+                    return self.respond({"error": f"原单已更新至 V{s['version']}，请重新核对"}, 409)
+                return self.respond(receipt_check.preview(s, b))
             if post:
                 db.execute("BEGIN IMMEDIATE")
                 if path == "/api/trial/import" and SANDBOX:
@@ -553,6 +611,10 @@ class API(BaseHTTPRequestHandler):
                     from demo import new_case
 
                     data = new_case(db, b)
+                elif path == "/api/receipt-example" and SANDBOX:
+                    from demo import receipt_example
+
+                    data = receipt_example(db, b)
                 elif path == "/api/transfer":
                     data = transfers.apply(db, b, load, save)
                 elif path == "/api/match":
@@ -566,22 +628,21 @@ class API(BaseHTTPRequestHandler):
                     data = create(db, "永联学校食堂" if demo else b["customer"], demo)
                 else:
                     s = load(db, int(b["id"]))
+                    simulated = (path == "/api/link/message" and SANDBOX
+                                 and s["demo"] and not s.get("external"))
+                    event_id = flow.label(b.get("event_id"), 80, True) if simulated else ""
+                    if event_id:
+                        previous = next((m for m in s["messages"]
+                                         if m.get("event_id") == event_id), None)
+                        if previous:
+                            if previous["text"] != b["text"].strip():
+                                raise ValueError("同一消息编号内容不一致，请核对原话")
+                            return self.respond(s)
                     if s["version"] != int(b["version"]):
                         return self.respond(
                             {"error": "另一页面已更新此订单，请刷新后重试"}, 409
                         )
-                    if (
-                        path == "/api/link/message"
-                        and SANDBOX
-                        and s["demo"]
-                        and not s.get("external")
-                    ):
-                        if s["confirmed"] and not linking.instruction(
-                            b["text"], confirmed=True
-                        ):
-                            raise ValueError(
-                                "已确认订单不能直接改写，请从仓库申请减量或另开草稿"
-                            )
+                    if simulated:
                         data = ingest(
                             db,
                             s,
@@ -591,6 +652,8 @@ class API(BaseHTTPRequestHandler):
                             else "模拟客户",
                             sample=True,
                             delivery_note=True,
+                            simulation=True,
+                            event_id=event_id,
                         )
                     elif path == "/api/upload":
                         token = secrets.token_hex(16)
@@ -613,11 +676,15 @@ class API(BaseHTTPRequestHandler):
                         s["confirmed_at"] = now()
                         data = save(db, s, event, changes)
                     elif path == "/api/dispatch":
+                        if b["op"] == "approve" and SANDBOX and s["demo"]:
+                            picks = {t["line"]: t["picked"] for t in s.get("plan", {}).get("lines", [])}
                         event, changes = (
                             flow.prepare if b["op"] == "plan" else flow.step
                         )(db, s, b)
                         if b["op"] == "approve":
                             s["confirmed_at"] = now()
+                            if SANDBOX and s["demo"]:
+                                flow.record_comparison(db, s, b["line"], picks[b["line"]])
                         data = save(db, s, event, changes)
                     elif path == "/api/action":
                         data = change(db, s, b)
@@ -656,6 +723,11 @@ class API(BaseHTTPRequestHandler):
                 return self.respond(transfers.groups(db))
             if path == "/api/queue":
                 return self.respond(flow.queue(db, now()[:16].replace(" ", "T")))
+            if path == "/api/work" and SANDBOX:
+                from worklist import open_work
+
+                db.execute("BEGIN")
+                return self.respond(open_work(db))
             if path == "/api/list":
                 rows = db.execute("""SELECT id,customer,demo,json_extract(state,'$.confirmed'),json_array_length(state,'$.rows'),
                 json_array_length(state,'$.pending'),json_extract(state,'$.updated'),json_extract(state,'$.version')
@@ -674,6 +746,8 @@ class API(BaseHTTPRequestHandler):
                   max(CASE WHEN json_extract(state,'$.external') IS NULL THEN id END),
                   max(id)) FROM orders""").fetchone()[0]
             )
+            if path == "/api/link/basis" and SANDBOX:
+                return self.respond(linking.quantity_basis(db, oid, int(q["v"]), q["line"]))
             if path in ("/api/link/watch", "/api/link/related"):
                 db.execute("BEGIN")
                 current = load(db, oid)
@@ -686,6 +760,19 @@ class API(BaseHTTPRequestHandler):
                     (oid,),
                 ).fetchall()
                 return self.respond([[v, t, e, json.loads(ch)] for v, t, e, ch in rows])
+            if path in ("/api/comparison", "/api/export"):
+                db.execute("BEGIN")
+                latest = load(db, oid)
+                if path == "/api/comparison" and SANDBOX:
+                    if latest["version"] != int(q["v"]):
+                        raise ValueError("单据有更新，请刷新后重新打开处理记录")
+                    raw = flow.comparison_zip(db, latest)
+                    pair = latest["comparison"]
+                    return self.send(raw, "application/zip",
+                        filename=f"YR-{oid:05}-review-V{pair['before']}-V{pair['after']}.zip")
+                if (q.get("kind") == "prep" and "v" in q
+                        and latest["version"] != int(q["v"])):
+                    raise ValueError("备货单版本已过期，请刷新核对。历史备货仅供改单对照")
             if "v" in q:
                 r = db.execute(
                     "SELECT state FROM history WHERE oid=? AND version=?",
@@ -706,13 +793,15 @@ class API(BaseHTTPRequestHandler):
             if path == "/api/order":
                 return self.respond(s)
             if path == "/api/export":
+                if q.get("kind") != "ledger" and flow.unmapped(s, flow.inventory(db)):
+                    raise ValueError("存在未核商品规格，请先核对内部商品再导出")
                 return self.send(
                     flow.ledger(db, s)
                     if q.get("kind") == "ledger"
                     else export(s, q.get("kind", "order")),
                     "text/csv; charset=utf-8",
                     filename=f"YR-{oid:05}-v{s['version']}-"
-                    + {"prep": "prep", "flow": "flow", "ledger": "ledger"}.get(
+                    + {"prep": "prep", "flow": "flow", "ledger": "ledger", "trips": "trips"}.get(
                         q.get("kind"), "order"
                     )
                     + ".csv",

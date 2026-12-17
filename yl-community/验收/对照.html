@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社区巡查 · 同场景对照与跨期回放</title>
+<link rel="icon" href="../patrol-mark.svg">
+<script src="动效/帧序.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.6 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;color:#153630;background:#f3f7f4;--line:#d1dfd8;--green:#096951}
+body{margin:0 auto;padding:20px clamp(12px,3vw,48px) 36px;max-width:1760px}
+h1,figure,p{margin:0}
+h1{font-size:clamp(18px,2vw,24px)}
+header,nav,.tools,.controls,header a,.pair,figcaption,.choice,.scrubber{display:flex;align-items:center;gap:10px}
+header,figcaption,nav{justify-content:space-between}
+header{margin-bottom:17px}
+header a{color:var(--green);font-weight:600;text-decoration:none}
+header img{width:32px}
+button,select{font:inherit;font-size:14px;color:inherit;cursor:pointer;border:1px solid var(--line);min-height:40px;padding:6px 13px;background:white;border-radius:9px}
+button:hover:not(:disabled),select:hover{border-color:#5c9584}
+button[aria-pressed=true],#play{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e99843;outline-offset:2px}
+nav{border-bottom:1px solid var(--line);padding-bottom:16px}
+nav,.tools,.controls{flex-wrap:wrap}
+.choice{gap:5px}
+.tools{margin:16px 0}
+.tools p,.hint{color:#46635b;font-size:14px;flex:1;min-width:240px}
+a{color:var(--green)}
+.pair{align-items:flex-start;gap:clamp(12px,2vw,28px);justify-content:center}
+figure{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden;min-width:0}
+.pair figure{flex:1}
+figcaption{font-size:13px;padding:9px 14px;border-bottom:1px solid var(--line);color:#547169}
+figcaption b{font-size:15px;color:#24453e}
+figure+figure figcaption{background:#e5f3eb}
+figure img{width:100%;height:auto;display:block}
+[data-width=手机] .pair figure{max-width:390px}
+.motion{display:flex;justify-content:center;align-items:flex-start;gap:24px;max-width:1070px;margin:20px auto 0}
+.motion figure{width:min(616px,60%)}
+[data-width=手机] .motion figure{width:min(390px,60%)}
+.scrubber{margin-top:14px;gap:16px}
+input[type=range]{accent-color:var(--green);min-width:0;flex:1;height:34px;cursor:pointer}
+.controlbox{flex:1;min-width:295px;max-width:400px;border-radius:14px;padding:20px;background:white;border:1px solid var(--line)}
+.controlbox h2{margin:0 0 7px;font-size:19px}
+.controls{margin-top:18px}
+output{font-variant-numeric:tabular-nums;font-size:14px}
+.controls button{flex:1;white-space:nowrap}
+.controls select{width:100%}
+.hint{margin-top:14px}
+.endnote{margin-top:20px;font-size:13px;color:#566f67;text-align:center}
+.edges{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:white;padding:10px 16px}
+.edges summary{color:var(--green);cursor:pointer;line-height:30px}
+.edges div{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
+.edges a{line-height:38px;font-size:14px;text-underline-offset:4px}
+[hidden]{display:none!important}
+@media(max-width:820px) {
+ .motion{flex-direction:column;align-items:center;gap:12px}
+ .controlbox{min-width:0;width:100%;max-width:616px;padding:15px}
+ .motion figure{width:100%}
+ [data-width=手机] .motion figure{width:min(100%,390px)}
+ .pair{flex-direction:column;align-items:center}
+ .pair figure{width:100%}
+ .tools p{flex-basis:100%}
+ .controls{gap:7px;margin-top:9px}
+ .controls select{width:auto;flex:1}
+ .hint{margin-top:9px}
+}
+@media(max-width:560px) {
+ header img{width:27px}header a{font-size:13px;gap:6px}
+ h1{font-size:16px}
+ button,select{font-size:13px;padding:6px 9px}
+ nav{gap:8px}
+ .tools>.choice{width:100%}
+ #scene{flex:1}
+ .controls button{padding-inline:6px}
+ .controlbox h2{font-size:17px}
+ .endnote{text-align:left}
+}
+</style>
+</head>
+<body data-width="桌面">
+<header><h1>社区巡查 · 画面验收</h1><a href="../index.html"><img src="../patrol-mark.svg" alt="">打开离线演示 ↗</a></header>
+<nav aria-label="验收视图">
+  <div class="choice" role="group" aria-label="内容">
+    <button id="compare" aria-pressed="true">改前与改后</button>
+    <button id="motion" aria-pressed="false">跨期回放</button>
+  </div>
+  <div class="choice" role="group" aria-label="窗口尺寸">
+    <button data-size="桌面" aria-pressed="true">桌面 1440 × 960</button>
+    <button data-size="手机" aria-pressed="false">手机 390 × 844</button>
+  </div>
+</nav>
+<main>
+<section id="pairs">
+  <div class="tools">
+    <div class="choice">
+      <button id="prev" aria-label="上一场景">上一张</button>
+      <select aria-label="场景" id="scene"></select>
+      <button id="next" aria-label="下一场景">下一张</button>
+    </div>
+    <p id="memo" aria-live="polite"></p>
+  </div>
+  <div class="pair">
+    <figure><figcaption><b>改前</b>点图查看原尺寸</figcaption><a id="before"><img alt=""></a></figure>
+    <figure><figcaption><b>改后</b>点图查看原尺寸</figcaption><a id="after"><img alt=""></a></figure>
+  </div>
+</section>
+<section class="motion" id="film" hidden>
+  <div class="controlbox">
+    <h2>XC-0013 · 楼道堆物</h2>
+    <p>10:30 开始，10:35 截止。点一次「+15 分钟」，演示时钟到 10:45，反馈原文保留。</p>
+    <div class="scrubber">
+      <input id="frame" type="range" min="0" value="0" step="1" aria-label="逐帧查看">
+      <output id="counter" for="frame"></output>
+    </div>
+    <div class="controls">
+      <button id="prevFrame">上一帧</button>
+      <button id="play">播放</button>
+      <button id="nextFrame">下一帧</button>
+      <select aria-label="回放速度" id="speed">
+        <option value="1">按采集间隔</option><option value="2" selected>放慢 2 倍</option>
+        <option value="4">放慢 4 倍</option>
+      </select>
+    </div>
+    <p class="hint">这里按实际点击时连续截取的详情上半屏回放，速度受采集开销影响。聚焦进度条后用左右键逐帧检查。演示页开启减少动态效果时会直接显示最终分钟。</p>
+  </div>
+  <figure><figcaption><b id="size"></b>点图查看原帧</figcaption><a id="still"><img alt=""></a></figure>
+</section>
+<details class="edges">
+  <summary>补充截图 · 异常与纠错</summary>
+  <div>
+    <a href="边界/640-横屏长点位.png">横屏长点位</a>
+    <a href="边界/320-时钟保存失败.png">本机存储受限</a>
+    <a href="边界/390-刚到期.png">重试后刚到期</a>
+    <a href="边界/390-移出筛选后继续跟进.png">移出筛选后继续跟进</a>
+    <a href="边界/320-迟报已核实.png">补签后人工核实</a>
+    <a href="边界/1440-节点积压.png">积压节点与同点候选</a>
+  </div>
+</details>
+<p class="endnote">离线 Chromium 浏览器截图 · 合成数据与演示时钟 · 手机为模拟触屏视口 · 未连接现场监控</p>
+</main>
+<script>
+const scenes=[
+  ['首页','从地图、整改时限和当前接手岗位找到要打开的工单。'],
+  ['上报','同一份现场描述与上报代号。手机端主要字段和提交动作在同一屏内。'],
+  ['临界工单','复用同一份反馈，改后另选经办及接手代号。桌面抽屉和手机全屏均可直接推进时间。'],
+  ['跨期','改前需关闭、推进、重开并重填。改后在原表单内跨期，显示逾期 10 分钟。'],
+  ['待复查','检查最新回执的经办代号、逾期时长与下一位复查人。'],
+  ['归档','复查通过和归档由同一次确认完成。历史回执超时保留，当前时限停止。'],
+  ['迟报','查看南门的签到登记与待核原因。迟报不等于离岗。'],
+  ['人工核实','打开核实表单，仍需人工选择结论、填依据并确认。'],
+  ['积压','从校园页返回。改前丢失筛选后重新设置，改后直接保留原条件和三张编号。'],
+  ['原行','查看 YL-015 的点位、进入节点时间、停留分钟、文件和原始行。']
+];
+const $=id=>document.getElementById(id);
+let device='桌面', timer=null;
+const frames=()=>window.patrolFrames[device];
+function picture(id,path,text) {
+  const link=$(id), img=link.querySelector('img');
+  const still=id==='still';
+  img.width=device==='手机'?390:still?616:1440;
+  img.height=still?610:device==='手机'?844:960;
+  if (img.dataset.device!==device) {
+    img.dataset.device=device;
+    img.style.visibility='hidden';
+    img.onload=()=>img.style.visibility='visible';
+  }
+  link.href=path; img.alt=text; img.src=path;
+}
+scenes.forEach(([title],i)=>$('scene').add(new Option(String(i+1).padStart(2,'0')+'　'+title,i)));
+function pair() {
+  const i=$('scene').selectedIndex, [label,memo]=scenes[i];
+  const name=device+'-'+String(i+1).padStart(2,'0')+'-'+label+'.png';
+  $('prev').disabled=!i;
+  $('next').disabled=i===scenes.length-1;
+  $('memo').textContent=memo;
+  picture('before','改前/'+name,device+'改前 '+label);
+  picture('after','改后/'+name,device+'改后 '+label);
+}
+function stop() {
+  clearTimeout(timer); timer=null; $('play').textContent='播放';
+}
+function seek(i) {
+  const all=frames();
+  $('frame').max=all.length-1;
+  $('frame').value=i;
+  $('counter').textContent=(i+1)+' / '+all.length;
+  $('prevFrame').disabled=i===0; $('nextFrame').disabled=i===all.length-1;
+  $('size').textContent=device+' · 详情局部';
+  picture('still','动效/'+device+'/'+all[i].name,device+'工单跨期，第 '+(i+1)+' 帧');
+}
+function run(i) {
+  const all=frames();
+  seek(i);
+  if (i===all.length-1) return stop();
+  $('play').textContent='暂停';
+  timer=setTimeout(()=>run(i+1),Math.max(16,all[i+1].ms-all[i].ms)*Number($('speed').value));
+}
+function switchMode(film) {
+  stop();
+  $('compare').setAttribute('aria-pressed',String(!film));
+  $('motion').setAttribute('aria-pressed',String(film));
+  $('film').hidden=!film; $('pairs').hidden=film;
+  if (film) {
+    for (const f of frames()) new Image().src='动效/'+device+'/'+f.name;
+    seek(0);
+  } else pair();
+}
+$('scene').onchange=pair;
+$('prev').onclick=()=>{$('scene').selectedIndex--;pair()};
+$('next').onclick=()=>{$('scene').selectedIndex++;pair()};
+$('compare').onclick=()=>switchMode(false);
+$('motion').onclick=()=>switchMode(true);
+$('frame').oninput=()=>{stop();seek(+$('frame').value)};
+$('prevFrame').onclick=()=>{stop();seek(+$('frame').value-1)};
+$('nextFrame').onclick=()=>{stop();seek(+$('frame').value+1)};
+$('play').onclick=()=>{
+  if (timer!==null) return stop();
+  const index=+$('frame').value;
+  run(index===frames().length-1?0:index);
+};
+for (const b of document.querySelectorAll('[data-size]')) b.onclick=()=>{
+  device=b.dataset.size;
+  document.body.dataset.width=device;
+  for(const other of document.querySelectorAll('[data-size]')) other.setAttribute('aria-pressed',String(other===b));
+  switchMode(!$('film').hidden);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()});
+if (matchMedia('(max-width: 820px)').matches) document.querySelector('[data-size=手机]').click();
+switchMode(location.hash==='#motion');
+</script>
+</body>
+</html>

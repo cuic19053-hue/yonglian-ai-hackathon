@@ -7,7 +7,7 @@ const http=require('node:http');
 const assert=require('node:assert/strict');
 process.chdir(path.resolve(__dirname,'..'));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const files={'index.html':'text/html','app.js':'text/javascript','core.js':'text/javascript','ui.js':'text/javascript','export.js':'text/javascript','style.css':'text/css','theatre.svg':'image/svg+xml'};
+const files={'index.html':'text/html','app.js':'text/javascript','core.js':'text/javascript','archive.js':'text/javascript','ui.js':'text/javascript','export.js':'text/javascript','handoff.js':'text/javascript','style.css':'text/css','theatre.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{
   const file=(req.url.split('?')[0]||'').replace(/^\/yl-culture\//,'')||'index.html';
   if(Object.hasOwn(files,file)){res.writeHead(200,{'Content-Type':files[file]+'; charset=utf-8'});res.end(fs.readFileSync(file))}

@@ -1,0 +1,302 @@
+/* 同一套纸面层级用于票单、交接凭证和批次小票。 */
+:root{--side:190px;--ink:#172f32;--muted:#617477;--green:#086956;--line:#dfe6e3;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;--rust:#a63c24;background:#f3f5f2}
+.srOnly{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#sidebar{background:linear-gradient(165deg,#113f3f,#103a37 65%,#0a302d)}
+.brand{gap:9px;padding-inline:16px}
+.brand strong{font-size:19px}
+.brand span{letter-spacing:3px;font-size:11px}
+nav{padding-inline:12px}
+nav p{letter-spacing:2px;color:#a0c6b8}
+#sidebar button{font-size:14px;gap:11px}
+#sidebar .current{box-shadow:inset 3px 0 #efc677;background:#24665c}
+.sideArt{color:#a7d3b6;opacity:.58}
+#bar{height:62px;padding-inline:clamp(18px,2vw,36px)}
+.roles{display:flex;gap:3px;background:#eef3ef;border-radius:10px;padding:4px}
+.roles button{gap:7px;min-height:31px;border:none;background:transparent;padding:4px 19px;color:#4d6460;font-size:14px}
+.roles .active{background:#fff;color:var(--green);box-shadow:0 1px 4px #17392925;font-weight:650}
+button.dueButton{color:var(--rust);background:#fff1e6;border-color:#f5c8a7;padding:5px 11px;min-height:32px;font-size:13px}
+main{padding:22px clamp(18px,2vw,36px) 40px}
+.heading{margin-bottom:18px}
+h1{font-size:24px}
+h2{font-size:18px}
+.paper,dialog{border-radius:13px}
+#modal::backdrop{background:#10272478;backdrop-filter:blur(3px)}
+.dialogHead{background:#fafbf8}
+.dialogBody{gap:14px}
+.dialogBody dl{background:#f3f6f2}
+.dialogBody :is(dd,.between>*,small){min-width:0;overflow-wrap:anywhere}
+.dialogBody .between{gap:10px}
+.dialogBody .pill{white-space:normal}
+#toast{font-size:13px}
+#toast:not(.on){visibility:hidden}
+.ticketFrame{display:grid;grid-template-columns:minmax(0,1fr) clamp(294px,23vw,378px);gap:20px;align-items:start}
+.ticketLedger{min-width:0}
+.ticketLedger>.note{margin-bottom:14px}
+.banner{background:linear-gradient(111deg,#124c49,#146757 80%,#207b67);border-radius:13px;padding:21px 6px;min-height:0;align-items:stretch;margin-bottom:16px;color:#fff;display:grid;grid-template-columns:1.2fr 1fr 1.1fr}
+.banner:before{background:repeating-radial-gradient(ellipse at 111% 160%,transparent 0 7px,#96d3ad50 7.5px 8.2px,transparent 9px 13px);mask-image:linear-gradient(120deg,transparent 20%,#000);width:55%;height:100%}
+.banner>div{padding:0 clamp(16px,1.7vw,30px);min-width:0}
+.banner>div+div:before{border-color:#ffffff38}
+.banner span,.banner em{color:#dfede3;font-size:13px}
+.banner strong{margin:5px 0;font-size:clamp(24px,2vw,32px);overflow-wrap:anywhere;font-family:Arial,"Microsoft YaHei",sans-serif}
+.banner strong small{font-size:17px;font-weight:500}
+.banner>div:first-child strong{color:#ffdf9d}
+.banner em{color:#c6dbce;font-size:12px}
+.ticketLedger .tabBar{padding:0 18px;min-height:56px;gap:0 7px}
+.ticketLedger .tabs{gap:clamp(13px,1.55vw,24px)}
+.ticketLedger .tabs button{font-size:14px;min-height:56px}
+#batch:not(:empty){margin-block:8px}
+.ticketLedger .tools{padding:13px 18px;flex-wrap:wrap}
+.ticketLedger .tools>div{gap:9px;flex-wrap:wrap}
+.ticketLedger .search input[type=search]{width:clamp(205px,17vw,268px);max-width:100%}
+.ticketLedger #matched{font-size:12px}
+.orderRows{table-layout:fixed}
+.orderRows :is(th,td){padding:9px 7px}
+.orderRows :is(th,td):first-child{width:40px;padding-left:17px}
+.orderRows :is(th,td):nth-child(2){width:28%}
+.orderRows :is(th,td):nth-child(4){width:19%;text-align:right;padding-right:17px}
+.orderRows :is(th,td):nth-child(5){width:18%}
+.orderRows :is(th,td):last-child{width:101px}
+.orderRows th{height:38px;font-size:12px;font-weight:550}
+.orderRows td{height:67px;white-space:normal;overflow-wrap:anywhere}
+.orderRows .sub{font-size:12px}
+.orderRows td .inline{gap:10px;flex-wrap:wrap}
+.orderRows .inline .link+.link:before{display:none}
+.orderRows button.link{font-size:13px}
+.orderRows .orderCode{display:flex;background:none;padding:0;border:none;justify-content:flex-start;text-align:left;flex-wrap:wrap;gap:3px 10px;min-height:34px;border-radius:4px;white-space:normal;line-height:1.35}
+.orderCode .platform{font-size:12px;color:var(--muted);gap:5px}
+.orderCode .platform i{width:22px;height:22px;font-size:13px;border-radius:6px}
+.codeText,.passId,.version,.itemNo,.lotChip>b,.planRow>span:first-child{font-family:var(--mono)}
+.codeText{font-size:14px;letter-spacing:.1px;overflow-wrap:anywhere;font-weight:600;min-width:0}
+.orderRows tr:has(.orderCode[aria-pressed=true]){background:#e8f5ef;box-shadow:inset 3px 0 var(--green)}
+.orderRows tr:has(.oldProof){background:#fffaef}
+.orderRows tr:has(.oldProof):has([aria-pressed=true]){box-shadow:inset 3px 0 #c96638;background:#fff4df}
+.orderRows input{width:16px;height:16px}
+.orderRows .pill{line-height:1.4;font-size:12px;gap:5px;padding:3px 7px;white-space:nowrap}
+.orderGoods{font-size:13px}
+.rowMoney>b{display:block;font-size:15px;font-weight:650}
+.orderStage,.version{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.version{color:#5e716b;font-size:13px;gap:3px}
+.version s,.moneyChange s{color:#7c827e;font-weight:400}
+.version:has(s) b,.moneyChange{color:var(--rust)}
+.moneyChange{font-size:12px;display:block;line-height:1.6;font-weight:600}
+button.oldProof{margin-top:3px;min-height:26px;display:flex;padding:2px 0;gap:4px;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:12px;color:var(--rust);border:none;background:transparent}
+#previewTicket{position:sticky;top:14px;min-width:0}
+.voucher,.proof,.blankPass{background:white;border:1px solid #d9e2d9;border-radius:14px;overflow:hidden;box-shadow:0 4px 13px #19342f09}
+.voucher{background:#fffdf6;overflow-wrap:anywhere}
+.passArt{position:relative;aspect-ratio:640/252;background:#f8eac8 url("./riverside.svg") center/cover no-repeat}
+.passTitle{position:absolute;left:5%;top:6%;font:700 18px/1.35 "STSong","SimSun",serif;color:#174f43;letter-spacing:1px;display:flex;align-items:center;gap:5px}
+.passTitle span{font:500 10px/1.5 "Microsoft YaHei",sans-serif;letter-spacing:1px;color:#93421f;border:1px solid #ba653b;padding:1px 4px;border-radius:3px;background:#fff1d4}
+.passArt>b{position:absolute;right:5%;top:10%;padding:3px 10px;background:#174d44;color:#fff8e4;border-radius:5px;font:600 14px/1.35 var(--mono)}
+.passBody{padding:17px 20px}
+.passBody .platform{font-weight:550;font-size:13px}
+.passId{display:block;margin:12px 0 4px;letter-spacing:.4px;font-size:22px;line-height:1.22}
+.passMeta,.passValue,.stub,.nextStep,.proofButtons,.proof h3,.proofLink,.blankPass{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.passMeta{flex-wrap:wrap}
+.passMeta,.stub,.nextStep,.noSheet,.proof .between>span{color:var(--muted);font-size:13px}
+.passValue{margin-top:16px;border-top:1px solid #ede6d4;padding-top:11px;flex-wrap:wrap;color:#285a4e}
+.passValue b{font:700 25px/1.3 Arial,sans-serif;color:#104f41}
+.passDelta{font-size:13px;color:var(--rust);margin-top:6px}
+.stub{position:relative;padding:13px 20px;border-top:1px dashed #c6bfa6;font-size:12px;flex-wrap:wrap}
+.stub:before,.stub:after{content:'';position:absolute;top:-9px;width:9px;height:18px;border:1px solid #d9e2d9;background:#f3f5f2;box-sizing:border-box}
+.stub:before{left:0;border-left:0;border-radius:0 12px 12px 0}.stub:after{right:0;border-right:0;border-radius:12px 0 0 12px}
+.proof{padding:16px 18px;margin-top:14px;overflow-wrap:anywhere}
+.proof h3{font-size:15px;color:#193e38}
+.noSheet{padding:15px 0}
+.proofLink{width:100%;margin:11px 0;padding:11px 12px;text-align:left;font-size:14px;background:#f3f8f3;white-space:normal;overflow-wrap:anywhere}
+.proofLink small,.proofLink strong{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
+.proofLink strong{color:var(--green)}
+.proofLink.invalid{background:#fff4e6;border-color:#f2d9b2}
+.proofLink.invalid strong,.replaceNote{color:var(--rust)}
+.replaceNote{font-size:13px;margin:10px 0 13px}
+.nextStep{border-top:1px solid var(--line);padding-top:12px}
+.nextStep b{color:var(--green)}
+.proofButtons{margin-top:14px}
+.proofButtons button{flex:1}
+.blankPass{flex-direction:column;justify-content:center;min-height:240px;color:var(--muted)}
+.dialogBody .voucher .passArt{aspect-ratio:auto;height:clamp(116px,35vw,166px);background-position:50% 42%}
+.dialogBody .proof{margin:0}
+.refundIdentity{line-height:1.9}
+.refundIdentity>span+span{font-family:var(--mono);margin-inline:6px}
+.mobileMatched{display:none}
+#exactOrders{display:flex;align-items:center;gap:5px;padding:5px 16px;background:#fff5db;font-size:13px;color:#855412;flex-wrap:wrap}
+#exactOrders button{margin-left:auto;font-weight:600}
+/* 商品卡直接列出在库批次；收银单中的分配只是预览。 */
+.posLayout{grid-template-columns:minmax(0,1fr) clamp(320px,25vw,395px)}
+.catalog,.cart{padding:18px}
+.cart{position:sticky;top:14px}
+.cart h2{font-size:18px;color:#17483e}
+.catalog .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:16px}
+.products button{background:#fff;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0}
+.products button:disabled{opacity:1;background:#f8f9f6}
+.products button:disabled .art{filter:grayscale(1);opacity:.7}
+.products button:disabled .priceRow{color:#77807d}
+.products button:disabled .priceRow .ico{display:none}
+.products button .art{position:relative;background-image:radial-gradient(ellipse at 50% 80%,#ffffff90,transparent)}
+.art svg{height:96px;filter:drop-shadow(1px 4px 3px #26584014)}
+.itemNo{position:absolute;left:9px;top:8px;font-size:11px;color:#53716b}
+.products button strong{margin:10px 12px 2px;font-size:15px}
+.priceRow{display:flex;align-items:center;justify-content:space-between;padding:2px 12px 10px;color:var(--green);gap:4px;flex-wrap:wrap}
+.priceRow b{font-size:17px}
+.priceRow span{font-size:12px;color:#416357}
+.priceRow svg{stroke-width:2.3;background:#dff2e8;padding:3px;width:22px;height:22px;border-radius:7px}
+.lotStrip{display:block;margin:0 11px 11px;border-top:1px dashed #d5dfd9;padding-top:8px;font-size:12px}
+.lotChip,.planRow{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:1px 4px;font-size:13px;line-height:1.4}
+.lotChip>b{font-size:13px;min-width:0}
+.lotChip+.lotChip{margin-top:6px}
+.products .lotChip small{width:100%;font-size:11px;margin:0;line-height:1.4}
+.lotChip.soon small{color:#986022}
+.lotChip.locked,.lotChip.locked small{color:var(--rust)}
+.lotChip.locked small{width:auto;margin:0}
+.lotChip.locked{border-top:1px solid #f1d4bf;padding-top:6px;font-size:12px}
+.basket{min-height:130px;margin:10px 0}
+#allocation:not(:empty){padding:12px 14px;margin-bottom:14px;border-radius:9px;background:#f4f6f2}
+#allocation .between small{color:#60786d}
+.planRow{margin-top:8px;overflow-wrap:anywhere}
+.billHead{background:linear-gradient(117deg,#134841,#196853);color:white;padding:13px 17px;border-radius:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center}
+.billHead>span{display:flex;align-items:center;gap:8px}
+.billHead>strong{font:700 24px/1.4 Arial,sans-serif;color:#ffdfa5}
+.receiptLines{background:#fffdf7;border:1px solid #e2e0cd}
+.receiptLines>.between+.between{border-top:1px dashed #c5c9b5}
+.receiptLines>.between>div{flex:1;min-width:165px}
+.receiptLines small{margin-top:4px}
+.stockStep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin:8px 0;color:var(--green)}
+.stockStep .ico{color:#849f97}
+.stockStep i{display:block;flex-basis:100%;height:5px;background:#e1e7dd;border-radius:5px;overflow:hidden;max-width:320px}
+.stockStep i:before{content:"";display:block;height:100%;background:#25866c;transform:scaleX(var(--ratio));transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ .orderRows tr.revised{animation:reprice .92s ease-out}
+ .revised .version b,.revised .rowMoney>b,.revisedNet b{display:inline-block;animation:changeIn .48s .10s cubic-bezier(.18,.75,.22,1) both}
+ .revised .moneyChange s{display:inline-block;animation:priorNet .45s ease-out both}
+ .revised .moneyChange span,.revised .oldProof{animation:reveal .5s .16s ease-out both}
+ .justSold .stockStep i:before{animation:deduct .72s cubic-bezier(.3,.3,.1,1) both}
+ .justSold .stockStep span:last-of-type{animation:changeIn .42s .2s both}
+ .justSold>.between:nth-child(n+2) .stockStep i:before{animation-delay:.12s}
+ @keyframes reprice{0%,20%{background-color:#ffe4ac}}
+ @keyframes changeIn{from{opacity:.12;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes priorNet{from{transform:translateY(-9px) scale(1.08);color:#873d28}to{transform:none;color:#6f756f}}
+ @keyframes reveal{from{opacity:.1;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+ @keyframes deduct{0%,10%{transform:scaleX(1);background:#deaa56}100%{transform:scaleX(var(--ratio));background:#25866c}}
+}
+@media(max-width:1320px){
+ .catalog .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ticketFrame{gap:14px}
+ .ticketLedger .tabs{gap:14px}
+ .orderRows :is(th,td):nth-child(4){padding-right:10px}
+}
+@media(max-width:1199px){
+ .ticketFrame{display:block}
+ #previewTicket{display:none}
+ .orderRows tr:has(.orderCode[aria-pressed=true]){box-shadow:none}
+ .orderRows tr:has(:checked){background:#f1faf6}
+ .ticketLedger .tabs{gap:18px}
+ .posLayout{gap:13px}
+}
+@media(max-width:1090px){
+ .catalog .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:960px){
+ :root{--side:0px}
+ #bar{height:57px;padding-inline:15px}
+ .posLayout{grid-template-columns:minmax(0,1fr) 305px}
+}
+@media(max-width:760px){
+ main{padding:15px 12px 48px}
+ .heading{margin-bottom:13px}
+ h1{font-size:21px}
+ .ticketLedger .tabBar{padding-inline:13px}
+ .ticketLedger .tabs{gap:12px}
+ .ticketLedger .tabs button{min-height:46px;font-size:13px}
+ .ticketLedger .tools{padding:10px 13px}
+ .ticketLedger .search input[type=search]{width:100%}
+ .orderRows,.orderRows tbody,.orderRows thead{display:block;width:100%}
+ .orderRows tr{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(96px,auto);gap:6px 7px;align-items:center;padding:11px 20px 10px 13px;border-top:1px solid var(--line)}
+ .orderRows thead tr{background:#f5f8f7;padding-block:8px}
+ .orderRows thead:has(th:first-child:empty){display:none}
+ .orderRows tr :is(th,td):nth-child(n){width:auto;display:block;border:0;height:auto;padding:0;white-space:normal}
+ .orderRows thead tr th:nth-child(n+2){display:none}
+ .orderRows th:first-child{grid-column:1/-1}
+ .orderRows th:first-child:after{content:"选择本页可操作订单";font-size:12px;margin-left:8px}
+ .orderRows tr td:first-child{grid-area:1/1}
+ .orderRows tr td:nth-child(2){grid-area:1/2/2/4;min-width:0}
+ .orderRows .orderCode{min-height:30px;gap:4px 9px}
+ .orderRows .codeText{font-size:14px}
+ .orderRows tr td:nth-child(3){grid-area:2/2}
+ .orderRows .orderGoods+.sub{display:inline;margin-left:7px}
+ .orderRows tr td:nth-child(4){grid-area:2/3;text-align:right;max-width:140px}
+ .orderRows tr td:nth-child(5){grid-area:3/2}
+ .orderRows tr td:last-child{grid-area:3/3;justify-self:end}
+ .orderRows td .inline{gap:12px}
+ .orderRows button.link{min-height:34px;padding-inline:3px}
+ .orderRows input[type=checkbox]{width:18px;height:18px}
+ .orderRows .pill{font-size:11px}
+ .dialogBody:has(.billHead){gap:10px}
+ .dialogBody:has(.billHead) dl{padding:11px 14px;row-gap:8px}
+ .dialogBody:has(.billHead) .note{padding:9px 12px}
+ .receiptLines>.between{padding:8px 0}
+ .receiptLines small{font-size:12px}
+ .ticketLedger #batch:not(:empty){width:100%;justify-content:flex-end;gap:6px}
+ .ticketLedger #batch>.muted,.ticketLedger #batch>.mobileMatched{margin-right:auto;display:block;font-size:12px;color:#536762}
+ .ticketLedger #batch:not(:empty){padding-block:1px}
+ #exactOrders{font-size:12px;padding:4px 10px}
+ .catalog .search,.catalog .search input[type=search]{width:100%}
+ .catalog .search{min-width:0}
+ .roles button{padding:4px 10px;font-size:13px;min-height:30px;gap:5px}
+ .roles button .ico{width:16px}
+ .banner{grid-template-columns:1.24fr 1fr 1.1fr;min-height:0;padding:13px 4px}
+ .banner>div{padding-inline:10px}
+ .banner span,.banner em{font-size:11px}
+ .banner strong{font-size:20px;letter-spacing:-.5px}
+ .banner strong small,.banner>div:nth-child(2) small{font-size:13px}
+ .posLayout{grid-template-columns:minmax(0,1fr)}
+ .catalog .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cart{position:static}
+ .posInfo{margin:0 0 11px}
+ .ticketLedger #matched{display:none}
+ .catalog,.cart{padding:13px}
+ .stockStep{gap:5px;font-size:12px}
+ #bar{padding-inline:9px}
+ #bar>div{gap:6px}
+ #bar:has(.dueButton) .synthetic{display:none}
+}
+@media(max-width:620px){
+ .catalog .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .products button strong,.products .priceRow{font-size:14px}
+ .products button strong{margin-inline:8px}
+ .products .priceRow{padding-inline:8px}
+ .priceRow b{font-size:15px}
+ .priceRow span,.lotChip,.lotChip>b{font-size:12px}
+ .priceRow .ico{width:19px;height:19px}
+ .lotStrip{margin-inline:8px}
+ .art svg{height:82px}
+ .ticketLedger .tabBar{padding-inline:11px}
+ .ticketLedger .tabs{gap:3px}
+ .ticketLedger .tabs button{font-size:13px}
+ .ticketLedger .tools{padding:10px}
+ .ticketLedger .tools>div{gap:6px}
+ .ticketLedger .tools .select{min-width:0}
+ .ticketLedger .tabBar:has(#batch:not(:empty)){justify-content:flex-end}
+ #batch:not(:empty){margin-block:7px}
+ .ticketLedger .tabBar .tabs{width:100%;justify-content:space-between}
+ .ticketLedger .tabs button{min-height:42px}
+ .banner{margin-bottom:12px}
+ .banner>div{padding:0 7px}
+ .banner strong{font-size:clamp(16px,4.6vw,20px)}
+ .banner>div+div:before{display:none}
+ .banner strong small{margin-right:1px}
+ .roles button{padding-inline:8px}
+ .dueButton .ico{display:none}
+ button.dueButton{padding-inline:6px;font-size:12px}
+ .account span{height:29px;width:29px}
+ .passTitle{font-size:17px}
+}
+@media(max-width:379px){
+ .ticketLedger .tabs button{font-size:12px}
+ .banner span,.banner em{font-size:10px}
+ .banner>div{padding-inline:5px}
+ .roles button .ico{display:none}
+ .products .priceRow .ico{display:none}
+ .heading .actions button{padding-inline:7px}
+ .account .ico{display:none}
+ .passTitle{font-size:15px}
+ #bar:has(.dueButton) .account span{display:none}
+}

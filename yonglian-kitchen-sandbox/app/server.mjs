@@ -407,6 +407,6 @@ http
       res.end("Not found");
     }
   })
-  .listen(Number(process.env.PORT || 4186), "127.0.0.1", () =>
-    console.log("永联央厨沙盘 http://127.0.0.1:" + (process.env.PORT || 4186)),
-  );
+  .listen(Number(process.env.PORT || 4186), "127.0.0.1", function () {
+    console.log("永联央厨沙盘 http://127.0.0.1:" + this.address().port);
+  });

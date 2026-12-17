@@ -58,6 +58,11 @@ b{display:block;font-size:21px;margin:2px 0 5px;font-weight:650}
 .detail{margin:0 0 21px 31px;padding:18px 22px;background:var(--pale);border-left:4px solid #80bbac;border-radius:0 6px 6px 0}
 .detail h3{margin:0 0 6px;font-size:14px;color:var(--green)}
 .detail p{margin:4px 0 0;line-height:1.75;white-space:pre-line;max-width:72ch}
+.scene{display:grid;grid-template-columns:6em 1fr;gap:10px;margin:14px 0;line-height:1.7;font-size:15px}
+.scene dt{font-weight:600;color:var(--green)}
+.scene dd{margin:0;overflow-wrap:anywhere}
+.readme{display:inline-block;color:var(--green);margin-top:12px;text-underline-offset:4px}
+@media(max-width:560px){.scene{display:block}.scene dt{margin-top:12px}}
 .detail h3:not(:first-child){margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
 .empty{text-align:center;padding:60px 9px;color:var(--sub)}
 .empty button{font-weight:600;color:var(--green);text-decoration:underline}

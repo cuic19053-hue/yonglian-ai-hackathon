@@ -8,7 +8,8 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const M=require('../core.js');
 const root=path.resolve(__dirname,'..');
-const files=['index.html','style.css','core.js','ui.js','app.js','assets/catalog.js','assets/mark.svg','assets/field.svg'];
+const files=['index.html','style.css','core.js','framing.js','workflow.js','ui.js','app.js','desk.js','frame-editor.js','handoff.js','assets/catalog.js','assets/mark.svg','assets/field.svg'];
+files.push('supply.js','supply-editor.js','supply.css');
 const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'};
 const server=http.createServer((req,res)=>{
   const file=req.url==='/yl-market/'?'index.html':req.url.slice('/yl-market/'.length);
@@ -30,7 +31,8 @@ async function run(){
     const errors=[],remote=[];
     p.setDefaultTimeout(5000);
     p.on('pageerror',err=>errors.push(err.message));
-    p.on('request',req=>{if(!/^(file:|data:|blob:|http:\/\/127\.0\.0\.1:8514\/)/.test(req.url()))remote.push(req.url());});
+    let loopback='';
+    p.on('request',req=>{if(!/^(file:|data:|blob:)/.test(req.url())&&!(loopback&&req.url().startsWith(loopback)))remote.push(req.url());});
     const find=s=>p.locator(s);
     const click=name=>find(act(name)+':visible').last().click();
     const tab=j=>find('nav button').nth(j).click();
@@ -70,14 +72,15 @@ async function run(){
     await screenshot(p,'studio');
     await click('submit');await click('review');await click('return');
     assert.match(await err(),/退回原因/);
-    await find('#note').fill('改为周末主题');
+    await find('#dialog #note').fill('改为周末主题');
+    await find('#reviewer').fill('复核甲');
     await click('return');
     await field('title').fill('周末尝鲜｜红颜草莓');
     await p.reload();await tab(1);
     assert.equal(await field('title').inputValue(),'周末尝鲜｜红颜草莓');
     await click('submit');await click('review');await click('approve');
     assert.match(await err(),/确认/);
-    await find('#confirmed').check();await click('approve');
+    await find('#reviewer').fill('复核甲');await find('#confirmed').check();await click('approve');
     const take=async(name)=>{
       const event=p.waitForEvent('download');await click(name);
       const item=await event;
@@ -94,8 +97,9 @@ async function run(){
     await tab(3);assert.equal(await find('.record').count(),2);
     await find(act('record')).first().click();await click('close');
     console.log('file:// 选品、组合、切换品牌渠道、精修、退审、重载、归档与下载通过');
-    await new Promise((resolve,reject)=>server.once('error',reject).listen(8514,'127.0.0.1',resolve));
-    await p.goto('http://127.0.0.1:8514/yl-market/');
+    await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+    loopback='http://127.0.0.1:'+server.address().port+'/';
+    await p.goto(loopback+'yl-market/');
     await click('import');
     await find('#csvtext').fill('x,y\n1,2');
     await click('preview');assert.match(await err(),/表头/);
@@ -134,7 +138,7 @@ async function run(){
     await screenshot(p,'mobileDetail');
     await click('create');await find('#chooseChannel').selectOption('2');await click('generate');
     await checkFit();
-    await click('submit');await click('review');await find('#confirmed').check();await click('approve');
+    await click('submit');await click('review');await find('#reviewer').fill('复核乙');await find('#confirmed').check();await click('approve');
     const poster=await take('png');
     assert.equal(poster.readUInt32BE(20),1620);
     console.log('320–1440 px 宽度与手机端返场选品、门店海报导出通过');
@@ -145,7 +149,7 @@ async function run(){
     await find('.product').first().waitFor();
     assert.match(await find('#store').textContent(),/仅本次有效/);
     await click('create');await click('generate');await click('submit');await click('review');
-    await find('#confirmed').check();await click('approve');
+    await find('#reviewer').fill('复核丙');await find('#confirmed').check();await click('approve');
     assert.equal((await take('png')).readUInt32BE(20),1440);
     console.log('禁用浏览器存储后仍可在临时会话审稿并导出小红书海报');
     assert.deepEqual(errors,[]);

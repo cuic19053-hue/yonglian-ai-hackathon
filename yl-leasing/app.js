@@ -571,4 +571,20 @@
   });
   dialog.addEventListener('input',()=>{error('');updatePreview()});
   render();
+
+  window.ylHandoff("11 · 商铺档案与收款", (add) => {
+    const yuan=n=>n==null?'缺行':(n/100).toFixed(2)+' 元'
+    for(const x of L.reconcile(db).filter(x=>x.state!=='一致')) {
+      add('第21行 · 业财核对',x.key,`${x.state} · 业务 ${yuan(x.amount)}，财务 ${yuan(x.finance)}，业务减财务 ${yuan(x.diff)}`,
+        '按交换键核对合同和回执。缺行按零计算差额，暂缓重复记账。',1)
+    }
+    for(const b of db.bills.filter(b=>L.late(b)))
+      add('第21行 · 收缴',b.unit+' · '+b.contract,`${b.due} 到期，余额 ${yuan(L.owing(b))}`,'先查在途流水和财务回执，再按剩余金额催缴。')
+    for(const c of db.contracts) {
+      const missing=L.missing(c)
+      if(c.stage==='已归档'&&!missing.length) continue
+      add('第21行 · 移交',`${c.unit} · ${c.key} · ${c.stage}`,missing.length?'尚缺 '+missing.join('、'):'已收齐归档材料',
+        c.stage==='已归档'?'向档案馆追补缺件，保留原版本。':'按当前阶段逐步完成审批、用印和移交。',c.stage==='已归档'?1:2)
+    }
+  })
 })();

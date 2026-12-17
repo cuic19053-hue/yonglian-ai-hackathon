@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>永润智配 · 双批演练回放</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f4;margin:0;color:#173733;font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}main{max-width:1440px;padding:24px 4vw;margin:auto}
+header,nav,.options,.film{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(21px,3vw,29px);margin:0}h2{font-size:18px;margin:12px 0}p{color:#496359}
+button,a,select{font:inherit;font-size:14px;border:1px solid #b6cfc6;color:inherit;padding:8px 13px;border-radius:8px;background:white;cursor:pointer;text-decoration:none}
+a,button[aria-pressed=true]{background:#0c6d54;border-color:#0c6d54;color:#fff}
+button:hover,select:hover,a:hover{border-color:#064837}
+:focus-visible{outline:3px solid #156fb7;outline-offset:2px}
+nav{border-bottom:1px solid #ccdad5;padding:12px 0}
+#panes{display:flex;align-items:flex-start;justify-content:center;gap:16px;flex-wrap:wrap}
+figure{margin:0;flex:1;min-width:0;text-align:center}figcaption{font-weight:600;font-size:14px;margin:12px auto 8px}
+img{display:block;margin:auto;max-width:100%;height:auto;box-shadow:0 0 0 1px #c2d7d0;border-radius:7px}
+section{background:white;padding:12px 2vw 20px;margin-top:24px;border-radius:12px;border:1px solid #d9e7e1}
+#panes a{padding:0;background:none;border:none;display:inline-block}
+#still{margin:20px auto 0}
+.film{justify-content:center;font-size:13px}input[type=range]{accent-color:#087557;width:min(350px,70%)}
+output{font-variant-numeric:tabular-nums;min-width:60px}
+@media(max-width:780px){#panes{display:block}main{padding:18px 12px}button,a,select{font-size:13px;padding:8px 10px}.options{gap:6px}}
+</style>
+<main>
+<header><h1>一宗投诉，两批上海青</h1><a href="../../index.html?demo=paired" target="_blank" rel="noopener">打开隔离演练 ↗</a></header>
+<p>两批共用主体资质，各自登记检测报告。切换批次、补仓储凭据，再换证。第二批报告的批号差异仍须由品控核对。</p>
+<nav aria-label="选择截图">
+<div class="options"><button data-size="1440" aria-pressed="true">桌面 1440 × 960</button><button data-size="390" aria-pressed="false">手机 390 × 844</button></div>
+<div class="options"><button data-scene="home" aria-pressed="false">初始首页</button><button data-scene="case" aria-pressed="true">同诉两批</button><button data-scene="renewed" aria-pressed="false">换证后</button><button data-scene="independent" aria-pressed="false">独立报告</button></div>
+</nav>
+<div id="panes"></div>
+<section>
+<div class="options"><h2>交互连续帧</h2><select id="clip" aria-label="选择操作"><option value="flow">从主体资质定位两批</option><option value="role">补交仓储凭据</option><option value="renew">确认共同换证</option></select></div>
+<div class="film"><button id="play">慢放一次</button><input id="frame" type="range" min="0" step="1" value="0" aria-label="逐帧查看"><output id="time"></output></div>
+<img id="still" alt="当前操作帧">
+</section>
+<p>直接点击整页截图可放大。连续帧来自离线 Chromium 的动画时间轴，时间为采样位置。慢放按帧停留，方向键可逐帧查看。手机为视口模拟，所有内容均为合成演示。</p>
+</main>
+<script>
+const el=id=>document.getElementById(id),range=el('frame')
+const times={flow:[0,215,435,610,820],role:[0,190,650],renew:[0,250,510,820]}
+let size='1440',scene='case',timer
+function pause(){clearInterval(timer);timer=null;el('play').textContent='慢放一次'}
+function frame(){
+  const clip=el('clip').value,ms=times[clip][+range.value]
+  el('time').textContent=ms+' ms'
+  el('still').src=clip+'-'+size+'-'+String(ms).padStart(3,'0')+'.png'
+}
+function reset(){pause();range.value=0;range.max=times[el('clip').value].length-1;frame()}
+function draw(){
+  const pairs=scene==='independent'?[['换证后 · 第二批报告仍异常','independent']]:[['改前','before-'+scene],['改后','after-'+scene]]
+  el('panes').replaceChildren()
+  for(const [label,name] of pairs){
+    const fig=document.createElement('figure'),caption=document.createElement('figcaption'),link=document.createElement('a'),img=new Image()
+    caption.textContent=label;img.alt=label+'截图';link.href=img.src=name+'-'+size+'.png'
+    link.target='_blank';link.rel='noopener';link.append(img);fig.append(caption,link);el('panes').append(fig)
+  }
+  reset()
+}
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{
+  for(const item of button.parentNode.children)item.setAttribute('aria-pressed',String(item===button))
+  size=button.dataset.size||size;scene=button.dataset.scene||scene;draw()
+}
+el('clip').onchange=reset
+range.oninput=()=>{pause();frame()}
+el('play').onclick=()=>{
+  if(timer){pause();return}
+  range.value=0;frame();el('play').textContent='暂停'
+  timer=setInterval(()=>{range.stepUp();frame();if(range.value===range.max)pause()},540)
+}
+draw()
+</script>
+</html>

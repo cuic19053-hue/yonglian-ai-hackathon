@@ -5,6 +5,8 @@ import Reports from '../reports.js'
 
 const sample='客户：星桥生鲜店，今天到货的番茄少了两筐，批次 YR-261214-03，麻烦核实。'
 const person={actor:'演示人',note:'已核对合成单据 A01',confirm:'on'}
+const accepted={...person,ref:'FY-01',caller:'演示乙',feedback:'已收到补发'}
+const comparison={...person,role:'仓储',verdict:'同因'}
 const form={cause:'库温管理',reason:'交班漏查',fix:'更换并复查库存',prevent:'交接双签',owner:'演示人',due:'2026-12-16'}
 const make=(s,text=sample)=>({...C.identify(s,text),actor:'小乔',confirm:true})
 const admit=(s,id)=>C.review(s,'batch',id,{...person,result:'模拟通过'})
@@ -64,18 +66,28 @@ test('五岗查证 → 整改 → 复验，缺证据或结案后修改均被拦�
   C.plan(s,t,form)
   assert.equal(C.stage(t),'待验证')
   assert.throws(()=>C.close(s,t,{...person,confirm:false}),/复验/)
-  C.close(s,t,person)
+  assert.throws(()=>C.close(s,t,person),/复验凭据/)
+  assert.throws(()=>C.close(s,t,accepted),/上次整改/)
+  C.compare(s,t,'KS-261202-01',comparison)
+  C.close(s,t,accepted)
   assert.equal(C.stage(t),'已结案')
   assert.throws(()=>C.verify(s,t,3,person),/不能修改/)
   assert.throws(()=>C.close(s,t,person),/重复/)
   assert.throws(()=>C.plan(s,t,form),/结案后/)
 })
-test('复发统计按近 30 天、供应商、商品、类别和历史结案日，同因需人工分类',()=>{
+test('按近 30 天、供应商、商品、类别和历史结案日筛选，同因须逐单比对',()=>{
   const s=C.seed(),t=s.tickets[0]
   assert.equal(C.recurrence(s,t).related.length,3)
   assert.equal(C.recurrence(s,t).prior.length,2)
   assert.equal(C.recurrence(s,t).same.length,0)
-  t.plan=form
+  C.verify(s,t,3,{...person,result:'发现异常'})
+  C.verify(s,t,4,{...person,result:'核实正常'})
+  C.plan(s,t,form)
+  assert.equal(C.recurrence(s,t).sameClass.length,2)
+  assert.equal(C.recurrence(s,t).same.length,0)
+  C.compare(s,t,'KS-261202-01',comparison)
+  assert.equal(C.recurrence(s,t).same.length,1)
+  C.compare(s,t,'KS-261121-01',comparison)
   assert.equal(C.recurrence(s,t).same.length,2)
   s.tickets[5].closed.date=t.date
   assert.equal(C.recurrence(s,t).prior.length,1)
@@ -192,11 +204,12 @@ test('整改草稿使用异常岗位与同类结案次数，保留人工确认�
   C.verify(s,t,3,{...person,result:'发现异常',note:'台账漏一页'})
   C.verify(s,t,4,{...person,result:'核实正常'})
   const draft=C.suggest(s,t)
-  assert.equal(draft.cause,'库温管理')
-  assert.match(draft.reason,/台账漏一页/)
+  assert.equal(draft.cause,'')
+  assert.equal(draft.reason,'')
+  assert.match(draft.observations,/台账漏一页/)
   assert.match(draft.fix,/YR-261215-01/)
   assert.match(draft.prevent,/此前 2 单/)
-  const plan={...form,...draft,draft:draft.basis}
+  const plan={...draft,...form,draft:draft.basis}
   assert.throws(()=>C.plan(s,t,plan),/核实草稿/)
   C.plan(s,t,{...plan,confirm:true})
   assert.equal(t.plan.cause,'库温管理')

@@ -3,6 +3,14 @@ const H=globalThis.Hotel
 const $=s=>document.querySelector(s)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const paths={
+  upRight:'M6 18 18 6H7m11 0v11',
+  arrow:'M20 12H4m7-7-7 7 7 7',
+  down:'M6 9l6 6 6-6',
+  sheets:'M5 4h14a1 1 0 011 1v15a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM8 2v4m8-4v4m-8 5 2 2 5-5M8 17h8',
+  join:'M4 4h7v16H4zM13 4h7v16h-7M7 9h1m-1 4h1m8-4h1m-1 4h1',
+  floor:'M3 20h18M6 20V4h12v16M10 8h.1m4 0h.1M10 12h.1m4 0h.1M11 20v-4h2v4',
+  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0zm-5 0a3 3 0 11-6 0 3 3 0 016 0',
+  dish:'M2 18h20M4 15h16a8 8 0 00-16 0zM12 7V4m-2 0h4',
   hotel:'M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h1m4 0h1m-6 3h1m4 0h1',
   bed:'M3 18v3m18-3v3M3 12V6a2 2 0 012-2h14a2 2 0 012 2v6M2 18v-4a3 3 0 013-3h14a3 3 0 013 3v4zM6 11V9a1 1 0 011-1h4a1 1 0 011 1v2m0-2a1 1 0 011-1h4a1 1 0 011 1v2',
   store:'M3 21V8l9-5 9 5v13h-4V10H7v11zm4-7h10M7 18h10',
@@ -47,7 +55,10 @@ const choices=(values,val)=>values.map(v=>{const [k,n]=Array.isArray(v)?v:[v,v];
 const select=(id,values,val,extra='')=>`<select id="${id}" ${extra}>${choices(values,val)}</select>`
 const input=(id,v='',ph='',extra='')=>`<input id="${id}" value="${esc(v)}" placeholder="${esc(ph)}" ${extra}>`
 const numeric=(id,v='',ph='请输入数量',max=999999,step='1')=>input(id,v,ph,`type="number" min="0" max="${max}" step="${step}" inputmode="${step==='1'?'numeric':'decimal'}"`)
-const area=(id,v,ph='',rows=4)=>`<textarea id="${id}" rows="${rows}" placeholder="${esc(ph)}" spellcheck="false" maxlength="12000">${esc(v)}</textarea>`
+// Number inputs expose an unfinished value such as "2e" as an empty string.
+// Optional receipt rows must distinguish this from a deliberately blank row.
+const optionalQuantity=(id,value,ph,unit)=>input(id,value,ph,'inputmode="'+(unit==='千克'?'decimal':'numeric')+'" autocomplete="off"')
+const area=(id,v,ph='',rows=4)=>`<textarea id="${id}" rows="${rows}" placeholder="${esc(ph)}" spellcheck="false" maxlength="12000">\n${esc(v)}</textarea>`
 const field=(label,control,right='')=>`<label class="field"><span>${label}${right?`<small>${right}</small>`:''}</span>${control}</label>`
 const pair=(a,b)=>`<div class="pair">${a}${b}</div>`
 const segment=(act,values,selected)=>`<div class="seg">${values.map(v=>`<button type="button" data-act="${act}" data-val="${v}" aria-pressed="${v===selected}">${v}</button>`).join('')}</div>`

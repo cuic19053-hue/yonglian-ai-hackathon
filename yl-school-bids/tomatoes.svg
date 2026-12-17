@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 120" fill="none">
+  <defs>
+    <radialGradient id="red" cx=".32" cy=".22" r=".75">
+      <stop stop-color="#ff9b70"/><stop offset=".58" stop-color="#fb5632"/><stop offset="1" stop-color="#c72e21"/>
+    </radialGradient>
+    <linearGradient id="leaf" x2=".7" y2="1">
+      <stop stop-color="#7fb13e"/><stop offset="1" stop-color="#15714b"/>
+    </linearGradient>
+    <g id="seeds">
+      <path fill="#eb4927" d="M1-8C6-10-3-29 4-28Q21-25 26-11 28 0 9-5Z"/>
+      <path d="m9-22 1 3m6 1 1 2m4 4-3 1M8-14l2 1" stroke-width="2.8" stroke-linecap="round" stroke="#ffefad"/>
+    </g>
+  </defs>
+  <ellipse cx="88" cy="103" rx="71" ry="7" fill="#aa5728" opacity=".12"/>
+  <path fill="url(#leaf)" d="M97 44Q118 5 158 15l-7 6 9 1-11 7 5 2-12 8 4 3q-24 16-49 2Z"/>
+  <path d="M92 53q20-20 59-34m-36 16 8-11m0 8 15 2" stroke="#accc65" stroke-width="2" stroke-linecap="round"/>
+  <path d="M65 26C13 4-8 75 30 98c17 11 32 6 44 6 44 1 60-70 15-78q-12-4-24 0Z" fill="url(#red)"/>
+  <path d="M22 46c-8 22 0 40 19 48-21-19-12-60 17-66-17-3-30 4-36 18Z" fill="#ff8553" opacity=".75"/>
+  <path d="M29 40q4-7 14-8M23 50l1-2" stroke="#ffcab0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M57 32q21 11 32-2-20 0-19-6l-9-2Z" fill="#af291d" opacity=".55"/>
+  <path fill="url(#leaf)" d="M65 25Q55 10 39 12l15 12q-22-3-26 6 11 1 24 2-9 5-10 16 17-14 24-13 12 11 22 9l-9-12q19 0 24 3-7-11-25-11L90 9Q74 11 65 25Z"/>
+  <path d="M66 28q7-14-8-23" stroke="#276838" stroke-width="6" stroke-linecap="round"/>
+  <path d="M61 5q8 6 7 15" stroke="#9abc51" stroke-width="2" stroke-linecap="round"/>
+  <g transform="translate(119 77) rotate(21)">
+    <ellipse rx="43" ry="33" cx="0" cy="3.5" fill="#bd3021"/>
+    <ellipse rx="42" ry="32" fill="#f05d32"/>
+    <ellipse rx="38" ry="28.5" fill="#ffbb76"/>
+    <g transform="scale(1.22 .9)">
+      <use href="#seeds"/><use href="#seeds" transform="rotate(90)"/>
+      <use href="#seeds" transform="rotate(180)"/><use href="#seeds" transform="rotate(270)"/>
+      <circle r="7" fill="#ffdf91"/>
+    </g>
+    <path d="M-37-10q7-17 33-19" stroke="#fff0ad" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</svg>

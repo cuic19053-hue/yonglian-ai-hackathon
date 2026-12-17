@@ -416,4 +416,24 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.dataset.site){e.preventDefault();if(expanded)expand();editor('sites',e.target.dataset.site)}
 })
 restore()
+
+  window.ylHandoff("15 · 研学线路策划", (add) => {
+    if (state.pending||!result?.ok) {
+      add('第28行 · 暂缓交付','行程尚未确定',state.pending?'条件已变，原方案不能直接交接。':result?.errors?.join('，')||'缺少可行方案','修订约束后重新生成线路。',1)
+      return
+    }
+    const d=state.data
+    const rain=rainPlan(d)
+    const sites=ids=>ids.map(id=>d.sites.find(x=>x.id===id))
+    const alternate=rain.result.ok?rain.result.order:[]
+    for(const site of sites(result.order)) {
+      const visits=result.groups.flatMap(g=>g.visits.map((v,k)=>v.id===site.id?{g,k}:null).filter(Boolean))
+      const peak=Math.max(...visits.map(v=>visits.filter(y=>v.k===y.k).reduce((sum,y)=>sum+y.g.size,0)))
+      add('第28行 · 场地',site.name,`单轮峰值 ${peak}/${site.capacity} 人，余 ${site.capacity-peak} 人 · ${visits.map(x=>x.g.name+'组第'+(x.k+1)+'轮').join('、')}`,
+        `备料 ${site.materials}。`+(rain.result.ok&&!alternate.includes(site.id)?'雨案取消本站。':'请与现场负责人核实。'),peak>=site.capacity?1:2)
+    }
+    add('第28行 · 雨案',rain.result.ok?'雨天切换':'暂无可行雨案',rain.result.ok?
+      `费用变化 ${(rain.result.fee-result.fee)*d.input.count} 元，新增站点 ${sites(alternate.filter(x=>!result.order.includes(x))).map(x=>x.name).join('、')||'无'}`:rain.result.errors.join('，'),
+      !rain.result.ok?'调整人数、预算或时长后重排。':rain.released?'需要解除部分锁定，请在雨天备选中逐项复核。':'核实课程材料和转场条件后再采用。',!rain.result.ok||rain.released?1:2)
+  })
 })()

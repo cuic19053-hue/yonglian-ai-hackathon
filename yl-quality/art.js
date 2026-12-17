@@ -58,5 +58,50 @@ const scenes=[
 <g fill="#263d44"><circle cx="23" cy="66" r="10"/><circle cx="76" cy="66" r="10"/></g><g fill="#a9c2c1"><circle cx="23" cy="66" r="5"/><circle cx="76" cy="66" r="5"/></g>
 <path d="M33 30v18m-8-14 16 10m0-10L25 44m5-12 3 3 3-3m-6 14 3-3 3 3m-11-8 4-1-1-4m13 7-4 1 1 4m-13-5 4 1-1 4m13-7-4-1 1-4" fill="none" stroke="#27ad96" stroke-width="2" stroke-linecap="round"/>`]
 function scene(i){return '<svg class="scene" aria-hidden="true" viewBox="0 0 100 86"><ellipse cx="50" cy="75" rx="43" ry="6" fill="#26725e" opacity=".11"/>'+scenes[i]+'</svg>'}
-window.Art={icon,logo,food,scene}
+// 田垄、温室与带批签的周转筐。筐内图形来自当前工单的商品。
+function harvest(sku){
+  const leaf=(x,y,angle,scale,color)=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')">'+
+    '<path d="M0 0C-7-14-25-19-20-33Q-26-45-13-50C-14-67 12-69 15-53Q29-45 20-30C25-18 6-15 0 0" fill="'+color+'"/>'+
+    '<path d="M0 6Q-4-21 1-52M-1-26l-13-12m13 5 14-10M-1-18l10-7" fill="none" stroke="#e7ffad" stroke-width="1.6" opacity=".78" stroke-linecap="round"/>'+
+    '<path d="M-6 6Q-3-15-14-26Q-5-21-2-16L0-32 2-17 12-25Q4-14 7 6" fill="#e1f69d"/></g>'
+  const contents=sku==='veg'?
+    [[315,79,-45,.94,'#39a776'],[341,75,-14,.96,'#6dbe52'],[377,76,12,1,'#239360'],[404,71,42,.9,'#93cd59'],
+     [341,83,24,.86,'#9bd95f'],[388,82,-20,.88,'#54b857'],[315,87,-11,.74,'#b1dd59'],[357,90,-26,.67,'#379956'],[386,90,31,.72,'#83cb4c']].map(x=>leaf(...x)).join(''):
+    [[277,23,-12],[321,9,3],[369,18,14],[307,31,-4],[345,33,5]].map(([x,y,a])=>'<g transform="translate('+x+' '+y+') rotate('+a+' 32 32) scale(1.26)">'+vegs[sku]+'</g>').join('')
+  return `<svg class="harvest" viewBox="0 0 500 150" aria-hidden="true" fill="none">
+    <defs>
+      <linearGradient id="sky"><stop stop-color="#0d493f"/><stop offset=".56" stop-color="#529686"/><stop offset="1" stop-color="#abd6ab"/></linearGradient>
+      <linearGradient id="fade"><stop stop-color="#0d493f"/><stop offset=".55" stop-color="#0d493f" stop-opacity="0"/></linearGradient>
+      <linearGradient id="timber" x2=".15" y2="1"><stop stop-color="#ffd798"/><stop offset="1" stop-color="#ea9750"/></linearGradient>
+    </defs>
+    <path d="M0 0h500v150H0z" fill="url(#sky)"/>
+    <circle cx="218" cy="48" r="41" fill="#ffedac" opacity=".14"/><circle cx="218" cy="48" r="29" fill="#ffe59a"/>
+    <path d="M63 57h70q6-10 18-8 12-23 33-4 10-2 16 8h57M368 29h66q5-7 17-6 8-15 25-4 10-3 16 7h8" fill="#e6f4d3" opacity=".55"/>
+    <path d="M205 29l6 2 5-4m14-11 4 2 4-3m-61 17 4 1 4-3" stroke="#205f51" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M0 92Q77 73 126 79C214 90 217 21 314 67Q411 92 500 41V150H0" fill="#478673"/>
+    <path d="M0 83Q85 50 219 83T500 67V150H0Z" fill="#277362"/>
+    <path d="M0 99Q184 63 310 90Q388 95 500 75V150H0Z" fill="#87b45d"/>
+    <path d="M20 133Q120 90 264 86Q141 94 65 150H0M98 150Q163 99 269 88Q174 106 134 150M162 150Q211 101 276 91Q227 108 209 150M389 102l111 37v11h-17M400 96l100 18v10M423 90l77 6v8" fill="#377f55"/>
+    <g fill="#c3e7c3" stroke="#bce6d5" stroke-width="1.5"><path d="M97 85V72q12-29 25 0v13zM124 85V72q12-29 25 0v13z"/><path fill="#76b2a2" d="M124 85V72Q112 43 97 72l32-11q17-4 20 11v13zM149 85V72q-13-29-25 0l34-12q13-2 18 10v14z"/></g>
+    <path d="M462 81q-11-17 0-42 11 30 0 42m16-3q-9-14 0-31 8 18 0 31M186 84q-9-18 0-34 9 25 0 34" fill="#195b49"/>
+    <path d="M0 0h500v150H0z" fill="url(#fade)"/>
+    <ellipse cx="351" cy="137" rx="121" ry="10" fill="#0c4039" opacity=".49"/>
+    <path d="M270 72l57-16 115 6-16 51-143 4z" fill="#925329"/>
+    ${contents}
+    <path d="M274 73l129 6-7 60-116-7z" fill="#994f25"/>
+    <path d="M403 79l39-16-7 59-39 17z" fill="#b36430"/>
+    <path d="M405 84l37-15m-40 35 37-16m-40 35 38-16" stroke="#e69446" stroke-width="13"/>
+    <path d="M269 70l136 6-1 19-132-6zm5 22 129 6-2 17-125-6zm3 21 124 6-2 20-120-7" fill="url(#timber)"/>
+    <path d="M269 70l136 6 39-16m-170 32 129 6m-126 15 124 6" stroke="#ffecb8" stroke-width="2.6"/>
+    <path d="M284 72l6 61m101-56-5 60" stroke="#ffd38a" stroke-width="11"/>
+    <path d="M284 79l.1 1m5 44 .1 1m101-40 .1 1m-4 43 .1 1" stroke="#94532b" stroke-linecap="round" stroke-width="3"/>
+    <rect x="321" y="83" width="39" height="7" rx="3.5" fill="#98552b"/>
+    <g transform="translate(311 93) rotate(4)"><rect width="57" height="34" rx="3" fill="#fff8da"/>
+      <path d="M6 7h20m-20 4h12M6 28h39" stroke="#84a78d" stroke-width="2"/>
+      <path d="M7 16v9m4-9v9m7-9v9m6-9v9m3-9v9m6-9v9m9-9v9m4-9v9" stroke="#14493c" stroke-width="1.6"/>
+      <path d="M14 16v9m15-9v9m9-9v9m12-9v9" stroke="#14493c" stroke-width="3"/>
+      <path d="M40 10q-2-8 11-6-4 9-11 6" fill="#2b9158"/>
+    </g></svg>`
+}
+window.Art={icon,logo,food,scene,harvest}
 })()
