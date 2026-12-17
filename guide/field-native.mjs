@@ -3,6 +3,9 @@ import {strict as assert} from 'node:assert'
 import {createRequire} from 'node:module'
 import {homedir} from 'node:os'
 import {join} from 'node:path'
+import {mkdir,readFile} from 'node:fs/promises'
+const dir=process.env.YL_NATIVE_SHOTS
+if(dir)await mkdir(dir,{recursive:true})
 const require=createRequire(import.meta.url)
 let pw
 try{pw=require('playwright')}catch{pw=require(join(homedir(),'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'))}
@@ -16,6 +19,42 @@ const paths={
     await t.keyboard.press('Escape')
     await click('[data-do="link:stageTrial"]')
     return {qty:100,picked:100,sent:100,signed:30}
+  },
+  '02':async(t,click)=>{
+    await t.getByText('到货交接',{exact:true}).first().click()
+    await click('[data-dock=recall]')
+    return {batch:100,hold:0,sent:'',back:''}
+  },
+  '06':async(t,click)=>{
+    for(const a of ['confirmReq','go:2','quote','accept','go:3','seatTrial'])await click('[data-action="'+a+'"]')
+    return {sizes:'2,2,2,2,2,2',a:'',b:''}
+  },
+  '07':async(t,click)=>{
+    await t.getByRole('button',{name:/库存查询/}).first().click()
+    await click('[data-act=stockRange]')
+    return {start:60,take:36,back:0,pending:0,count:'',loss:''}
+  },
+  '08':async(t,click)=>{
+    await click('[data-do=duo-open]')
+    await click('[data-do=duo-offset]')
+    return {manual:'7860,8050,8140,8350,8720',video:'',delay:0,tol:40}
+  },
+  '09':async(t,click)=>{
+    await click('.time-row[data-act=track]')
+    await click('#ticket-tick')
+    await click('[data-act=pauseCheck]')
+    return {elapsed:/^[1-9]\d*$/,limit:/^[1-9]\d*$/,pauses:'-'}
+  },
+  '13':async(t,click)=>{
+    await click('[data-act=cashTrial]')
+    return {sales:704400,same:0,before:0,fee:'',paid:''}
+  },
+  '16':async(t,click)=>{
+    await click('nav [data-act=nav][data-id="0"]')
+    await click('[data-act=joinDates]')
+    await t.fill('#form [name=days]','35')
+    await click('#form [type=submit]')
+    return {periods:'?,?',needed:35}
   },
   '04':async(t,click)=>{
     await click('[data-action=plan]')
@@ -94,7 +133,7 @@ const paths={
 }
 let count=0
 try{
-  for(const [no,interact] of Object.entries(paths)){
+  for(const [no,interact] of Object.entries(paths).sort(([a],[b])=>a.localeCompare(b))){
     if(process.argv.length>2&&!process.argv.slice(2).includes(no))continue
     const t=await browser.newPage({locale:'zh-CN',viewport:{width:1366,height:850},reducedMotion:'reduce'})
     t.setDefaultTimeout(6500)
@@ -112,6 +151,66 @@ try{
         if(val instanceof RegExp)assert.match(value,val,key)
         else assert.equal(value,String(val),key)
       }
+      const edits={
+        '01':{signed:90},
+        '03':{window:20},
+        '04':{out:'YR023'},
+        '05':{rate:10},
+        '10':{fee:10000,weights:'1,1,1'},
+        '11':{free:5,paid:3000000,deposit:1000000},
+        '12':{events:'540-660/15,660-720/12',gap:15},
+        '14':{queue:8},
+        '15':{staff:1},
+        '17':{arrivals:'24/20'},
+        '18':{warranty:1,actual:52000},
+        '19':{margin:24},
+        '02':{sent:'32,18,10',back:'30,8,10'},
+        '06':{a:5,b:7},
+        '07':{count:27,loss:1},
+        '08':{video:'7860,8050,8140,8350,8720'},
+        '09':{pauses:'0-10,5-15'},
+        '13':{before:6000,fee:300,paid:698100},
+        '16':{periods:'2027-03-01/2027-05-31,2027-05-01/2027-07-31'}
+      }
+      const snapshot=()=>box.locator('#fields [name]').evaluateAll(els=>els.map(el=>el.value))
+      const original=await snapshot()
+      if(original.includes('')){
+        assert(await box.locator('#save').isDisabled())
+        assert(await box.locator('table').isHidden())
+        assert(await box.locator('#fix').isVisible())
+      }
+      const result=()=>box.locator('#title').innerText()
+      const initial=await result()
+      if(no==='16'){
+        await box.locator('[name=periods]').fill('2027-02-28/2027-05-01,?')
+        assert.match(await box.locator('#reason').innerText(),/与已签租期.*重叠/)
+        assert(await box.locator('#save').isDisabled())
+      }
+      for(const [key,v] of Object.entries(edits[no]))await box.locator('[name="'+key+'"]').fill(String(v))
+      if(await box.locator('#save').isDisabled())throw Error(await box.locator('#reason').innerText())
+      const expected=[
+        '未签需求 10 袋','待追 12 筐，待隔离 40 筐','本品毛利 26.40 元','可补 3 / 4 岗','承诺缺口 4 斤',
+        '不能整组入座','至少盘盈 4 只','唯一候选 5 / 5 条','逾期 110 分钟','逐店四舍五入少分 1 分',
+        '租金待收 5832.26 元','高峰缺 3 件','结算金额相符','预计超时 15 分钟','6 轮，合计 175 分钟',
+        '共同可用 31 天','准时 1 / 2 单','涉及复核 600.00 元','仅平移无解'
+      ]
+      assert.equal(await result(),expected[Number(no)-1])
+      if(original.includes(''))assert.match(await box.locator('#source').innerText(),/已补齐/)
+      assert(await box.locator('#advice').isVisible())
+      const advice=await box.locator('#advice').innerText()
+      console.log(no,initial,'→',await result(),advice)
+      if(dir)await t.screenshot({path:join(dir,no+'.png'),animations:'disabled'})
+      const pending=t.waitForEvent('download')
+      await box.locator('#save').click()
+      const file=JSON.parse(await readFile(await (await pending).path(),'utf8'))
+      assert.equal(file.no,no)
+      assert.equal(file.current.result[0],await result())
+      if(original.includes(''))assert.deepEqual(file.baseline,file.current)
+      await box.locator('#keep').click()
+      await box.locator('#variant').click()
+      await box.locator('#restore').click()
+      assert.deepEqual(await snapshot(),original)
+      assert.equal(await result(),initial)
       const field=box.locator('#fields [name]').first()
       await field.fill('')
       assert(await box.locator('#save').isDisabled())

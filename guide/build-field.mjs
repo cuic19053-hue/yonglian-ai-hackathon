@@ -19,14 +19,21 @@ async function publish(name,body){
 }
 const entries={
   '01':'已有仓内作业的整袋订单可点「复核未签数量」，另核仓库版本。',
+  '02':'在到货交接点「核对批次追回」，按回执核对隔离量。',
   '03':'在投标的逐批箱价结果中点「比较跨批合购」。',
   '04':'在「全日试排」点「核对高峰缺岗」，按候选代号复核。',
   '05':'在「试算分货」点「核算损耗后承诺」。',
+  '06':'在名单与分房点「整组乘车」，核对同房分组和净座位。',
+  '07':'在库存查询的鲜鲍鱼行点「核算待签退料」，补实盘和损耗。',
+  '08':'在双单核对点「校准设备」，填独立设备毫秒读数。',
+  '09':'打开整改中的工单，点「核对暂停时长」。',
   '10':'在费用分摊明细中点「比较逐店取整」。',
   '11':'在合同档案点「首月试算」，另填免租、到账及押金。',
   '12':'物资台账中点「周转试算」，另填场次和整备时间。',
+  '13':'在票务汇总点「核对净到账」，核实登记日、手续费和净到账。',
   '14':'在游览路线点「核算排队及返程」，另填预计排队时间。',
   '15':'在研学资源库选场地，点「核算轮次」。',
+  '16':'在一铺一档点「联铺交付核对」，选择两铺再补交付期。',
   '17':'在交期预演点「多人排程」，按先完成退库的假设复核。',
   '18':'凭据齐全且同价时，在结算核对中点「试算质保与价差」。',
   '19':'在渠道校样中点「复核安全边距」，先选渠道及底栏。'
@@ -44,7 +51,7 @@ for(const rule of rules){
   const body=';('+install.toString()+')('+model+', ('+toolkit.toString()+')())'
   await publish(join(folder,dir,'yl-third.js'),body)
   const entry=({'14':'dist/','16':'yl-leasing/','17':'交期预演/'})[no]||''
-  roster.push({no,name,title,job,folder,entry,question,doit:move,verify:expect,way:entries[no]?'直接打开为样例。如需带入业务数据，返回业务页。'+entries[no]:'直接打开为样例。可手填匿名数据，按 Alt + T 重新打开。',artifact:'下载试算单，再读入并核对结果。'})
+  roster.push({no,name,title,job,folder,entry,question,doit:move,verify:expect,way:'直接打开为样例。如需带入业务数据，返回业务页。'+entries[no],artifact:'下载试算单，再读入并核对结果。'})
 }
 await publish('guide/arena-field.js','globalThis.ylField = '+JSON.stringify(roster,null,2))
 console.log('独立项目试算与第三轮目录已'+(checking?'校验':'生成')+'，共 '+roster.length+' 项。')

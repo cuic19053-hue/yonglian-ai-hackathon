@@ -7,11 +7,13 @@ function run(n,patch={}){
   const r=rules[n-1]
   assert.equal(r.no,String(n).padStart(2,'0'))
   const v=Object.fromEntries(r.fields.map(([key,,sample])=>[key,sample]))
-  const [head,rows,why,warn]=r.run(k.read(r,{...v,...patch}),k)
+  let advice
+  const [head,rows,why,warn]=r.run(k.read(r,{...v,...patch}),k,s=>{advice=s})
+  assert(advice?.length&&!/NaN|undefined|Infinity/.test(advice),r.name)
   assert.equal(typeof warn,'boolean')
   assert(why.length&&rows.length)
   assert.equal(new Set(rows.map(([name])=>name)).size,rows.length)
-  return {head,rows:Object.fromEntries(rows),why,warn}
+  return {head,rows:Object.fromEntries(rows),why,warn,advice}
 }
 const expectations=[
   ['版本不一致，暂停核销','未签需求 60 袋'],
@@ -42,6 +44,34 @@ rules.forEach((rule,j)=>test(rule.no+' 初始值、对照和缺项',()=>{
   for(const [key] of rule.fields){
     for(const bad of ['','  ',null,[],{},'a'.repeat(601)])assert.throws(()=>run(j+1,{[key]:bad}),/请检查/)
   }
+}))
+
+// Independent numeric checks on the new decision cues. Keep the existing JSON result shape.
+const checks=[
+  [{stockRev:3,picked:120,sent:114},'拦下 6 袋，已超发 14 袋'],
+  [{},'去向 2 的 10 筐，占在外未回量的 83.3%'],
+  [{window:20},'保本箱价最高 42.21 元'],
+  [{slots:'AA,AA,-'},'1 岗无候选，另 1 岗与其他岗位争用人选'],
+  [{},'20、12、9 斤'],
+  [{},'2 席因同行组不能拆分'],
+  [{count:35},'实到 2 只、未到 2 只'],
+  [{video:'8000',delay:0},'1 条无候选，2 条有冲突'],
+  [{pauses:'15-45,30-50,130-160'},'第 135 分钟'],
+  [{fee:2},'店 3 减 1 分'],
+  [{start:'2027-12-30',free:4},'2028-01-03，首月用掉 2 天免租，跨月剩余 2 天'],
+  [{events:'10-20/9,15-22/9,40-60/10',gap:2},'累计缺货 36 分钟'],
+  [{paid:3700},'再扣一次跨期退款'],
+  [{},'最多可停留 60 分钟'],
+  [{limit:68},'需 3 位老师和 36 套工具'],
+  [{needed:31},'最晚起租日为 2027-03-01，可选 1 个起租日'],
+  [{arrivals:'3/20,10/20'},'超过截止 2 分钟'],
+  [{},'超量 1 件，仅 1 件参与单价复核'],
+  [{margin:24},'上限为 20 像素。当前要求高出 4 像素']
+]
+assert.equal(checks.length,rules.length)
+checks.forEach(([patch,expected],j)=>test(rules[j].no+' 复核提示 · '+expected,()=>{
+  const {advice}=run(j+1,patch)
+  assert(advice.includes(expected),advice)
 }))
 
 test('01 未签需求分段互斥，超发及超签拦截',()=>{

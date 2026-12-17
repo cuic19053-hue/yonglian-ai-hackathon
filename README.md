@@ -2,7 +2,7 @@
 
 19 个独立项目，覆盖 27 个原始业务场景和 4 个扩展题。点击项目名称进入源码仓库，查看启动说明和演示案例。01 为私有仓库，其余 18 项公开。
 
-[下载 19 项离线试算](./19项离线试算.html?raw=1) · [下载拆分前的完整演示包](https://github.com/cuic19053-hue/yonglian-ai-hackathon/archive/f165649c8c18a9eef92a60adbccf5b0bb6065782.zip) · [项目启动与复测](项目启动与复测.md) · [19 项优化方案与验收](19项优化方案与验收.md)
+[19 项逐项实跑记录](19项逐项实跑记录.md) · [下载 19 项离线试算](./19项离线试算.html?raw=1) · [下载拆分前的完整演示包](https://github.com/cuic19053-hue/yonglian-ai-hackathon/archive/f165649c8c18a9eef92a60adbccf5b0bb6065782.zip) · [项目启动与复测](项目启动与复测.md) · [19 项优化方案与验收](19项优化方案与验收.md)
 
 离线试算只需浏览器。完整演示包固定在 [f165649](https://github.com/cuic19053-hue/yonglian-ai-hackathon/commit/f165649c8c18a9eef92a60adbccf5b0bb6065782)，包含当时已公开的 19 个项目，后续各仓库的更新不会自动加入该包。
 
