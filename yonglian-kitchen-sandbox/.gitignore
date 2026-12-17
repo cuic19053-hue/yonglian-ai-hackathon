@@ -1,7 +1,0 @@
-node_modules/
-dist/
-.env.local
-.DS_Store
-.workspace-data/
-.wrangler/
-/本机演示包/永联17-本机演示-*.zip

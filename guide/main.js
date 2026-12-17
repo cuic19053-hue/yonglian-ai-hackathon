@@ -41,7 +41,7 @@ function match(row,p){
   const rowNum=query.match(/^(?:第|#)?\s*0*(\d+)\s*行?$/)
   if(rowNum)return Number(rowNum[1])===row.id
   if(rows.some(r=>typeof r.id==='string' && r.id.toLowerCase()===query))return String(row.id).toLowerCase()===query
-  const content=[p.title,p.demo,p.roles,p.scope,label(row),row.dept,row.short,row.card,row.detail,row.pain,row.added,row.check,row.plan].join(' ').toLowerCase()
+  const content=[p.title,p.folder,p.demo,p.roles,p.scope,label(row),row.dept,row.short,row.card,row.detail,row.pain,row.added,row.check,row.plan].join(' ').toLowerCase()
   return query.split(/\s+/).every(word=>content.includes(word))
 }
 function render(){
@@ -64,13 +64,14 @@ function render(){
     for(const r of subset)append(chips,'span',label(r)+'  '+r.short)
     const toggle=$('.toggle',article),pin=$('.pin',article),detail=$('.detail',article)
     const open=$('.open',article)
+    const repo='https://github.com/cuic19053-hue/'+p.folder
     open.href=p.href
     if(p.launch)open.firstChild.textContent='启动说明'
     open.setAttribute('aria-label',open.textContent+' · '+p.title+'（新窗口）')
     if(state.status && !state.status.includes(p.key)){
-      open.removeAttribute('href')
-      open.textContent='等待入口'
-      open.setAttribute('aria-label',p.title+' 尚未找到入口')
+      open.href=repo
+      open.textContent='查看仓库 ↗'
+      open.setAttribute('aria-label',p.title+' 本地未安装，查看独立仓库')
     }
     detail.id=p.key
     toggle.setAttribute('aria-controls',p.key)
@@ -114,8 +115,12 @@ function render(){
     }
     append(detail,'h3','演示边界')
     append(detail,'p',p.boundary)
+    const source=append(detail,'a',p.folder==='yonglian-order-desk'?'GitHub 私有仓库 ↗':'GitHub 项目仓库 ↗','readme')
+    source.href=repo
+    source.target='_blank'
+    source.rel='noopener noreferrer'
     if(location.protocol==='file:'){
-      const doc=append(detail,'a','查看项目 README ↗','readme')
+      const doc=append(detail,'a','本地 README ↗','readme')
       doc.href='./'+p.folder+'/README.md'
       doc.target='_blank'
       doc.rel='noopener'

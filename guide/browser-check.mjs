@@ -47,6 +47,8 @@ try{
   checkPage(page,'guide')
   await page.goto(root+'/index.html')
   await page.waitForFunction(n=>document.querySelectorAll('article').length===n,apps.length)
+  const urls=await page.locator('.detail a[href^="https://github.com/"]').evaluateAll(links=>links.map(a=>a.href))
+  assert.deepEqual(urls,apps.map(p=>'https://github.com/cuic19053-hue/'+p.folder))
   await layout(page,'guide',1366)
   const select=page.locator('#query')
   await select.fill('第 28 行')

@@ -1,9 +1,0 @@
-node_modules/
-.vite/
-.DS_Store
-playwright-report/
-test-results/
-*.log
-.index-*.tmp
-.workspace-data/
-.wrangler/

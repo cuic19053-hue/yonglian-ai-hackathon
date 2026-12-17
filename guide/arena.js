@@ -29,6 +29,12 @@ function go(no){
   $('move').textContent=item.doit
   $('prove').textContent=item.verify
   $('paper').textContent='核验重点　'+item.artifact
+  const repo=$('repository')
+  repo.hidden=offline
+  if(!offline){
+    repo.href='https://github.com/cuic19053-hue/'+item.folder
+    repo.textContent=item.no==='01'?'私有仓库 ↗':'项目仓库 ↗'
+  }
   const state=online.get(item.no)
   const launch=$('launch')
   const localService=!offline&&!server&&isService(item.no)

@@ -1,0 +1,76 @@
+[submodule "yonglian-order-desk"]
+	path = yonglian-order-desk
+	url = https://github.com/cuic19053-hue/yonglian-order-desk.git
+	branch = main
+[submodule "yl-quality"]
+	path = yl-quality
+	url = https://github.com/cuic19053-hue/yl-quality.git
+	branch = main
+[submodule "yl-school-bids"]
+	path = yl-school-bids
+	url = https://github.com/cuic19053-hue/yl-school-bids.git
+	branch = main
+[submodule "yl-workforce"]
+	path = yl-workforce
+	url = https://github.com/cuic19053-hue/yl-workforce.git
+	branch = main
+[submodule "yl-market"]
+	path = yl-market
+	url = https://github.com/cuic19053-hue/yl-market.git
+	branch = main
+[submodule "yl-concierge"]
+	path = yl-concierge
+	url = https://github.com/cuic19053-hue/yl-concierge.git
+	branch = main
+[submodule "yl-hotel"]
+	path = yl-hotel
+	url = https://github.com/cuic19053-hue/yl-hotel.git
+	branch = main
+[submodule "yl-sports"]
+	path = yl-sports
+	url = https://github.com/cuic19053-hue/yl-sports.git
+	branch = main
+[submodule "yl-community"]
+	path = yl-community
+	url = https://github.com/cuic19053-hue/yl-community.git
+	branch = main
+[submodule "yl-finance"]
+	path = yl-finance
+	url = https://github.com/cuic19053-hue/yl-finance.git
+	branch = main
+[submodule "yl-leasing"]
+	path = yl-leasing
+	url = https://github.com/cuic19053-hue/yl-leasing.git
+	branch = main
+[submodule "yl-culture"]
+	path = yl-culture
+	url = https://github.com/cuic19053-hue/yl-culture.git
+	branch = main
+[submodule "yl-park-ops"]
+	path = yl-park-ops
+	url = https://github.com/cuic19053-hue/yl-park-ops.git
+	branch = main
+[submodule "yonglian-park"]
+	path = yonglian-park
+	url = https://github.com/cuic19053-hue/yonglian-park.git
+	branch = main
+[submodule "yl-study-tour"]
+	path = yl-study-tour
+	url = https://github.com/cuic19053-hue/yl-study-tour.git
+	branch = main
+[submodule "yonglian-leasing"]
+	path = yonglian-leasing
+	url = https://github.com/cuic19053-hue/yonglian-leasing.git
+	branch = main
+[submodule "yonglian-kitchen-sandbox"]
+	path = yonglian-kitchen-sandbox
+	url = https://github.com/cuic19053-hue/yonglian-kitchen-sandbox.git
+	branch = main
+[submodule "yonglian-repair-audit"]
+	path = yonglian-repair-audit
+	url = https://github.com/cuic19053-hue/yonglian-repair-audit.git
+	branch = main
+[submodule "yonglian-tennis-studio"]
+	path = yonglian-tennis-studio
+	url = https://github.com/cuic19053-hue/yonglian-tennis-studio.git
+	branch = main

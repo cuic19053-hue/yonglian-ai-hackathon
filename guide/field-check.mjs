@@ -54,6 +54,7 @@ try{
       await page.selectOption('#mobile',no,{force:true})
       assert.equal(await page.locator('#headline').innerText(),name)
       assert.equal(await page.locator('#notes').isVisible(),false)
+      assert.equal(await page.locator('#repository').getAttribute('href'),'https://github.com/cuic19053-hue/'+globalThis.ylField.find(r=>r.no===no).folder)
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),no+' 目录 '+width)
       if(no==='03')await shot(page,'目录-'+width)
     }
