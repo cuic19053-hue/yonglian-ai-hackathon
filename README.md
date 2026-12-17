@@ -1,6 +1,6 @@
 # 永联实业 AI 入企黑客松
 
-19 个独立项目，覆盖 27 个原始业务场景和 4 个扩展题。点击项目名称进入源码仓库，查看启动说明和演示案例。01 为私有仓库，其余 18 项公开。
+19 个独立项目，覆盖 27 个原始业务场景和 4 个扩展题。点击项目名称进入源码仓库，查看启动说明和演示案例。总仓库和 19 个项目仓库均已公开。
 
 [19 项逐项实跑记录](19项逐项实跑记录.md) · [下载 19 项离线试算](./19项离线试算.html?raw=1) · [下载拆分前的完整演示包](https://github.com/cuic19053-hue/yonglian-ai-hackathon/archive/f165649c8c18a9eef92a60adbccf5b0bb6065782.zip) · [项目启动与复测](项目启动与复测.md) · [19 项优化方案与验收](19项优化方案与验收.md)
 
@@ -12,7 +12,7 @@
 
 | 编号 | 项目链接 | 现场可以验证什么 | 运行环境 |
 | --- | --- | --- | --- |
-| 01 | [计调配送与仓库联动（私有）](https://github.com/cuic19053-hue/yonglian-order-desk) | 改单后，货还差在哪一步 | Python 3.11+ |
+| 01 | [计调配送与仓库联动](https://github.com/cuic19053-hue/yonglian-order-desk) | 改单后，货还差在哪一步 | Python 3.11+ |
 | 02 | [批次追溯与准入复审](https://github.com/cuic19053-hue/yl-quality) | 批次追回后还有多少在外 | 浏览器 |
 | 03 | [学校报价与投标](https://github.com/cuic19053-hue/yl-school-bids) | 余料能跨几批，报价才不亏 | 浏览器 |
 | 04 | [临时用工与排班](https://github.com/cuic19053-hue/yl-workforce) | 两处缺岗，后备只有一个人 | 浏览器 |
@@ -38,20 +38,11 @@
 
 只使用一个项目时，直接从上表对应仓库下载或克隆。总仓库通过 Git 子模块固定每个项目的验收版本。GitHub 默认的 Code → Download ZIP 只包含总目录文件和离线试算。
 
-**有 01 访问权限**，可一次获取全部 19 个项目。
+使用下列命令可一次克隆全部 19 个项目，无需登录 GitHub。
 
 ```sh
 git clone --recurse-submodules https://github.com/cuic19053-hue/yonglian-ai-hackathon.git
 cd yonglian-ai-hackathon
-node guide/arena.mjs --open
-```
-
-**仅访问公开项目**，可先克隆总目录，再拉取其余 18 项。
-
-```sh
-git clone https://github.com/cuic19053-hue/yonglian-ai-hackathon.git
-cd yonglian-ai-hackathon
-git submodule update --init --recursive -- ":(exclude)yonglian-order-desk"
 node guide/arena.mjs --open
 ```
 
@@ -61,4 +52,4 @@ node guide/arena.mjs --open
 
 先在独立仓库测试并推送改动，再在总仓库更新对应子模块的版本。总仓库只记录项目链接、验收版本和公共演示材料。通过表中的链接可以查看各仓库最新内容。
 
-已有旧版总仓库时，先保留本地改动与存档，再按上方命令在新目录克隆。已使用子模块的副本可在确认工作区干净后更新总仓库，再执行 `git submodule update --init --recursive`。无 01 权限时沿用上面的排除参数。
+已有旧版总仓库时，先保留本地改动与存档，再按上方命令在新目录克隆。已使用子模块的副本可在确认工作区干净后更新总仓库，再执行 `git submodule update --init --recursive`。此前跳过 01 的副本也可用此命令补齐。

@@ -115,7 +115,7 @@ function render(){
     }
     append(detail,'h3','演示边界')
     append(detail,'p',p.boundary)
-    const source=append(detail,'a',p.folder==='yonglian-order-desk'?'GitHub 私有仓库 ↗':'GitHub 项目仓库 ↗','readme')
+    const source=append(detail,'a','GitHub 项目仓库 ↗','readme')
     source.href=repo
     source.target='_blank'
     source.rel='noopener noreferrer'

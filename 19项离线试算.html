@@ -1550,7 +1550,7 @@ function go(no){
   repo.hidden=offline
   if(!offline){
     repo.href='https://github.com/cuic19053-hue/'+item.folder
-    repo.textContent=item.no==='01'?'私有仓库 ↗':'项目仓库 ↗'
+    repo.textContent='项目仓库 ↗'
   }
   const state=online.get(item.no)
   const launch=$('launch')
